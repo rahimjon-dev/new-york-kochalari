@@ -14,4 +14,4 @@ Yo‘l, bino o‘rni va joy nomlari haqiqiy xaritadan olingan. Binolarning balan
 
 `quvasoy.js` [Overture Maps](https://overturemaps.org) ma’lumotlaridan `tools/prep.py` bilan tayyorlangan. © [OpenStreetMap](https://www.openstreetmap.org/copyright) ishtirokchilari (ODbL), Microsoft ML Buildings.
 
-Avvalgi New York shahri `new-york` tegida saqlangan.
+Avvalgi New York shahri git tarixida, `699f5d0` commitida turibdi.
