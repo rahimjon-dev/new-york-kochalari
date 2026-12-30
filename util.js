@@ -10,8 +10,14 @@ const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d 
 const col = h => new T.Color(h).convertSRGBToLinear();
 
 // Ko'p shakllarni bitta meshga yig'adi (kam draw call = kuchsiz videokartada ham tez)
+// o'sib boruvchi ixcham massiv: shahar geometriyasi oddiy massivga qaraganda bir necha barobar kam xotira oladi
+class Buf {
+  constructor(A, k, pad) { this.A = A; this.k = k; this.pad = pad; this.a = null; this.length = 0; }
+  push(x, y, z) { const m = z === undefined ? 2 : this.pad ? 4 : 3, n = this.length; if (!this.a) this.a = new this.A(m * 48); else if (n + m > this.a.length) { const b = new this.A(Math.ceil(this.a.length * 1.7 / 12) * 12); b.set(this.a); this.a = b; } const a = this.a, k = this.k; a[n] = x * k; a[n + 1] = y * k; if (m > 2) a[n + 2] = z * k; this.length = n + m; }
+  done() { return this.a.slice(0, this.length); }
+}
 class Bag {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; }
+  constructor(small) { if (small) { this.p = new Buf(Float32Array, 1); this.n = new Buf(Int8Array, 127, 1); this.u = new Buf(Float32Array, 1); this.c = new Buf(Uint16Array, 65535, 1); } else { this.p = []; this.n = []; this.u = []; this.c = []; } }
   quad(a, b, c, d, k, uv, shade) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
@@ -45,8 +51,9 @@ class Bag {
     const A = new T.Vector3(...a), B = new T.Vector3(...b), L = A.distanceTo(B), m = new T.Matrix4().lookAt(B, A, Math.abs(B.y - A.y) > L * .98 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0));
     m.setPosition(A.add(B).multiplyScalar(.5)); this.geo(new T.BoxGeometry(w, h, L), k, m);
   }
-  build() {
+  build(small) {
     const g = new T.BufferGeometry(), f = (a, n) => new T.Float32BufferAttribute(a, n);
+    if (small) { const A = (b, n, q) => { const t = new T.BufferAttribute(b.done(), n, q); b.a = null; t.onUpload(function () { this.array = null; }); return t; }; g.setAttribute('position', A(this.p, 3)); g.computeBoundingSphere(); g.setAttribute('normal', A(this.n, 4, true)); g.setAttribute('uv', A(this.u, 2)); g.setAttribute('color', A(this.c, 4, true)); this.p = this.n = this.u = this.c = null; return g; }
     g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('uv', f(this.u, 2)); g.setAttribute('color', f(this.c, 3));
     this.p = this.n = this.u = this.c = null; return g;
   }
@@ -74,7 +81,7 @@ const Hash = {
 // Ko'p nusxali meshlardan faqat ko'rinadiganlarini chizish: to'liq ro'yxat mA/cA da, GPU ga yaqin va oldindagilar boradi
 const Cull = {
   L: [], v: [0, 0, 0, 1],
-  add(im, R) { im.mA = Float32Array.from(im.instanceMatrix.array); im.cA = im.instanceColor ? Float32Array.from(im.instanceColor.array) : null; im.N = im.count; im.R = R; im.setMatrixAt = (i, m) => m.toArray(im.mA, i * 16); this.L.push(im); },
+  add(im, R, R0 = 0) { im.R0 = R0; im.mA = Float32Array.from(im.instanceMatrix.array); im.cA = im.instanceColor ? Float32Array.from(im.instanceColor.array) : null; im.N = im.count; im.R = R; im.setMatrixAt = (i, m) => m.toArray(im.mA, i * 16); this.L.push(im); },
   see(x, z, R) { const v = this.v, dx = x - v[0], dz = z - v[1], d = Math.hypot(dx, dz); return d < 38 || (d < R && dx * v[2] + dz * v[3] > d * .42); },
-  run(cam, k) { const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; this.v = [e[12], e[14], -e[8] / l, -e[10] / l]; for (const im of this.L) { const A = im.mA, B = im.instanceMatrix.array, C = im.cA, D = C && im.instanceColor.array, R = im.R * k; let n = 0; for (let i = 0; i < im.N; i++) { const o = i * 16; if (!this.see(A[o + 12], A[o + 14], R)) continue; for (let j = 0, q = n * 16; j < 16; j++) B[q + j] = A[o + j]; if (C) { D[n * 3] = C[i * 3]; D[n * 3 + 1] = C[i * 3 + 1]; D[n * 3 + 2] = C[i * 3 + 2]; } n++; } im.count = n; im.instanceMatrix.needsUpdate = true; if (C) im.instanceColor.needsUpdate = true; } }
+  run(cam, k) { const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; this.v = [e[12], e[14], -e[8] / l, -e[10] / l]; for (const im of this.L) { const A = im.mA, B = im.instanceMatrix.array, C = im.cA, D = C && im.instanceColor.array, R = im.R * (im.R0 || im.R > 70 ? k : 1), R0 = im.R0; let n = 0; for (let i = 0; i < im.N; i++) { const o = i * 16; if (!this.see(A[o + 12], A[o + 14], R) || (R0 && Math.abs(A[o + 12] - this.v[0]) < R0 && Math.abs(A[o + 14] - this.v[1]) < R0 && Math.hypot(A[o + 12] - this.v[0], A[o + 14] - this.v[1]) < R0)) continue; for (let j = 0, q = n * 16; j < 16; j++) B[q + j] = A[o + j]; if (C) { D[n * 3] = C[i * 3]; D[n * 3 + 1] = C[i * 3 + 1]; D[n * 3 + 2] = C[i * 3 + 2]; } n++; } im.count = n; im.instanceMatrix.needsUpdate = true; if (C) im.instanceColor.needsUpdate = true; } }
 };

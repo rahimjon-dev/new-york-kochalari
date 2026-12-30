@@ -1,5 +1,5 @@
 // Neon nurlanish, yorug'lik halqalari, ho'l asfaltdagi akslar va yomg'ir
-const NEON_H = [['OPEN', '#ff2d4f', '#22d3ff'], ['BAR', '#ff3df0', '#ffd23d'], ['Cocktails', '#38f0ff', '#ff4fa3', 1], ['PIZZA', '#ff4a2a', '#4dff88'], ['COFFEE', '#ffb03a', '#ff5a3a'], ['Choyxona', '#4dffb0', '#ffcf40', 1], ['OSH 24/7', '#ffd23d', '#ff4a2a'], ['JAZZ', '#7a6bff', '#ff4fd0'], ['KARAOKE', '#ff4fd0', '#35e0ff'], ['Diner', '#ff5a5a', '#5ad1ff', 1], ['ARCADE', '#35ff9a', '#b45cff'], ['Broadway', '#ffe14a', '#ff3d6e', 1], ['SOMSA', '#ff8a1f', '#ffe14a'], ['MUSIC', '#35b6ff', '#ff4fd0'], ['Salom!', '#ff4f8f', '#4dffd8', 1], ['TATTOO', '#ff3030', '#35e0ff']];
+const NEON_H = [['OCHIQ', '#ff2d4f', '#22d3ff'], ['24/7', '#ff3df0', '#ffd23d'], ['Kafe', '#38f0ff', '#ff4fa3', 1], ['LAVASH', '#ff4a2a', '#4dff88'], ['KABOB', '#ffb03a', '#ff5a3a'], ['Choyxona', '#4dffb0', '#ffcf40', 1], ['OSH', '#ffd23d', '#ff4a2a'], ['MARKET', '#7a6bff', '#ff4fd0'], ['KARAOKE', '#ff4fd0', '#35e0ff'], ['Dorixona', '#35ff9a', '#5ad1ff', 1], ['GAZ-SUV', '#35ff9a', '#b45cff'], ['Quvasoy', '#ffe14a', '#ff3d6e', 1], ['SOMSA', '#ff8a1f', '#ffe14a'], ['TO‘YXONA', '#35b6ff', '#ff4fd0'], ['Salom!', '#ff4f8f', '#4dffd8', 1], ['NON', '#ffb030', '#35e0ff']];
 const NEON_V = [['HOTEL', '#ff2d4f', '#ffd23d'], ['PIZZA', '#ff7a1f', '#4dff88'], ['JAZZ', '#35b6ff', '#ff4fd0'], ['CLUB', '#ff3df0', '#35e0ff'], ['CHOYXONA', '#4dffb0', '#ffcf40'], ['BAR', '#ff4a2a', '#35e0ff'], ['THEATER', '#ffe14a', '#ff3d6e'], ['OSHXONA', '#ffb03a', '#4dff88']];
 
 function neonAtlas() {
@@ -63,9 +63,8 @@ float wh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fr
 float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}
 vec2 ring(vec2 p,float o){vec2 c=floor(p),f=fract(p)-.5;float h=wh(c+o),t=fract(uT*1.15+h);vec2 q=f-(vec2(wh(c+3.1+o),wh(c+7.7+o))-.5)*.5;float d=length(q);return q/(d+1e-3)*sin((d-t*.45)*48.)*smoothstep(.09,0.,abs(d-t*.45))*(1.-t);}
 ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-float sno=0.;if(uSnow>0.){float n=wn(vW.xz*.5)*.55+wn(vW.xz*2.1)*.45,A=abs(mod(vW.x+450.,100.)-50.),Z=abs(mod(vW.z+468.,72.)-36.),t=9.;
-if(A<11.)t=min(abs(abs(A-2.5)-.78),abs(abs(A-6.3)-.78));if(Z<7.)t=min(t,abs(abs(Z-2.35)-.78));
-sno=clamp(uSnow*2.1-1.15+n*1.1,0.,1.)*(1.-.8*smoothstep(.52,.2,t+(n-.5)*.5));
+float sno=0.;if(uSnow>0.){float n=wn(vW.xz*.5)*.55+wn(vW.xz*2.1)*.45;
+sno=clamp(uSnow*2.1-1.15+n*1.1,0.,1.);
 diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.7,uSnow),vec3(.76,.82,.91)*(.86+.2*wn(vW.xz*7.)),sno*.95);}`).replace('#include <fog_fragment>', `#include <fog_fragment>
 if(uWet>0.){ vec3 vd=cameraPosition-vW;float ds=length(vd);vd/=ds;
   float pn=wn(vW.xz*.13)*.62+wn(vW.xz*.47+9.)*.38,pud=smoothstep(.5,.62,pn+uRain*.05)*${(1 - rough * .5).toFixed(2)};

@@ -109,3 +109,11 @@ kbd+kbd{margin-left:0}
 }
 @media(max-height:480px){#cash{top:66px;right:auto;left:150px}#speed,.hastouch #speed{zoom:.6}.hastouch #speed{bottom:170px}.hastouch #map{top:84px;width:96px;height:96px}#menu header{padding-top:12px;padding-bottom:20px}#lead,#keys{display:none}#panel{padding-block:8px}}
 @media (max-width:700px){.menu #menu header{padding-top:62px}}
+
+#src{margin:6px 0 0;font-size:11px;opacity:.7}#src a{color:inherit}
+/* ko'cha nomi xarita yonida turadi, topshiriq oynasi uni yopmaydi */
+#signs{top:auto;bottom:206px}
+.hastouch #signs{bottom:auto;top:224px}
+@media(max-width:760px){#signs,.hastouch #signs{bottom:auto;top:254px}}
+@media(max-height:480px){.hastouch #signs{top:190px}#signs b{font-size:13px;padding:3px 7px 0}#signs b+b{font-size:12px}}
+@media(max-width:760px){#toast{top:332px}}

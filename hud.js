@@ -16,8 +16,7 @@ const HUD = {
   },
   // yo'nalish bo'yicha keyingi burilish
   turn(path, back) {
-    if (back) return { k: 'back', d: 0, n: '' }; let s = 0; for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], c = path[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); s += l; if (!c) break; const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, m = Math.hypot(c[0] - b[0], c[1] - b[1]), wx = (c[0] - b[0]) / m, wz = (c[1] - b[1]) / m; if (m < 12 || ux * wx + uz * wz > .75) continue; const right = -uz * wx + ux * wz > 0; return { k: right ? 'right' : 'left', d: s, n: Math.abs(wx) > Math.abs(wz) ? STS[clamp(Math.round((b[1] + 432) / 72), 0, 12)] + '-ko‘cha' : AVES[clamp(Math.round((b[0] + 400) / 100), 0, 8)] }; }
-    return { k: 'fwd', d: s, n: '' };
+    if (back) return { k: 'back', d: 0, n: '' }; const t = path.turns && path.turns[0]; if (t) return t; let s = 0; for (let i = 1; i < path.length; i++) s += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); return { k: 'fwd', d: s, n: '' };
   },
   ARROW: { left: 'M34 42V26a8 8 0 0 0-8-8H11M19 8 9 18l10 10', right: 'M14 42V26a8 8 0 0 1 8-8h15M29 8l10 10-10 10', fwd: 'M24 42V9M13 20 24 8l11 12', back: 'M34 42V20a10 10 0 0 0-20 0v14M5 26l9 10 9-10' },
   // dunyo nuqtasini ekranda ko'rsatish; ko'rinmasa chetga suriladi

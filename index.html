@@ -2,12 +2,12 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<title>New York ko‘chalari</title>
-<meta name="description" content="Manxetten bo‘ylab taksi hayda: yomg‘ir, qor, neon chiroqlar va jonli ko‘chalar. Brauzerda, bepul, yuklab olishsiz.">
+<title>Quvasoy ko‘chalari</title>
+<meta name="description" content="Haqiqiy Quvasoy shahri bo‘ylab taksi hayda: haqiqiy ko‘chalar, yomg‘ir, qor va jonli harakat. Brauzerda, bepul, yuklab olishsiz.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://new-york-kochalari.vercel.app/">
-<meta property="og:title" content="New York ko‘chalari">
-<meta property="og:description" content="Manxetten bo‘ylab taksi hayda. Brauzerda, bepul.">
+<meta property="og:title" content="Quvasoy ko‘chalari">
+<meta property="og:description" content="Haqiqiy Quvasoy shahri bo‘ylab taksi hayda. Brauzerda, bepul.">
 <meta property="og:image" content="https://new-york-kochalari.vercel.app/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14110d">
@@ -21,10 +21,10 @@
 <canvas id="view" aria-label="O‘yin maydoni"></canvas>
 
 <section id="hud" aria-hidden="true">
-  <div id="signs"><b id="st1">42-ko‘cha</b><b id="st2">7-avenyu</b></div>
+  <div id="signs"><b id="st1">Mustaqillik ko‘chasi</b><b id="st2">Quvasoy</b></div>
   <canvas id="map" width="360" height="360"></canvas>
   <div id="job" hidden><div id="turn"><svg viewBox="0 0 48 48" aria-hidden="true"><path id="arrow" d="M24 42V9M13 20 24 8l11 12"/></svg><b id="turnd"></b></div><div id="jobin"><div id="jobtop"><span id="jobname"></span><b id="clock"></b></div><p id="jobtext"></p><i><u id="bar"></u></i></div></div>
-  <div id="cash"><div id="total"><span>Jami</span><b id="money">$0</b></div><div id="fares" hidden><div><span>Narx</span><b id="fare">$0</b></div><div><span>Choychaqa</span><b id="tip">$0</b></div></div><p id="stars"></p></div>
+  <div id="cash"><div id="total"><span>So‘m</span><b id="money">0</b></div><div id="fares" hidden><div><span>Narx</span><b id="fare">0</b></div><div><span>Choychaqa</span><b id="tip">0</b></div></div><p id="stars"></p></div>
   <div id="speed"><svg id="dial" viewBox="-100 -100 200 200" aria-hidden="true"></svg><div id="digits"><b id="kmh">0</b><span>km/soat</span></div><b id="gear">N</b>
     <div id="lamps"><svg id="tLamp" viewBox="0 0 24 24"><path d="M13 5c5 0 8 3 8 7s-3 7-8 7c-1.5-4-1.5-10 0-14zM9 7 3 8M8.5 12H2M9 17l-6-1"/></svg><svg id="tHand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8v5M12 15.5v.5M3.5 6a10.5 10.5 0 0 0 0 12M20.5 6a10.5 10.5 0 0 1 0 12"/></svg><svg id="tSlip" viewBox="0 0 24 24"><path d="M6 10l1.5-5h9L18 10v4H6zM8 17c-3 1 2 3-1 5M16 17c-3 1 2 3-1 5"/></svg></div></div>
   <div id="way" hidden><b id="wayd"></b><svg viewBox="0 0 24 14"><path d="M2 1h20L12 13z"/></svg></div>
@@ -48,13 +48,13 @@
 </div>
 
 <main id="menu">
-  <header><h1>New York ko‘chalari</h1><p id="lead">Manxetten bo‘ylab hayda, yo‘lovchilarni manziliga yetkaz.</p></header>
+  <header><h1>Quvasoy ko‘chalari</h1><p id="lead">Farg‘ona viloyati, Quvasoy shahri. Haqiqiy ko‘chalarda hayda, yo‘lovchilarni manziliga yetkaz.</p></header>
   <div id="panel">
     <div id="cars" role="radiogroup" aria-label="Mashina tanlash"></div>
-    <div id="shop"><div id="sw" role="radiogroup" aria-label="Bo‘yoq rangi"><label id="ownl" title="O‘z rangingiz"><input type="color" id="own" aria-label="O‘z rangingiz"></label></div><div id="fin" role="radiogroup" aria-label="Lak turi"></div>
-    <div id="town"><label for="seed">Shahar</label><input id="seed" type="number" min="1" max="999999" inputmode="numeric"><button id="bCity" disabled>Yangi shahar</button></div></div>
+    <div id="shop"><div id="sw" role="radiogroup" aria-label="Bo‘yoq rangi"><label id="ownl" title="O‘z rangingiz"><input type="color" id="own" aria-label="O‘z rangingiz"></label></div><div id="fin" role="radiogroup" aria-label="Lak turi"></div></div>
     <div id="go"><button id="bTaxi" class="main" disabled>Yuklanmoqda…</button><button id="bFree" disabled>Erkin sayr</button></div>
     <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> yoki strelkalar: haydash <kbd>Space</kbd> drift <kbd>H</kbd> signal <kbd>C</kbd> kamera <kbd>X</kbd> orqaga qarash <kbd>T</kbd> kun/tun <kbd>V</kbd> yomg‘ir/qor <kbd>R</kbd> yo‘lga qaytish</p>
+    <p id="src">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ishtirokchilari, Overture Maps, Microsoft</p>
   </div>
 </main>
 
@@ -64,6 +64,8 @@
 <script src="wet.js"></script>
 <script src="fx.js"></script>
 <script src="hud.js"></script>
+<script src="quvasoy.js"></script>
+<script src="net.js"></script>
 <script src="city.js"></script>
 <script src="traffic.js"></script>
 <script src="game.js"></script>

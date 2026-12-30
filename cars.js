@@ -138,7 +138,7 @@ function sideDecal(s, z0, z1, y0, y1, tex) {
   const m = new T.MeshStandardMaterial({ map: tex, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -2 }); return G.map(h => new T.Mesh(h, m));
 }
 function busParts() {
-  const paint = new Bag(), trim = new Bag(), glass = new Bag(), glow = new Bag(), W = 1.28, L = 5.6, w = col(0xffffff), blue = col(0x0b3f91);
+  const paint = new Bag(), trim = new Bag(), glass = new Bag(), glow = new Bag(), W = 1.28, L = 5.6, w = col(0xffffff), blue = col(0x1f7a4a);
   paint.cbox(0, .42, 0, W * 2, 2.7, L * 2, w); paint.cbox(0, 3.12, -.6, 1.9, .22, 8, col(0xd6d6d6));
   trim.cbox(0, .95, 0, W * 2 + .02, .34, L * 2 + .02, blue);
   for (const q of [-1, 1]) for (let i = 0; i < 7; i++) glass.cbox(q * W, 1.5, L - 1.5 - i * 1.45, .05, 1.05, 1.28, K.glass);
@@ -157,6 +157,15 @@ function truckParts() {
 }
 
 // O'yinchi tanlaydigan mashinalar
+// "Damas" mikroavtobusi
+function damasParts() {
+  const paint = new Bag(), trim = new Bag(), glass = new Bag(), glow = new Bag(), w = col(0xffffff), W = .7, L = 1.7;
+  paint.cbox(0, .3, 0, W * 2, .72, L * 2, w); const P = [[L, 1.02], [1.2, 1.72], [-L + .05, 1.76], [-L, 1.02]], x1 = .6; for (const s of [-1, 1]) { const q = P.map(([z, y]) => [s * (y > 1.3 ? x1 : W), y, z]); s > 0 ? paint.quad(q[0], q[3], q[2], q[1], w) : paint.quad(q[3], q[0], q[1], q[2], w); }
+  paint.quad([-x1, 1.72, 1.2], [x1, 1.72, 1.2], [x1, 1.76, -L + .05], [-x1, 1.76, -L + .05], w); glass.quad([-W + .05, 1.04, L + .012], [W - .05, 1.04, L + .012], [x1 - .04, 1.7, 1.22], [-x1 + .04, 1.7, 1.22], K.glass); glass.quad([W - .08, 1.12, -L - .012], [-W + .08, 1.12, -L - .012], [-x1 + .06, 1.66, -L + .035], [x1 - .06, 1.66, -L + .035], K.glass); paint.quad([W, 1.02, -L], [-W, 1.02, -L], [-x1, 1.76, -L + .05], [x1, 1.76, -L + .05], w);
+  for (const s of [-1, 1]) { for (const [a, b] of [[1.1, .35], [.25, -.55], [-.65, -1.45]]) { const p = (z, y) => [s * (lerp(W, x1, (y - 1.02) / .72) + .012), y, z]; const q = [p(a, 1.1), p(b, 1.1), p(b, 1.6), p(a > 1 ? .95 : a, 1.6)]; s > 0 ? glass.quad(...q, K.glass) : glass.quad(q[1], q[0], q[3], q[2], K.glass); } glow.cbox(s * .5, .62, L + .01, .24, .17, .04, K.head); glow.cbox(s * .6, .62, -L - .01, .12, .3, .04, K.tail); trim.cbox(s * .78, 1.12, 1.25, .12, .16, .08, K.trim); for (const z of [1.05, -1.05]) wheelBag(trim, .27, .17, s * .62, z, 1); }
+  trim.cbox(0, .28, L + .03, 1.38, .16, .1, K.trim); trim.cbox(0, .28, -L - .03, 1.38, .16, .1, K.trim); trim.cbox(0, .62, L + .015, .5, .1, .03, K.trim); trim.cbox(0, .5, 0, W * 2 + .02, .05, L * 1.9, K.trim); trim.cbox(0, .46, -L - .05, .4, .1, .02, K.white);
+  return { paint: paint.build(), trim: trim.build(), glass: glass.build(), glow: glow.build() };
+}
 const GARAGE = [
   { id: 'taxi', name: 'Sariq taksi', note: 'Yengil, itoatkor', spec: 'sedan', base: 0xffb400, fin: 'gloss', vmax: 43, acc: 10, grip: 7.5 },
   { id: 'sport', name: 'Sport kupe', note: 'Eng tez', spec: 'sport', base: 0xc8101a, fin: 'metal', vmax: 64, acc: 16, grip: 8.5 },
@@ -198,16 +207,16 @@ function buildPlayerCar(c, mats) {
   add(p.paint, paint, 1); add(p.trim, trim); add(p.chrome, chrome); add(p.glow, mats.glow); add(p.glass, glass, 1).renderOrder = 2;
   const brake = add(new T.BoxGeometry(.42, .022, .03).translate(0, s.H - .075, s.rt - .13), new T.MeshBasicMaterial({ color: 0x400000 }));
   const std2 = []; const decal = (z0, z1, y0, y1, w, h, draw) => sideDecal(s, z0, z1, y0, y1, canvasTex(w, h, draw, { aniso: 8 })).forEach(m => { std2.push(m.material); body.add(m); });
-  const py = c.spec === 'sport' ? .5 : c.spec === 'suv' ? .82 : .64, plate = new T.Mesh(new T.PlaneGeometry(.36, .165), new T.MeshLambertMaterial({ map: canvasTex(256, 116, (x, w, h) => { x.fillStyle = '#f3b72c'; x.fillRect(0, 0, w, h); x.fillStyle = '#12264f'; x.fillRect(0, 0, w, 25); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '800 20px Overpass,Arial'; x.fillText('NEW YORK', w / 2, 20); x.fillStyle = '#12264f'; x.font = '900 66px Overpass,Arial'; x.fillText({ taxi: 'TX·1042', sport: 'NY·777', police: 'PD·0914', suv: 'NY·2026' }[c.id], w / 2, 92); }) })); plate.rotation.y = Math.PI; plate.position.set(0, py + .085, -s.L / 2 - .069); body.add(plate);
+  const py = c.spec === 'sport' ? .5 : c.spec === 'suv' ? .82 : .64, plate = new T.Mesh(new T.PlaneGeometry(.36, .165), new T.MeshLambertMaterial({ map: canvasTex(256, 116, (x, w, h) => { x.fillStyle = '#f6f6f2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#1a1a1a'; x.lineWidth = 5; x.strokeRect(4, 4, w - 8, h - 8); x.fillStyle = '#1a1a1a'; x.fillRect(58, 4, 4, h - 8); x.textAlign = 'center'; x.font = '900 40px Overpass,Arial'; x.fillText('40', 32, 74); const n = { taxi: ['T 104', 'TX'], sport: ['S 777', 'SS'], police: ['P 091', 'PA'], suv: ['Q 202', 'QS'] }[c.id]; x.font = '900 50px Overpass,Arial'; x.fillText(n[0], 142, 62); x.font = '900 34px Overpass,Arial'; x.fillText(n[1], 142, 100); [['#0099b5', 70], ['#ffffff', 77], ['#1eb53a', 84]].forEach(q => { x.fillStyle = q[0]; x.fillRect(214, q[1], 26, 7); }); }) })); plate.rotation.y = Math.PI; plate.position.set(0, py + .085, -s.L / 2 - .069); body.add(plate);
   let siren = null;
   if (c.id === 'taxi') {
-    decal(-.95, .95, .56, .76, 768, 80, (x, w, h) => { x.fillStyle = '#111'; x.font = '900 62px Overpass,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('NYC TAXI', w * .34, h * .56); for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) x.fillRect(w * .62 + i * 17, 6 + j * 17, 17, 17); });
-    const t = canvasTex(256, 64, (x, w, h) => { x.fillStyle = '#ffeaa0'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = '900 50px Overpass,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('TAXI', w / 2, h * .56); }), sh = new T.Shape(); sh.moveTo(-.12, 0); sh.lineTo(.12, 0); sh.quadraticCurveTo(.1, .19, .06, .19); sh.lineTo(-.06, .19); sh.quadraticCurveTo(-.1, .19, -.12, 0);
+    decal(-.95, .95, .56, .76, 768, 80, (x, w, h) => { x.fillStyle = '#111'; x.font = '900 62px Overpass,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('TAKSI 40', w * .34, h * .56); for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) x.fillRect(w * .64 + i * 17, 6 + j * 17, 17, 17); });
+    const t = canvasTex(256, 64, (x, w, h) => { x.fillStyle = '#ffeaa0'; x.fillRect(0, 0, w, h); x.fillStyle = '#111'; x.font = '900 50px Overpass,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('TAKSI', w / 2, h * .56); }), sh = new T.Shape(); sh.moveTo(-.12, 0); sh.lineTo(.12, 0); sh.quadraticCurveTo(.1, .19, .06, .19); sh.lineTo(-.06, .19); sh.quadraticCurveTo(-.1, .19, -.12, 0);
     const eg = new T.ExtrudeGeometry(sh, { depth: .78, bevelThickness: .03, bevelSize: .015, bevelSegments: 5, curveSegments: 14 }); eg.translate(0, 0, -.39); eg.rotateY(Math.PI / 2); const lamp = new T.Mesh(eg, new T.MeshBasicMaterial({ color: 0xffeaa0 })); lamp.position.set(0, s.H + .01, -.35); lamp.castShadow = true; body.add(lamp);
     for (const q of [1, -1]) { const f = new T.Mesh(new T.PlaneGeometry(.7, .15), new T.MeshBasicMaterial({ map: t })); f.position.set(0, s.H + .1, -.35 + q * .142); f.rotation.set(-q * .21, q > 0 ? 0 : Math.PI, 0, 'YXZ'); f.rotation.x = -.21; body.add(f); }
   }
   if (c.id === 'police') {
-    decal(-.98, .98, .54, .78, 768, 94, (x, w, h) => { x.fillStyle = '#0a47a8'; x.fillRect(0, 76, w, 12); x.font = '900 74px Overpass,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('POLICE', w * .3, 42); });
+    decal(-.98, .98, .54, .78, 768, 94, (x, w, h) => { x.fillStyle = '#0a47a8'; x.fillRect(0, 76, w, 12); x.font = '900 74px Overpass,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('POLITSIYA', w * .36, 42); });
     const bar = new T.SphereGeometry(1, 28, 18), R = new T.Mesh(bar, new T.MeshBasicMaterial({ color: 0xff2020 })), B = new T.Mesh(bar, new T.MeshBasicMaterial({ color: 0x2050ff })); for (const [m, q] of [[R, 1], [B, -1]]) { m.scale.set(.27, .065, .12); m.position.set(q * .27, s.H + .06, -.36); body.add(m); } const base = new T.Mesh(new T.BoxGeometry(1.06, .03, .2), trim); base.position.set(0, s.H + .012, -.36); body.add(base); siren = [R, B];
   }
   const wheels = [];
