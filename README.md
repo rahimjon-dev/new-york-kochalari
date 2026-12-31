@@ -12,7 +12,7 @@ O‘yin boshida nik so‘raladi, keyin qahramon yaratiladi: erkak yoki ayol, 18 
 
 Telefonda o‘yin doim yonboshlab (gorizontal) ochiladi, `qobiq.js` shuni boshqaradi.
 
-Jarima summalari o‘yin uchun, haqiqiy jarimalar emas. Malibu (YHXB ham), Damas, Nexia 1 va Jiguli tayyor 3D modellardan, qolgan mashinalar zavod modellariga o‘xshatib kod bilan yasalgan (old ko‘rinishi `cars.js` dagi `FACE` jadvalida). Zavod nomlari va belgilari egalariniki, o‘yin ularga aloqador emas.
+Jarima summalari o‘yin uchun, haqiqiy jarimalar emas. Hamma yengil mashina 3D model. Malibu (YHXB ham), Damas, Nexia 1 va Jiguli tayyor modellardan, qolganlari umumiy kuzovni haqiqiy o‘lchamga keltirib, old va orqa tomonini qayta yasab tayyorlangan, ular taxminiy o‘xshatma. Zavod nomlari va belgilari egalariniki, o‘yin ularga aloqador emas.
 
 Yo‘l, bino o‘rni, joy nomlari, adirlar, yer rangi va katta binolarning tom rangi haqiqiy ma’lumotdan olingan. Binolarning balandligi, devorlari va kichik uylarning tomi taxminiy.
 
@@ -34,6 +34,10 @@ Daraxtlar joyi, bo‘yi va toj kengligi Meta va World Resources Institute ning [
 
 `yer.js`, `yer.jpg`, `yer2.jpg`: relyef [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, SRTM va boshqalar), yer rangi Sentinel-2. Contains modified Copernicus Sentinel data 2025–2026. Tayyorlovchi skriptlar: `tools/sat.py`, `tools/prep2.py`, `tools/hor.py`.
 
+## Binolar
+
+`bino/bino.bin` Blender bilan tayyorlangan (`tools/bino.py`, turlari `tools/bino_tur.py`), o‘yinga `bino.js` qo‘yadi. Bino o‘rni, shakli va nomi xaritadan olingan, ko‘rinishi (oyna, eshik, peshtoq, rang) turiga qarab taxminan yasalgan, chunki ko‘cha suratlari topilmadi. IT Academy o‘rni ham taxminiy: hokimlik yonidagi bino. Fayl yuklanmasa, oddiy binolar chiziladi.
+
 ## Mashina modellari
 
 `mashina/` papkasi quyidagi modellardan Blender (`tools/mashina.py`) bilan tayyorlangan: o‘lchami haqiqiysiga keltirilgan, bo‘laklarga ajratilgan, ranglari almashtirilgan, soddalashtirilgan. Hammasi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Objaverse](https://huggingface.co/datasets/allenai/objaverse) to‘plamidan olingan.
@@ -41,7 +45,15 @@ Daraxtlar joyi, bo‘yi va toj kengligi Meta va World Resources Institute ning [
 - Malibu: ["Chevrolet Malibu Premier 2022"](https://sketchfab.com/3d-models/55aa80115ee04aa79c802f3baf454326), Type_S
 - Damas: ["Chevrolet Damas"](https://sketchfab.com/3d-models/70f8556e4b3840e7b975f0e000b54757), own.guest
 - Nexia: ["Daewoo - Nexia\Cielo"](https://sketchfab.com/3d-models/90006f59fd594d2b95f1469f651491f1), SevKa
+- Gentra, Cobalt, Nexia 3, Granta asosi: ["Generic sedan 2010 - Low poly model"](https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6), DanielZhabotinsky
+- Spark, Matiz asosi: ["Modern Hatchback - Low Poly model"](https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd), DanielZhabotinsky
+- Onix asosi: ["Mazda 3 Sedan (.fbx)"](https://sketchfab.com/3d-models/87208c2766804afea1466d9253d8a2f3), Bandit.545
+- Tracker, Captiva, BYD asosi: ["2015 Hyundai Tucson"](https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589), razor24
+- Sport kupe: ["Fictional supercar - V12 Goblin"](https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), ollitei
+- Nexia 2 ham Nexia 1 asosida
 - Jiguli: ["Old Car - VAZ 2107"](https://sketchfab.com/3d-models/91270dab9d1a47c7ba7ffaaf8c8b0beb), prephonat
+
+Asosdan haqiqiy mashinaga o‘tkazish `tools/kuzov.py` da: `tools/olcham.json` dagi o‘lchamlarga cho‘zadi, old va orqa tomonini (fara, panjara, bamper, chiroq) va g‘ildiraklarni yangidan yasaydi. Yengil nusxa uchun `meshoptimizer` kerak.
 
 `<id>.bin` o‘yinchi mashinasi, `<id>-l.bin` trafik va soya uchun yengil nusxa. Fayl yuklanmasa, kod bilan chizilgan mashina qoladi (`Model`, `cars.js`).
 

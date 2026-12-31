@@ -311,7 +311,19 @@ const LITE = {}, HI = {}; // batafsil geometriya keshi
 // Tayyor 3D modellar (Blender'dan, tools/mashina.py). Fayl kelguncha yoki kelmasa kod bilan chizilgan mashina turadi.
 // pl: nomer [old y, orqa y], bl: tepadagi stop chirog'i z, o: haydovchi [x, y, z, rul y, rul z]
 const Model = {
-  M: { malibu: { pl: [.47, .8], o: [.38, 1.08, -.22, .93, .39] }, damas: { pl: [.45, .68], o: [.35, 1.3, .46, 1.12, .98] }, nexia1: { pl: [.45, .45, .035], o: [.4, 1.1, -.08, .92, .5] }, jiguli: { pl: [.45, .67], o: [.36, 1.14, .1, .9, .5] } }, w: {},
+  M: { malibu: { pl: [.47, .8], o: [.38, 1.08, -.22, .93, .39] }, damas: { pl: [.45, .68], o: [.35, 1.3, .46, 1.12, .98] }, nexia1: { pl: [.45, .45, .035], o: [.4, 1.1, -.08, .92, .5] }, jiguli: { pl: [.45, .67], o: [.36, 1.14, .1, .9, .5] },
+    gentra: { pl: [0.5, 0.785], o: [0.37, 1.08, -0.10, 0.89, 0.50] },
+    cobalt: { pl: [0.468, 0.81], o: [0.37, 1.13, -0.04, 0.93, 0.56] },
+    nexia: { pl: [0.51, 0.755], o: [0.37, 1.04, -0.12, 0.86, 0.48] },
+    nexia3: { pl: [0.535, 0.81], o: [0.37, 1.13, -0.04, 0.93, 0.56] },
+    granta: { pl: [0.53, 0.795], o: [0.37, 1.12, -0.10, 0.92, 0.50] },
+    onix: { pl: [0.5, 0.785], o: [0.37, 1.10, -0.12, 0.91, 0.48] },
+    spark: { pl: [0.47, 0.625], o: [0.33, 1.14, 0.02, 0.94, 0.62] },
+    matiz: { pl: [0.49, 0.63], o: [0.33, 1.11, 0.08, 0.92, 0.68] },
+    tracker: { pl: [0.575, 0.805], o: [0.37, 1.22, 0.04, 1.00, 0.64] },
+    captiva: { pl: [0.47, 0.895], o: [0.37, 1.33, 0.12, 1.08, 0.72] },
+    sport: { pl: [.42, .5], o: [.36, .86, -.12, .74, .42] }, byd: { pl: [0.53, 0.695], o: [0.37, 1.26, 0.06, 1.03, 0.66] } }, w: {},
+  TX: { nexia1: [['taxi1', 1]], gentra: [['taxi', 1], ['dan', 2]], matiz: [['taxim', 1]] }, // taksi va DAN nusxalari
   parse(buf) {
     const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), K = h.k.map(col), G = {}; let o = 4 + n;
     for (const k in h.p) { const [nv, ni] = h.p[k], g = new T.BufferGeometry(), P = new Int16Array(buf, o, nv * 3), F = new Float32Array(nv * 3), C = new Float32Array(nv * 3); o += nv * 6; const big = nv > 65535, ib = buf.slice(o, o += ni * (big ? 4 : 2)), N = new Int8Array(buf, o, nv * 3), Q = new Float32Array(nv * 3); o += nv * 3; const c = new Uint8Array(buf, o, nv); o += nv; o += -(o - 4 - n) & 3;
@@ -327,10 +339,10 @@ const Model = {
     const p = { m: 1, drv: f.drv, cal: caliper(h.r), wheel: G.wheel }; for (const k of ['paint', 'trim', 'chrome', 'glass', 'glow']) p[k] = G[k] || E; const A = [p.paint, p.trim, p.chrome].filter(g => g.index); p.pz = [1, -1].map((q, i) => { const y = m.pl[i], L = [-.2, 0, .2].flatMap(x => [-.05, 0, .05].map(e => this.ray(A, x, y + e, q))).filter(v => v !== null); return L.length ? (q > 0 ? Math.max(...L) : Math.min(...L)) + q * (.012 + (q < 0 && m.pl[2] || 0)) : q * s.L / 2; }); { const g = p.glow, S = new T.BufferGeometry(), I = []; if (g.index) { const P = g.attributes.position.array, C = g.attributes.color.array, J = g.index.array; for (let i = 0; i < J.length; i += 3) { const a = J[i] * 3; if (P[a + 2] < 0 && C[a] > C[a + 1] * 6) I.push(J[i], J[i + 1], J[i + 2]); } S.setAttribute('position', g.attributes.position); } else S.setAttribute('position', E.attributes.position); S.setIndex(I); p.stop = S; }
     HI[id] = p; return true; },
   // trafikdagi va o'yinchi soyasidagi oddiy mashinani yengil model bilan almashtiradi
-  swap(id) { const m = this.M[id]; return m.sw || (m.sw = Promise.all([this.lite(id), id === 'nexia1' ? this.lite(id, 1) : null]).then(L => { [[id, L[0]], ['taxi1', L[1]]].forEach(([k, g]) => { if (!g) return; LITE[k] = g; const t = Traffic.im[k]; if (t) { t.p.geometry = g.paint; t.t.geometry = g.trim; t.g.geometry = g.glass; t.l.geometry = g.glow; } }); }).catch(e => { m.sw = null; throw e; })); },
+  swap(id) { const m = this.M[id]; return m.sw || (m.sw = Promise.all([this.lite(id), ...(this.TX[id] || []).map(q => this.lite(id, q[1]))]).then(L => { [[id, L[0]], ...(this.TX[id] || []).map((q, i) => [q[0], L[i + 1]])].forEach(([k, g]) => { if (!g) return; LITE[k] = g; const t = Traffic.im[k]; if (t) { t.p.geometry = g.paint; t.t.geometry = g.trim; t.g.geometry = g.glass; t.l.geometry = g.glow; } }); }).catch(e => { m.sw = null; throw e; })); },
   // yengil nusxa: trafik, soya va aks uchun; g'ildiraklari oddiy
   async lite(id, taxi) { const { h, G } = await this.load(id, 1), s = SPEC[id], b = new Bag(), t = new Bag(), W = col(0xffffff), P = G.trim, cat = (B, g) => { const q = g.toNonIndexed(), a = q.attributes; for (const [k, l] of [['position', 'p'], ['normal', 'n'], ['uv', 'u'], ['color', 'c']]) { const r = a[k].array; for (let i = 0; i < r.length; i++) B[l].push(r[i]); } };
-    cat(t, P); for (const [z, x] of [[h.wf, h.xf], [h.wr, h.xr]]) for (const q of [-1, 1]) wheelBag(t, h.r, .2, q * x, z, 1); if (G.glow) cat(b, G.glow); if (taxi) b.cbox(0, s.H, -.4, .5, .17, .2, col(0xffb52a)); if (!b.p.length) b.cbox(0, .5, 0, .01, .01, .01, W); return { paint: G.paint, trim: t.build(), glass: G.glass, glow: b.build() }; }
+    cat(t, P); for (const [z, x] of [[h.wf, h.xf], [h.wr, h.xr]]) for (const q of [-1, 1]) wheelBag(t, h.r, .2, q * x, z, 1); if (G.glow) cat(b, G.glow); if (taxi === 1) b.cbox(0, s.H, -.4, .5, .17, .2, col(0xffb52a)); else if (taxi) { t.cbox(0, s.H + .01, -.38, 1.06, .05, .22, col(0x22252a)); b.cbox(.32, s.H + .06, -.38, .4, .1, .18, col(0x1040ff)); b.cbox(-.32, s.H + .06, -.38, .4, .1, .18, col(0xff1410)); } if (!b.p.length) b.cbox(0, .5, 0, .01, .01, .01, W); return { paint: G.paint, trim: t.build(), glass: G.glass, glow: b.build() }; }
 };
 function buildPlayerCar(c, mats) {
   const s = SPEC[c.spec], g = new T.Group(), body = new T.Group(), p = HI[c.spec] || (HI[c.spec] = { ...carParts(s, { hi: 1 }), wheel: wheelGeo(s.r, s.wh), cal: caliper(s.r) }), md = p.m && Model.M[c.spec];

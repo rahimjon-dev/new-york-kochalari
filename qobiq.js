@@ -1,6 +1,6 @@
 // Telefonda o'yin doim yonboshlab ochiladi: tik ushlansa, oyna 90 daraja buriladi
 {
-  const FAYL = ['three.min', 'util', 'cars', 'wet', 'fx', 'hud', 'odam', 'piyoda', 'man', 'life', 'ovoz', 'faoliyat', 'quvasoy', 'yer', 'land', 'net', 'city', 'traffic', 'game'], touch = matchMedia('(pointer:coarse)').matches;
+  const FAYL = ['three.min', 'util', 'cars', 'wet', 'fx', 'hud', 'odam', 'piyoda', 'man', 'life', 'ovoz', 'faoliyat', 'quvasoy', 'yer', 'land', 'net', 'bino', 'city', 'traffic', 'game'], touch = matchMedia('(pointer:coarse)').matches;
   let ichki = false; try { ichki = parent !== window && !!parent.yonbosh; } catch { }
   if (touch && !ichki) {
     document.body.className = 'qobiq'; const D = document.documentElement;
@@ -13,6 +13,8 @@
     if (Nik.get()) run(); else { document.getElementById('nikb').addEventListener('click', () => { if (!Nik.why(Nik.ok(document.getElementById('niki').value))) window.yonbosh(); }); Nik.ask().then(run); }
   } else {
     if (ichki) document.addEventListener('click', e => { if (e.target.closest('#yt,#bTaxi,#bFree') && !parent.document.fullscreenElement) parent.yonbosh(); }, true);
-    for (const n of FAYL) { const s = document.createElement('script'); s.src = n + '.js'; s.async = false; document.body.appendChild(s); }
+    const qosh = (n, f) => { const s = document.createElement('script'); s.src = n + '.js'; s.async = false; if (f) s.onload = s.onerror = f; document.body.appendChild(s); };
+    // o'yin binolar fayli kelgach boshlanadi; kelmasa, 9 soniyadan keyin oddiy binolar bilan ochiladi
+    FAYL.slice(0, -1).forEach((n, i) => qosh(n, n === 'bino' && (() => Promise.race([Bino.load(), new Promise(r => setTimeout(r, 9000))]).then(() => qosh('game')))));
   }
 }

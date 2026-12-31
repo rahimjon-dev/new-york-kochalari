@@ -51,7 +51,31 @@ C = {
     keep={}, in_=[], lite=(3000, 2600, 260, 300)),
  'jiguli': dict(L=4.15, f=[dict(u='91270dab9d1a47c7ba7ffaaf8c8b0beb', ax='-y', wheel=lambda n: False, mat={'CarBody': jiguli_body, 'Details': jiguli_det, 'Details_Transparent': jiguli_det, 'Interior': ('trim', 0x2f2a27), 'Windows': ('glass', 0x141c24), 'Bottom': ('w?', 0x1b1c1f)},
     fix=lambda part, c, p: (part, c))], keep={}, in_=['Interior'], lite=(1900, 1700, 168, 160)),
-}[ID]
+}
+# toza asoslar: kuzov.py ularni haqiqiy mashina o'lchamiga keltirib, old va orqasini qayta yasaydi
+def goblin(q, p, t, k):  # yaltirash xaritasi: yashil - bo'yoq
+    r, g, b = q; x, y, z = abs(p[0]), p[1], p[2]
+    if g > r * 1.35 and g > b * 1.6: return ('paint', 0xffffff)
+    if r > g * 1.35: return ('glow', 0xb80f0c) if z < -1.6 and y > .5 else ('trim', 0x7a1512)
+    return ('chrome', 0xaab0b6) if (r + g + b) / 3 > .75 else ('trim', 0x15161a)
+def solar(q, p, t, k):
+    l = sum(q) / 3; return ('trim', 0x15171a) if l < .22 else ('paint', 0xffffff)
+ASOS = {
+ 'sedan': dict(f=[dict(u='7fd6e15785fa4aa9bfd6e31eb7c97ba6', ax='-x', wheel=lambda n: n.startswith('wheels'), mat={'solar_body': ('paint', 0xffffff), 'solar_bottom': ('trim', 0x17181b), 'solar_glass': ('glass', 0x141c24), 'solar_glass_rim': ('trim', 0x101114), '07_-_Default': ('chrome', 0xb9bec3), 'solar_headlights': ('chrome', 0xc9ced3), 'solar_void': ('trim', 0x2c2b2b), 'solar_tier': ('trim', 0x1c1c1f)},
+    fix=lambda part, c, p: ('paint', 0xffffff) if part in ('trim', 'chrome') and p[2] < -.4 * C['L'] and p[1] > .15 * C['L'] else (part, c))], keep={}, in_=['solar_void']),
+ 'mazda': dict(f=[dict(u='87208c2766804afea1466d9253d8a2f3', ax='-y', wheel=lambda n: '.Whl' in n, mat={'Clearcoat': ('paint', 0xffffff), 'Windows': ('glass', 0x141c24), 'Chrome': ('chrome', 0xc9ced3), 'Chrome_Red': ('chrome', 0xc9ced3), 'Alloy': ('chrome', 0xaeb3b8), 'Tires': ('trim', 0x1c1c1f), 'Side_Mirrors': ('chrome', 0xaeb3b8), '*': ('trim', 0x101114)},
+    fix=lambda part, c, p: (part, c))], keep={}, in_=[]),
+ 'xetch': dict(f=[dict(u='055ff8a21b8d4d279debca089e2fafcd', ax='-x', wheel=lambda n: n.startswith('wheel'), mat={'MODERNHATCH_body': solar, 'GLASS': ('glass', 0x141c24), 'MODERNHATCH_INTERIOR': ('trim', 0x242426)},
+    fix=lambda part, c, p: (part, c))], keep={}, in_=['MODERNHATCH_INTERIOR']),
+ 'kross': dict(f=[dict(u='7674a3bd168a451daf73fc0a33d39589', ax='-y', wheel=lambda n: '_wheel_' in n and 'driving' not in n, mat={'varnish': ('paint', 0xffffff), 'glass': ('glass', 0x141c24), 'chrome': ('chrome', 0xc9ced3), 'metal': ('chrome', 0xaeb3b8), 'metal_dark': ('trim', 0x4a4d52), 'sits_leather': ('trim', 0x2b2a2a), 'interior': ('trim', 0x3a3836), 'panel': ('trim', 0x1c1d20), 'mirror_left': ('chrome', 0xaeb3b8), 'mirror_right': ('chrome', 0xaeb3b8), 'blinker_lamps': ('trim', 0xff8a00), '*': ('trim', 0x1b1c1f)},
+    fix=lambda part, c, p: (part, c))], keep={}, in_=['sits_leather', 'interior', 'panel']),
+}
+C['sport'] = dict(L=4.55, f=[dict(u='0a20e49ad5774d778567cb5c3f345786', ax='y', tash=['car_shadow'], im={'car_body': 'Image_4'}, skip=lambda n: n.startswith(('clearcoat', 'car_brake')), wheel=lambda n: 'wheel' in n, mat={'car_body': goblin, 'car_tire': ('trim', 0x1a1a1c), 'car_glass': ('glass', 0x141c24)},
+    fix=lambda part, c, p: (part, c) if part != 'glass' or abs(p[2]) < 1.65 else ('glow', 0xb80f0c) if p[2] < 0 else ('chrome', 0xe8edf2))], keep={}, in_=[], lite=(3400, 2600, 260, 300))
+YANGI = {'gentra': 'sedan', 'cobalt': 'sedan', 'nexia3': 'sedan', 'granta': 'sedan', 'onix': 'mazda', 'spark': 'xetch', 'matiz': 'xetch', 'tracker': 'kross', 'byd': 'kross', 'captiva': 'kross'}
+if ID in YANGI or ID == 'nexia':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True; import kuzov; C = dict(C['nexia1'] if ID == 'nexia' else ASOS[YANGI[ID]], L=kuzov.OL[ID]['L'], lite=(3000, 2600, 260, 300))
+else: kuzov = None; C = C[ID]
 
 def pix(img, cache={}):
     if img.name not in cache:
@@ -75,7 +99,7 @@ def tris(o, ratio):
     uv = np.zeros((len(me.loops), 2), np.float32)
     if me.uv_layers: me.uv_layers[0].data.foreach_get('uv', uv.ravel()); q = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', q); uv = q.reshape(-1, 2)
     return P[vi].reshape(-1, 3, 3), N[li].reshape(-1, 3, 3), uv[li].reshape(-1, 3, 2)
-AX = {'-y': lambda v: np.stack([v[..., 0], v[..., 2], -v[..., 1]], -1), '-x': lambda v: np.stack([-v[..., 1], v[..., 2], -v[..., 0]], -1), 'x': lambda v: np.stack([v[..., 1], v[..., 2], v[..., 0]], -1)}
+AX = {'y': lambda v: np.stack([-v[..., 0], v[..., 2], v[..., 1]], -1), '-y': lambda v: np.stack([v[..., 0], v[..., 2], -v[..., 1]], -1), '-x': lambda v: np.stack([-v[..., 1], v[..., 2], -v[..., 0]], -1), 'x': lambda v: np.stack([v[..., 1], v[..., 2], v[..., 0]], -1)}
 
 def smooth(P, ang=38):
     """burchagi kichik yonma-yon yuzalarga silliq normal"""
@@ -98,7 +122,9 @@ for k, F in enumerate(C['f']):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=G(F['u'])); bpy.context.view_layer.update(); ax = AX[F['ax']]; raw = []
     for o in list(bpy.context.scene.objects):
         if o.type != 'MESH' or not o.data.polygons: continue
-        m = o.data.materials[0]; P, N, UV = tris(o, C['keep'].get(m.name)); raw.append((o.name, m, ax(P), ax(N), UV))
+        m = o.data.materials[0]
+        if m.name in F.get('tash', []): continue
+        P, N, UV = tris(o, C['keep'].get(m.name)); raw.append((o.name, m, ax(P), ax(N), UV))
     A = np.concatenate([r[2].reshape(-1, 3) for r in raw]); lo, hi = A.min(0), A.max(0); s = C['L'] / (hi[2] - lo[2]); off = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]); print(F['u'][:6], 'masshtab', round(float(s), 4), "o'lcham", np.round((hi - lo) * s, 3))
     for name, m, P, N, UV in raw:
         if F.get('only') and not any(m.name.startswith(q) for q in F['only']): continue
@@ -107,7 +133,7 @@ for k, F in enumerate(C['f']):
         if r == D: continue
         ce = P.mean(1); cls = [None] * len(P)
         if callable(r):
-            im = blur(pix(basetex(m))); h, w = im.shape[:2]; smp = lambda q: im[(q[:, 1] % 1 * h).astype(int) % h, (q[:, 0] % 1 * w).astype(int) % w, :3]; PP, NN, CC = [], [], []; cc = comps(P); KK = np.bincount(cc)[cc]
+            im = blur(pix(bpy.data.images[F['im'][m.name]] if m.name in F.get('im', {}) else basetex(m))); h, w = im.shape[:2]; smp = lambda q: im[(q[:, 1] % 1 * h).astype(int) % h, (q[:, 0] % 1 * w).astype(int) % w, :3]; PP, NN, CC = [], [], []; cc = comps(P); KK = np.bincount(cc)[cc]
             for lev in range(6):  # rang chegarasi uchburchak ichidan o'tsa, uni to'rtga bo'ladi
                 S = []
                 for a in ([1/3, 1/3, 1/3], [.8, .1, .1], [.1, .8, .1], [.1, .1, .8], [.45, .45, .1], [.1, .45, .45], [.45, .1, .45]): a = np.array(a); u = np.einsum('i,nij->nj', a, UV); q = smp(u); e = np.einsum('i,nij->nj', a, P); S.append([r(tuple(q[i]), e[i], u[i], KK[i]) for i in range(len(P))])
@@ -135,7 +161,7 @@ def rul(x, y, z):  # modelda rul bo'lmasa
     I, J = np.meshgrid(range(36), range(8), indexing='ij'); I, J = I.ravel(), J.ravel(); A = np.concatenate([np.stack([q(I, J), q(I + 1, J), q(I + 1, J + 1)], 1), np.stack([q(I, J), q(I + 1, J + 1), q(I, J + 1)], 1)])
     bx = lambda w, h, d: np.array([[[X * w, Y * h, Z * d] for X, Y, Z in t] for t in [((-1, -1, -1), (1, -1, -1), (1, 1, -1)), ((-1, -1, -1), (1, 1, -1), (-1, 1, -1)), ((-1, -1, 1), (1, 1, 1), (1, -1, 1)), ((-1, -1, 1), (-1, 1, 1), (1, 1, 1)), ((-1, 1, -1), (1, 1, -1), (1, 1, 1)), ((-1, 1, -1), (1, 1, 1), (-1, 1, 1))]]); A = np.concatenate([A, bx(.18, .02, .008), bx(.05, .05, .015)])
     c, s = np.cos(.4), np.sin(.4); A = A @ np.array([[1, 0, 0], [0, c, s], [0, -s, c]]) + np.array([x, y, z]); return A, smooth(A)
-KR = {'nexia1': .705, 'jiguli': .66}.get(ID)
+KR = {'nexia1': .705, 'nexia': .705, 'jiguli': .66}.get(ID)
 out = {k: [] for k in ('paint', 'trim', 'chrome', 'glass', 'glow', 'wheel')}
 for part, c, inner, P, N in T:
     ce = P.mean(1); near = np.zeros(len(P), bool); L4 = np.zeros(len(P), bool)
@@ -146,7 +172,7 @@ for part, c, inner, P, N in T:
     if part in ('wheel', 'w') or (part == 'w?' and near.any()):
         i = L4; Q = P[i] - np.array([xf, rad, wf]); col = c
         if len(Q):
-            if ID in ('nexia1', 'jiguli'):  # rasmli g'ildirak: disk ichkarida kumushrang, shina qora
+            if ID in ('nexia1', 'jiguli', 'nexia'):  # rasmli g'ildirak: disk ichkarida kumushrang, shina qora
                 R = np.hypot(Q[..., 1], Q[..., 2]).max(1); RR = np.hypot(Q[..., 1], Q[..., 2]); 
                 for k, cc in ((R > rad * KR, 0x1c1c1f), (R <= rad * KR, 0x969ca3)): out['wheel'].append((cc, False, Q[k], N[i][k]))
             else: out['wheel'].append(({('damas', 'w?'): 0x9298a0}.get((ID, part), col), False, Q, N[i]))
@@ -154,6 +180,7 @@ for part, c, inner, P, N in T:
     elif part == 'w?': out['trim'].append((c, inner, P, N))
     else: out[part].append((c, inner, P, N))
 
+if kuzov: wf, wr, rad, xf, xr = kuzov.yasa(ID, out, wf, wr, rad, xf, xr, YANGI.get(ID, 'nexia1'))
 # yuzasi teskari qaragan uchburchaklar: tashqariga qaysi tomoni ochiqligini nurlar bilan tekshiradi
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
@@ -174,6 +201,9 @@ def orient(P, N, tr):
 HID = {}
 for k in ('paint', 'trim', 'chrome', 'glow'): out[k] = [(c, i, *(orient(P, N, tree) if not i else (P, N))) for c, i, P, N in out[k]]
 W1 = [l for l in out['wheel'] if len(l[2])]; WP = np.concatenate([l[2] for l in W1]); wt = BVHTree.FromPolygons([tuple(v) for v in WP.reshape(-1, 3).tolist()], [(i, i + 1, i + 2) for i in range(0, len(WP) * 3, 3)]); out['wheel'] = [(c, i, *orient(P, N, wt)) for c, i, P, N in W1]; print('teskari', flips)
+if kuzov:
+    for N1 in kuzov.yuzlar(ID, out):
+        for k, v in N1.items(): out[k] += v
 # faralar oynasi: tik qirrali (rifli) shisha
 def flute(L):
     R = []
@@ -210,14 +240,29 @@ lite = {}
 for (name, lim) in zip(('paint', 'trim', 'glass', 'glow'), C['lite']):
     L = [l for l in out[name] if not l[1]] + (out['chrome'] if name == 'trim' else []); n = sum(len(l[2]) for l in L); res = []
     if not n: continue
-    P = np.concatenate([l[2] for l in L]); ci = np.concatenate([np.full(len(l[2]), i) for i, l in enumerate(L)]); vis = ~np.concatenate([HID.get(l[2].tobytes(), np.zeros(len(l[2]), bool)) for l in L]); P, ci = P[vis], ci[vis]
-    if name == 'trim': k = (np.abs(P[..., 0]).max(1) > .3) | (np.abs(P[..., 2]).max(1) > C['L'] / 2 - .5) ; P, ci = P[k], ci[k]
-    v, inv = np.unique(np.round(P.reshape(-1, 3), 4), axis=0, return_inverse=True); me = bpy.data.meshes.new('l'); me.from_pydata(v.tolist(), [], inv.ravel().reshape(-1, 3).tolist()); me.validate()
-    for i in range(len(L)): me.materials.append(bpy.data.materials.new(str(i)))
-    if len(me.polygons) == len(ci): me.polygons.foreach_set('material_index', ci.astype(np.int32))
-    else: print('  diqqat:', name, len(me.polygons), len(ci)); key = {tuple(sorted(t)): c for t, c in zip(inv.ravel().reshape(-1, 3).tolist(), ci)}; me.polygons.foreach_set('material_index', np.array([key[tuple(sorted(p.vertices))] for p in me.polygons], np.int32))
-    o = bpy.data.objects.new('l', me); bpy.context.scene.collection.objects.link(o)
-    if len(P) > lim: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = lim / len(P)
-    bpy.context.view_layer.update(); e = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); e.calc_loop_triangles(); co = np.array([x.co[:] for x in e.vertices]); t = np.array([x.vertices[:] for x in e.loop_triangles]); mi = np.array([x.material_index for x in e.loop_triangles]); P = co[t]; N = smooth(P, 50)
+    P = np.concatenate([l[2] for l in L]); ci = np.concatenate([np.full(len(l[2]), i) for i, l in enumerate(L)]); vis = ~np.concatenate([HID.get(l[2].tobytes(), np.zeros(len(l[2]), bool)) for l in L])
+    if kuzov and name in ('trim', 'glass'):  # oyna atrofidagi qora hoshiya qoladi, aks holda teshik ko'rinadi
+        G = np.concatenate([l[2] for l in out['glass']]).reshape(-1, 3); gt = BVHTree.FromPolygons([tuple(v) for v in G.tolist()], [(i, i + 1, i + 2) for i in range(0, len(G), 3)]); yon = np.array([any(gt.find_nearest(Vector(c), .03)[0] is not None for c in t) for t in np.concatenate([P, P.mean(1, keepdims=True)], 1).tolist()]); vis |= yon; yon = yon[vis]
+    P, ci = P[vis], ci[vis]
+    if name == 'trim':
+        k = (np.abs(P[..., 0]).max(1) > .3) | (np.abs(P[..., 2]).max(1) > C['L'] / 2 - .5)
+        if kuzov: k |= yon | (P[..., 1].min(1) > 1.3)
+        P, ci = P[k], ci[k]
+    if kuzov or ID == 'sport':  # yig'ma kuzov: Blender usuli choklarni yirtadi, meshoptimizer yirtmaydi (pip install meshoptimizer)
+        import meshoptimizer as mo
+        def yengil(P, ci, lim, err, opt):
+            q = np.concatenate([np.round(P.reshape(-1, 3), 3), np.repeat(ci, 3)[:, None]], 1); v, inv = np.unique(q, axis=0, return_inverse=True); t = inv.ravel().reshape(-1, 3); t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+            if not len(t): return np.zeros((0, 3, 3)), np.zeros(0, int)
+            src = np.ascontiguousarray(t.ravel(), np.uint32); dst = np.zeros(len(src), np.uint32); n = mo.simplify(dst, src, np.ascontiguousarray(v[:, :3], np.float32), target_index_count=min(max(lim, 0) * 3, len(src)), target_error=err, options=opt); t = dst[:n].reshape(-1, 3); return v[:, :3][t], v[t[:, 0], 3].astype(int)
+        h = yon[k] if kuzov and name == 'trim' else np.zeros(len(P), bool); a = yengil(P[h], ci[h], 0, .0015, mo.SIMPLIFY_LOCK_BORDER); b = yengil(P[~h], ci[~h], lim - len(a[0]), .012, mo.SIMPLIFY_PRUNE)
+        print('  yengil', name, len(P), '->', len(a[0]), '+', len(b[0])); P = np.concatenate([a[0], b[0]]); mi = np.concatenate([a[1], b[1]]); N = smooth(P, 50)
+    else:
+        v, inv = np.unique(np.round(P.reshape(-1, 3), 4), axis=0, return_inverse=True); me = bpy.data.meshes.new('l'); me.from_pydata(v.tolist(), [], inv.ravel().reshape(-1, 3).tolist()); me.validate()
+        for i in range(len(L)): me.materials.append(bpy.data.materials.new(str(i)))
+        if len(me.polygons) == len(ci): me.polygons.foreach_set('material_index', ci.astype(np.int32))
+        else: print('  diqqat:', name, len(me.polygons), len(ci)); key = {tuple(sorted(t)): c for t, c in zip(inv.ravel().reshape(-1, 3).tolist(), ci)}; me.polygons.foreach_set('material_index', np.array([key[tuple(sorted(p.vertices))] for p in me.polygons], np.int32))
+        o = bpy.data.objects.new('l', me); bpy.context.scene.collection.objects.link(o)
+        if len(P) > lim: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = lim / len(P)
+        bpy.context.view_layer.update(); e = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); e.calc_loop_triangles(); co = np.array([x.co[:] for x in e.vertices]); t = np.array([x.vertices[:] for x in e.loop_triangles]); mi = np.array([x.material_index for x in e.loop_triangles]); P = co[t]; N = smooth(P, 50)
     lite[name] = [(L[i][0], False, P[mi == i], N[mi == i]) for i in range(len(L)) if (mi == i).any()]
 b = pack(lite, meta); open(f'{OUT}/{ID}-l.bin', 'wb').write(b); print('lite', len(b) // 1024, 'KB', {k: sum(len(l[2]) for l in v) for k, v in lite.items()})
