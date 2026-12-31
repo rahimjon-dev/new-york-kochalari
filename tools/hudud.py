@@ -10,7 +10,7 @@ import shapely,warnings; warnings.filterwarnings("ignore")
 GJ,CHM,REPO=sys.argv[1:4]; random.seed(11); T0=time.time(); say=lambda *a:print(*a,round(time.time()-T0),flush=True)
 LON,LAT=71.9880,40.2935; MX=111320*math.cos(math.radians(LAT)); MY=111050
 XF=lambda g:transform(lambda x,y,z=None:((np.asarray(x)-LON)*MX,-(np.asarray(y)-LAT)*MY),shape(g))
-X0,X1,Z0,Z1=-13000,5200,-8400,3200; BX=box(X0,Z0,X1,Z1); K0=(-2100,2600,-1700,1900); R=box(K0[0],K0[2],K0[1],K0[3])
+X0,X1,Z0,Z1=-13000,5200,-8400,4800; BX=box(X0,Z0,X1,Z1); K0=(-2100,2600,-1700,1900); R=box(K0[0],K0[2],K0[1],K0[3])
 load=lambda t:[json.loads(l) for l in open(f'{GJ}/{t}.gj')]
 nm=lambda p:(p.get('names') or {}).get('primary')
 def q(s):

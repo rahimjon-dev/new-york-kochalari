@@ -1,10 +1,10 @@
-# Butun hudud: relyef (40 m), yer surati, fayllarga yozish. Ishlatish: python tools/hudud2.py <ish papkasi> <repo>
+# Butun hudud: relyef (40 m), yer surati, fayllarga yozish. Ishlatish: python tools/hudud2.py <ish papkasi> <repo>; markaz relyefi tools/yer_eski.js dan olinadi
 import numpy as np,json,math,re,sys,pickle,struct
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
 W_,REPO=sys.argv[1:3]; LON,LAT=71.9880,40.2935; MX=111320*math.cos(math.radians(LAT)); MY=111050
 P=pickle.load(open(W_+'/hd1.pkl','rb')); H0=json.load(open(W_+'/hd0.json'))
-QT=json.loads(re.search(r'const QT=(.*);\s*$',open(REPO+'/yer.js').read(),re.S).group(1)); QV=json.loads(re.search(r'const QV=(.*);\s*$',open(REPO+'/quvasoy.js').read(),re.S).group(1))
+QT=json.loads(re.search(r'const QT=(.*);\s*$',open(REPO+'/tools/yer_eski.js').read(),re.S).group(1)); QV=json.loads(re.search(r'const QV=(.*);\s*$',open(REPO+'/quvasoy.js').read(),re.S).group(1))
 if 'eski' in QT: QT.update(QT.pop('eski'))
 def dec(a,i=0):
     o=[];x=z=0
@@ -14,7 +14,7 @@ def rot(x,z,l,w,a): ca,sa=math.cos(a),math.sin(a);return [(x+ca*l*i-sa*w*j,z+sa*
 e=np.load(W_+'/elev.npz');big,(ox0,oy0)=e['b'],e['o'];n=2**13
 def elev(x,z): lo=LON+x/MX;la=np.radians(LAT-z/MY);X=(lo+180)/360*n;Y=(1-np.arcsinh(np.tan(la))/math.pi)/2*n;return nd.map_coordinates(big,[(Y-oy0)*256-.5,(X-ox0)*256-.5],order=1,mode='nearest')
 # ---- qurilgan joylar niqobi (10 m)
-X0,Z0,NX,NZ,G=-13040,-8440,458,293,40; X1,Z1=X0+(NX-1)*G,Z0+(NZ-1)*G; S=10;w,h=(X1-X0)//S,(Z1-Z0)//S; im=Image.new('L',(w,h));d=ImageDraw.Draw(im);t=lambda l:[((x-X0)/S,(z-Z0)/S) for x,z in l]; rm=Image.new('L',(w,h));dr=ImageDraw.Draw(rm)
+X0,Z0,NX,NZ,G=-13040,-8440,461,336,40; X1,Z1=X0+(NX-1)*G,Z0+(NZ-1)*G; S=10;w,h=(X1-X0)//S,(Z1-Z0)//S; im=Image.new('L',(w,h));d=ImageDraw.Draw(im);t=lambda l:[((x-X0)/S,(z-Z0)/S) for x,z in l]; rm=Image.new('L',(w,h));dr=ImageDraw.Draw(rm)
 for a in QV['E']: d.line(t(dec(a,5)),255,2);dr.line(t(dec(a,5)),255,2)
 for a in H0['E']: d.line(t(dec(a,5)),255,2);dr.line(t(dec(a,5)),255,2)
 for a in QV['B']: d.polygon(t(rot(a[2]/10,a[3]/10,a[4]/20,a[5]/20,a[6]/1000) if a[0]<20 else dec(a,2)),255,255)
@@ -49,7 +49,7 @@ def rle(a):
     return o
 QT['x']=[X0,Z0,G,NX,NZ];QT['h']=rle(np.rint(hi*2).ravel());QT['o']=[fx,fz,O,fw,fd];QT['H']=rle(np.rint(ho).ravel())
 # ---- yer surati 6 m
-MS=6;mw,mh=(18240)//MS,(11640)//MS;mx0,mz0=-13020,-8420;QT['sat3']=[mx0,mz0,mw*MS,mh*MS]
+MS=6;mw,mh=(18240)//MS,(13240)//MS;mx0,mz0=-13020,-8420;QT['sat3']=[mx0,mz0,mw*MS,mh*MS]
 def tone(m): m=m/255;l=m.mean(0);m=l+(m-l)*.86;return np.clip(np.clip(m,0,1)**1.12*.80,0,1)*255
 s10=np.load(W_+'/s10.npy').astype('f4'); s10=np.stack([q+(q-nd.gaussian_filter(q,2.2))*.55 for q in s10]); gx,gz=np.meshgrid(mx0+(np.arange(mw)+.5)*MS,mz0+(np.arange(mh)+.5)*MS)
 im=np.stack([nd.map_coordinates(q,[(gz+8600)/10-.5,(gx+13200)/10-.5],order=1,mode='nearest') for q in s10])
@@ -96,7 +96,7 @@ A['rw']=np.array(rw,'<i4')
 hd={};
 for k,v in A.items(): b=v.tobytes();hd[k]=[len(body),len(v),v.dtype.str[-2:]];body+=b+b'\0'*(-len(b)%4)
 j=json.dumps(dict(a=hd,cel=cel),separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(REPO+'/hudud.bin','wb').write(struct.pack('<I',len(j))+j+body)
-VN={'Лашкар':0,'Какыр':'Qaqir','Машъал':'Mash’al','Кокилон':'Kokilon','Чек':'Chek','Quvasoy shahri':0,'Quvasoy':0,'Pakana mahallasi':'Pakana mahallasi',"Log'on":'Log‘on',"Bog'cha":'Bog‘cha',"Ko'prikboshi":'Ko‘prikboshi',"Chinortog'i":'Chinortog‘i',"O'rizkor":'O‘rizkor',"Pastki O'rizkor":'Pastki O‘rizkor','Oʻzbekiston mahallasi':'O‘zbekiston mahallasi'}
+VN={'Лашкар':0,'Какыр':'Qaqir','Исфайрам':'Isfayram','Лесхоз':'Lesxoz',"Qal'acha":'Qal’acha','Машъал':'Mash’al','Кокилон':'Kokilon','Чек':'Chek','Quvasoy shahri':0,'Quvasoy':0,'Pakana mahallasi':'Pakana mahallasi',"Log'on":'Log‘on',"Bog'cha":'Bog‘cha',"Ko'prikboshi":'Ko‘prikboshi',"Chinortog'i":'Chinortog‘i',"O'rizkor":'O‘rizkor',"Pastki O'rizkor":'Pastki O‘rizkor','Oʻzbekiston mahallasi':'O‘zbekiston mahallasi'}
 V=H0.pop('VIL');H0['vil']=[[VN.get(n,n),x,z,int(k in('village','macrohood'))] for n,x,z,k in V if VN.get(n,n)]
 H0['sm']=[[b['t']]+dl(b['p']) for b in json.load(open(W_+'/bld2.json'))]
 js='// Quvasoyning butun hududi: yo‘llar, qishloqlar. Manba: Overture Maps (© OpenStreetMap hissadorlari, ODbL). tools/hudud.py, hudud2.py yaratadi. Birlik: 0,1 m\nconst HD='+json.dumps(H0,ensure_ascii=False,separators=(',',':'))+';\n';open(REPO+'/hudud.js','w').write(js)

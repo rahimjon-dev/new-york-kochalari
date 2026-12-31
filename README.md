@@ -14,7 +14,7 @@ Telefonda o‘yin doim yonboshlab (gorizontal) ochiladi, `qobiq.js` shuni boshqa
 
 Jarima summalari o‘yin uchun, haqiqiy jarimalar emas. Hamma yengil mashina 3D model. Malibu (YHXB ham), Damas, Nexia 1 va Jiguli tayyor modellardan, qolganlari umumiy kuzovni haqiqiy o‘lchamga keltirib, old va orqa tomonini qayta yasab tayyorlangan, ular taxminiy o‘xshatma. Zavod nomlari va belgilari egalariniki, o‘yin ularga aloqador emas.
 
-Hudud 18,2 × 11,6 km: Quvasoy shahri va atrofidagi qishloqlar (Muyon, Pakana, O‘rtaqishloq, Avval, Mash’al va boshqalar), haqiqiy o‘lchamda.
+Hudud 18,2 × 13,2 km: Quvasoy shahri va atrofidagi qishloqlar (Muyon, Pakana, O‘rtaqishloq, Avval, Mash’al, Yangiariq, Rizomahalla, Qal’acha va boshqalar), haqiqiy o‘lchamda.
 
 Yo‘l, bino o‘rni, joy nomlari, adirlar, yer rangi va katta binolarning tom rangi haqiqiy ma’lumotdan olingan. Binolarning balandligi, devorlari va kichik uylarning tomi taxminiy.
 
@@ -42,12 +42,12 @@ Shahar markazi (`quvasoy.js`) atrofidagi yo‘l, bino, daraxt, soy, temir yo‘l
 
 - `bolak.js` hududni 300 metrlik kataklarga bo‘lib, o‘yinchi yaqinidagisini yuklaydi, uzoqdagisini o‘chiradi.
 - `bino/uylar.bin`: Blender’da yasalgan hovli uylari, devor, darvoza va omborlar (`tools/uylar.py`). `nusxa.js` ularni xaritadagi bino o‘lchamiga cho‘zib, joyiga qo‘yadi.
-- `bino/hudud.bin`: qishloqlardagi 180 ta maktab va do‘kon (`tools/bino.py`).
+- `bino/hudud.bin`: qishloqlardagi 187 ta maktab va do‘kon (`tools/bino.py`).
 - **Haqiqiy**: yo‘llar, xaritadagi binolarning o‘rni va o‘lchami, joy nomlari, tepaliklar. **Taxminiy**: binolarning ko‘rinishi va balandligi, tom turi, devor va darvozalar, qishloq do‘konlari, xaritada yo‘q bo‘lgan 10 mingdan ortiq uy (sun’iy yo‘ldosh suratidagi yorug‘ tomlarga qarab qo‘shilgan). Aholi yashaydigan joylar tekislangan.
 
 ## Binolar
 
-`bino/bino.bin` Blender bilan tayyorlangan (`tools/bino.py`, turlari `tools/bino_tur.py`), o‘yinga `bino.js` qo‘yadi. Bino o‘rni, shakli va nomi xaritadan olingan, ko‘rinishi (oyna, eshik, peshtoq, rang) turiga qarab taxminan yasalgan, chunki ko‘cha suratlari topilmadi. IT Academy o‘rni ham taxminiy: hokimlik yonidagi bino. Fayl yuklanmasa, oddiy binolar chiziladi.
+`bino/bino.bin` Blender bilan tayyorlangan (`tools/bino.py`, turlari `tools/bino_tur.py`), o‘yinga `bino.js` qo‘yadi. Bino o‘rni, shakli va nomi xaritadan olingan, ko‘rinishi (oyna, eshik, peshtoq, rang) turiga qarab taxminan yasalgan, chunki ko‘cha suratlari topilmadi. IT Academy hokimlik yonidagi binoda (o‘rni mahalliy odam tomonidan tasdiqlangan). Fayl yuklanmasa, oddiy binolar chiziladi.
 
 ## Mashina modellari
 

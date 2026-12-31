@@ -1,4 +1,4 @@
-// Butun hudud (18 x 11,6 km) 300 metrlik bo'laklarga bo'lingan: o'yinchi yaqinlashganda quriladi, uzoqlashganda olib tashlanadi
+// Butun hudud (18 x 13 km) 300 metrlik bo'laklarga bo'lingan: o'yinchi yaqinlashganda quriladi, uzoqlashganda olib tashlanadi
 const Bolak = {
   S: 300, ok: false, I: new Map(), T: new Map(), dirty: new Set(), at: null, busy: true,
   load() { return this.w || (this.w = olib('hudud.bin').then(b => this.parse(b)).catch(e => console.warn('hudud', e))); },

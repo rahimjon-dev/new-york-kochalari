@@ -8,7 +8,8 @@ const Bino = {
     this.m = m;
   },
   // shahar atrofidagi maktab va do'konlar alohida faylda: faqat yaqinlashganda yuklanadi
-  load2() { return this.w2 || (this.w2 = olib('bino/hudud.bin').then(buf => { const n = new Uint32Array(buf, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), m = new Map(), P = h.pal.map(col); for (const b of h.b) { b.buf = buf; b.at = 4 + n + b.o; b.pal = P; m.set(b.i, b); } this.m2 = m; for (const [k, t] of Bolak.T) if (t.c.s.length) Bolak.dirty.add(k); }).catch(e => { console.warn('bino2', e); this.m2 = new Map(); })); },
+  // ?2: hudud.js dagi HD.sm tartibi o'zgarsa, raqamni oshirish kerak (brauzer eski faylni bir kun saqlaydi)
+  load2() { return this.w2 || (this.w2 = olib('bino/hudud.bin?2').then(buf => { const n = new Uint32Array(buf, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), m = new Map(), P = h.pal.map(col); for (const b of h.b) { b.buf = buf; b.at = 4 + n + b.o; b.pal = P; m.set(b.i, b); } this.m2 = m; for (const [k, t] of Bolak.T) if (t.c.s.length) Bolak.dirty.add(k); }).catch(e => { console.warn('bino2', e); this.m2 = new Map(); })); },
   qism(b) { let o = b.at; return b.n.map(q => { const r = { n: q, p: new Int16Array(b.buf.slice(o, o + q * 24)), n8: new Int8Array(b.buf, o + q * 24, q * 12), k: new Uint8Array(b.buf, o + q * 36, q * 5) }; o += q * 41; return r; }); },
   // muhim binolarning kirish yo'li ochiq tursin: eshik oldidagi daraxtlar qo'yilmaydi
   clear() {

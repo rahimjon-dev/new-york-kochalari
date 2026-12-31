@@ -26,5 +26,5 @@ def grid(X0,Z0,S,w,h,ov):
             a,b=transform('EPSG:4326',r.crs,lo.ravel().tolist(),la.ravel().tolist());a=np.array(a);b=np.array(b);wi=from_bounds(max(a.min()-50,r.bounds.left),max(b.min()-50,r.bounds.bottom),min(a.max()+50,r.bounds.right),min(b.max()+50,r.bounds.top),r.transform).round_offsets().round_lengths();o=(3,int(wi.height//ov),int(wi.width//ov));d=r.read(window=wi,out_shape=o).astype('f4');t=r.window_transform(wi)
             m=np.stack([nd.map_coordinates(q,[(b-t.f)/t.e/ov-.5,(a-t.c)/t.a/ov-.5],order=1,mode='nearest').reshape(h,w) for q in d]);print(p,r.bounds,(m.max(0)>0).mean(),flush=True);m[:,m.max(0)<=0]=np.nan;L.append(m)
     return np.nan_to_num(np.nanmedian(np.stack(L),0),nan=120)
-np.save('s10.npy',grid(-13200,-8600,10,1860,1200,1).astype('u1'));print('10 m')
+np.save('s10.npy',grid(-13200,-8600,10,1860,1360,1).astype('u1'));print('10 m')
 np.save('s20.npy',grid(A0,B0,20,(A1-A0)//20,(B1-B0)//20,2).astype('u1'));print('20 m')
