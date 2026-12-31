@@ -67,12 +67,17 @@ function canvasTex(w, h, draw, o = {}) {
 }
 const rgb = (r, g, b, a = 1) => `rgba(${r | 0},${g | 0},${b | 0},${a})`;
 
+// katta faylni olish: internet uzilsa, 4 soniyadan keyin yana bir urinadi
+const olib = (u, n = 1) => fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.arrayBuffer(); }).catch(e => { if (!n) throw e; return new Promise(r => setTimeout(r, 4000)).then(() => olib(u, n - 1)); });
+
 // To'qnashuv xaritasi
 const Hash = {
   S: 24, m: new Map(),
   key(x, z) { return Math.floor(x / this.S) * 4096 + Math.floor(z / this.S); },
-  box(x0, x1, z0, z1) { const o = { k: 'b', x0, x1, z0, z1 }, S = this.S; for (let a = Math.floor(x0 / S); a <= Math.floor(x1 / S); a++) for (let b = Math.floor(z0 / S); b <= Math.floor(z1 / S); b++) this._add(a * 4096 + b, o); return o; },
-  put(o) { this._add(this.key(o.x, o.z), o); return o; },
+  box(x0, x1, z0, z1) { const o = { k: 'b', x0, x1, z0, z1 }, S = this.S; if (this.rec) this.rec.push(o); for (let a = Math.floor(x0 / S); a <= Math.floor(x1 / S); a++) for (let b = Math.floor(z0 / S); b <= Math.floor(z1 / S); b++) this._add(a * 4096 + b, o); return o; },
+  put(o) { if (this.rec) this.rec.push(o); this._add(this.key(o.x, o.z), o); return o; },
+  // bo'lak o'chirilganda uning to'siqlari ham olinadi
+  del(o) { const S = this.S, cut = k => { const l = this.m.get(k), i = l ? l.indexOf(o) : -1; if (i >= 0) { if (l.length === 1) this.m.delete(k); else { l[i] = l[l.length - 1]; l.pop(); } } }; if (o.x0 === undefined) return cut(this.key(o.x, o.z)); for (let a = Math.floor(o.x0 / S); a <= Math.floor(o.x1 / S); a++) for (let b = Math.floor(o.z0 / S); b <= Math.floor(o.z1 / S); b++) cut(a * 4096 + b); },
   circle(x, z, r) { return this.put({ k: 'c', x, z, r }); },
   _add(k, o) { const l = this.m.get(k); l ? l.push(o) : this.m.set(k, [o]); },
   near(x, z, R, out) { out.length = 0; const S = this.S; for (let a = Math.floor((x - R) / S); a <= Math.floor((x + R) / S); a++) for (let b = Math.floor((z - R) / S); b <= Math.floor((z + R) / S); b++) { const l = this.m.get(a * 4096 + b); if (l) for (const o of l) if (!out.includes(o)) out.push(o); } return out; }

@@ -14,6 +14,8 @@ Telefonda o‘yin doim yonboshlab (gorizontal) ochiladi, `qobiq.js` shuni boshqa
 
 Jarima summalari o‘yin uchun, haqiqiy jarimalar emas. Hamma yengil mashina 3D model. Malibu (YHXB ham), Damas, Nexia 1 va Jiguli tayyor modellardan, qolganlari umumiy kuzovni haqiqiy o‘lchamga keltirib, old va orqa tomonini qayta yasab tayyorlangan, ular taxminiy o‘xshatma. Zavod nomlari va belgilari egalariniki, o‘yin ularga aloqador emas.
 
+Hudud 18,2 × 11,6 km: Quvasoy shahri va atrofidagi qishloqlar (Muyon, Pakana, O‘rtaqishloq, Avval, Mash’al va boshqalar), haqiqiy o‘lchamda.
+
 Yo‘l, bino o‘rni, joy nomlari, adirlar, yer rangi va katta binolarning tom rangi haqiqiy ma’lumotdan olingan. Binolarning balandligi, devorlari va kichik uylarning tomi taxminiy.
 
 ## Faoliyat (`faoliyat.js`)
@@ -33,6 +35,15 @@ J tugmasi panelni ochadi: taksi, poyga, piyoda yurish, har kuni uchta topshiriq,
 Daraxtlar joyi, bo‘yi va toj kengligi Meta va World Resources Institute ning [Canopy Height Maps](https://registry.opendata.aws/dataforgood-fb-forests/) xaritasidan (CC BY 4.0). Mahallalardagi yetishmagan uylar, devorlar va hovli daraxtlari `tools/mahalla.py` bilan to‘ldirilgan, ular taxminiy. Markazdagi maydon, bozor, masjid hovlisi va favvora joylari Esri World Imagery sun’iy yo‘ldosh suratiga qarab belgilangan, suratning o‘zi o‘yinda ishlatilmaydi.
 
 `yer.js`, `yer.jpg`, `yer2.jpg`: relyef [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, SRTM va boshqalar), yer rangi Sentinel-2. Contains modified Copernicus Sentinel data 2025–2026. Tayyorlovchi skriptlar: `tools/sat.py`, `tools/prep2.py`, `tools/hor.py`.
+
+## Butun hudud (`hudud.js`, `hudud.bin`, `bolak.js`, `nusxa.js`)
+
+Shahar markazi (`quvasoy.js`) atrofidagi yo‘l, bino, daraxt, soy, temir yo‘l va dalalar `tools/hudud.py` va `tools/hudud2.py` bilan tayyorlangan. Manbalari markaznikidek: Overture/OSM, Meta/WRI daraxt xaritasi (`tools/hudud_chm.py`), Terrain Tiles va Sentinel-2 (`tools/hudud_rel.py`). Google xaritasi yoki surati ishlatilmagan.
+
+- `bolak.js` hududni 300 metrlik kataklarga bo‘lib, o‘yinchi yaqinidagisini yuklaydi, uzoqdagisini o‘chiradi.
+- `bino/uylar.bin`: Blender’da yasalgan hovli uylari, devor, darvoza va omborlar (`tools/uylar.py`). `nusxa.js` ularni xaritadagi bino o‘lchamiga cho‘zib, joyiga qo‘yadi.
+- `bino/hudud.bin`: qishloqlardagi 180 ta maktab va do‘kon (`tools/bino.py`).
+- **Haqiqiy**: yo‘llar, xaritadagi binolarning o‘rni va o‘lchami, joy nomlari, tepaliklar. **Taxminiy**: binolarning ko‘rinishi va balandligi, tom turi, devor va darvozalar, qishloq do‘konlari, xaritada yo‘q bo‘lgan 10 mingdan ortiq uy (sun’iy yo‘ldosh suratidagi yorug‘ tomlarga qarab qo‘shilgan). Aholi yashaydigan joylar tekislangan.
 
 ## Binolar
 

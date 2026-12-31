@@ -7,6 +7,9 @@ const Bino = {
     for (const b of h.b) { let o = at + b.o; b.P = b.n.map(q => { const r = { n: q, p: buf.slice(o, o + q * 24), n8: new Int8Array(buf, o + q * 24, q * 12), k: new Uint8Array(buf, o + q * 36, q * 5) }; r.p = new Int16Array(r.p); o += q * 41; return r; }); m.set(b.i, b); }
     this.m = m;
   },
+  // shahar atrofidagi maktab va do'konlar alohida faylda: faqat yaqinlashganda yuklanadi
+  load2() { return this.w2 || (this.w2 = olib('bino/hudud.bin').then(buf => { const n = new Uint32Array(buf, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), m = new Map(), P = h.pal.map(col); for (const b of h.b) { b.buf = buf; b.at = 4 + n + b.o; b.pal = P; m.set(b.i, b); } this.m2 = m; for (const [k, t] of Bolak.T) if (t.c.s.length) Bolak.dirty.add(k); }).catch(e => { console.warn('bino2', e); this.m2 = new Map(); })); },
+  qism(b) { let o = b.at; return b.n.map(q => { const r = { n: q, p: new Int16Array(b.buf.slice(o, o + q * 24)), n8: new Int8Array(b.buf, o + q * 24, q * 12), k: new Uint8Array(b.buf, o + q * 36, q * 5) }; o += q * 41; return r; }); },
   // muhim binolarning kirish yo'li ochiq tursin: eshik oldidagi daraxtlar qo'yilmaydi
   clear() {
     if (!this.m || this.ok) return; this.ok = 1; const H = new Map(), cell = (x, z) => Math.floor(x / 50) + ',' + Math.floor(z / 50), add = (k, q) => H.has(k) ? H.get(k).push(q) : H.set(k, [q]);
@@ -19,22 +22,23 @@ const Bino = {
     QV.F = cut(QV.F); if (QV.F3) QV.F3 = cut(QV.F3).filter(q => q.length === 4);
   },
   // B - shahar bo'lagi (Bag lar), fac - deraza rasmi bor fasad
-  put(i, B) {
-    const b = this.m && this.m.get(i); if (!b) return false; const [cx, cz] = b.c;
-    b.P.forEach((q, part) => { const g = [B.plain, B.det, B.glow][part];
-      for (let f = 0; f < q.n; f++) { const c = this.pal[q.k[f * 5 + 4]], o = f * 12, tri = q.p[o + 6] === q.p[o + 9] && q.p[o + 7] === q.p[o + 10] && q.p[o + 8] === q.p[o + 11];
-        for (const v of tri ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]) { const a = o + v * 3, s = q.k[f * 5 + v] / 255; g.p.push(q.p[a] / 200 + cx, q.p[a + 1] / 200, q.p[a + 2] / 200 + cz); g.n.push(q.n8[a] / 127, q.n8[a + 1] / 127, q.n8[a + 2] / 127); g.u.push(0, 0); g.c.push(c.r * s, c.g * s, c.b * s); } } b.P[part] = null; });
+  put(i, B, M = this.m) {
+    const b = M && M.get(i); if (!b) return false; const [cx, cz] = b.c, L = b.buf ? this.qism(b) : b.P, pal = b.pal || this.pal;
+    L.forEach((q, part) => { const g = [B.plain, B.det, B.glow][part];
+      for (let f = 0; f < q.n; f++) { const c = pal[q.k[f * 5 + 4]], o = f * 12, tri = q.p[o + 6] === q.p[o + 9] && q.p[o + 7] === q.p[o + 10] && q.p[o + 8] === q.p[o + 11];
+        for (const v of tri ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]) { const a = o + v * 3, s = q.k[f * 5 + v] / 255; g.p.push(q.p[a] / 200 + cx, q.p[a + 1] / 200, q.p[a + 2] / 200 + cz); g.n.push(q.n8[a] / 127, q.n8[a + 1] / 127, q.n8[a + 2] / 127); g.u.push(0, 0); g.c.push(c.r * s, c.g * s, c.b * s); } } L[part] = null; });
     const W = col(0xffffff), S = [[3, 15, 13, 34, 30], [3, 15, 13, 34, 30], [2, 17, 15, 30, 30], [3, 15, 13, 34, 30]];
     b.w.forEach(([x, y, z, ux, uz, w, h, st], j) => { const [t, a, c, d, e] = S[st], C = (i * 7 + j * 5) % 8, R = (i * 3 + j * 3 + (j >> 3)) % 8, U = [(C * 64 + a) / 512, 1 - (R * 64 + c + e) / 512, (C * 64 + a + d) / 512, 1 - (R * 64 + c) / 512];
       B.fac[t].quad([x - ux * w / 2, y, z - uz * w / 2], [x + ux * w / 2, y, z + uz * w / 2], [x + ux * w / 2, y + h, z + uz * w / 2], [x - ux * w / 2, y + h, z - uz * w / 2], W, U); if (st < 3) Kit.add(st === 2 ? 1 : 0, x, y, z, ux, uz, w, h, W); });
     for (const [x, y, z, ux, uz, w, h, u0, v0, u1, v1] of b.s) B.shop.quad([x - ux * w / 2, y, z - uz * w / 2], [x + ux * w / 2, y, z + uz * w / 2], [x + ux * w / 2, y + h, z + uz * w / 2], [x - ux * w / 2, y + h, z - uz * w / 2], W, [u0, v0, u1, v1]);
-    b.w = b.s = null; return true;
+    if (!b.buf) b.w = b.s = null; return true;
   }
 };
 // Yaqindagi derazalar: hajmli rom, tokcha va oyna. Faqat kamera atrofida chiziladi, shuning uchun yengil
 const Kit = {
   L: [], C: new Map(), G: 40, at: null,
-  add(t, x, y, z, ux, uz, w, h, k) { const g = Math.floor(x / this.G) + ',' + Math.floor(z / this.G); let c = this.C.get(g); if (!c) this.C.set(g, c = []); c.push([t, x, y, z, ux, uz, w, h, k]); },
+  add(t, x, y, z, ux, uz, w, h, k) { const g = Math.floor(x / this.G) + ',' + Math.floor(z / this.G); let c = this.C.get(g); if (!c) this.C.set(g, c = []); const o = [t, x, y, z, ux, uz, w, h, k]; c.push(o); if (this.rec) this.rec.push([g, o]); },
+  cut(R) { const G = new Set(R.map(q => q[0])), O = new Set(R.map(q => q[1])); for (const g of G) { const c = this.C.get(g); if (c) { const l = c.filter(o => !O.has(o)); l.length ? this.C.set(g, l) : this.C.delete(g); } } this.at = null; },
   reset() { this.C.clear(); this.at = null; },
   geo(t) { // 1 x 1 o'lchamli andaza: chetdagi qalinlik shaderda o'lchamga qarab saqlanadi
     const b = new Bag(), W = col(0xffffff), D = col(0xc9c9c4), bx = (x0, x1, y0, y1, d, k = W, o = 0) => { b.quad([x0, y0, d], [x1, y0, d], [x1, y1, d], [x0, y1, d], k); b.quad([x0, y1, d], [x1, y1, d], [x1, y1, o], [x0, y1, o], k); b.quad([x0, y0, o], [x1, y0, o], [x1, y0, d], [x0, y0, d], D); b.quad([x0, y0, o], [x0, y0, d], [x0, y1, d], [x0, y1, o], k); b.quad([x1, y0, d], [x1, y0, o], [x1, y1, o], [x1, y1, d], k); };

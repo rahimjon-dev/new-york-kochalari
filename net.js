@@ -1,19 +1,22 @@
 // Yo'llar tarmog'i: Quvasoyning haqiqiy ko'chalari, eng yaqin yo'l, eng qisqa yo'l
 const dec = (a, i = 0) => { const o = []; let x = 0, z = 0; for (; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; o.push([x / 10, z / 10]); } return o; };
-const BOUND = { x0: QV.b[0] + 6, x1: QV.b[1] - 6, z0: QV.b[2] + 6, z1: QV.b[3] - 6 };
+// markaz tarmog'iga (QV) butun hudud yo'llari (HD) qo'shiladi: eski tugun va yo'l raqamlari o'zgarmaydi
+const N0 = QV.N.length, E0 = QV.E.length; for (const c of HD.cut) { const e = QV.E[c[0]]; QV.E[c[0]] = [e[0], c[1], e[2], e[3], e[4], ...c.slice(2)]; } QV.names = HD.names;
+{ const B = new Set(HD.yB), F = new Set(HD.yF), F3 = new Set(HD.yF3), Y = new Set(HD.yT); QV.yB = B; QV.F = QV.F.filter((_, i) => !F.has(i)); QV.F3 = QV.F3.filter((_, i) => !F3.has(i)); const t = []; for (let i = 0; i < QV.tree.length; i += 4) if (!Y.has(i / 4)) t.push(QV.tree[i], QV.tree[i + 1], QV.tree[i + 2], QV.tree[i + 3]); QV.tree = t; }
+const BOUND = { x0: HD.b[0] + 6, x1: HD.b[1] - 6, z0: HD.b[2] + 6, z1: HD.b[3] - 6 };
 const LANES = [[1.9, 5.2], [2.7], [2.3], [1.65], [1.35]], VCL = [15, 13, 12, 8, 6];
 const Net = {
-  N: QV.N.map(([x, z]) => ({ x: x / 10, z: z / 10, e: [], r: 0, sig: false })), E: [], H: new Map(), S: 40,
+  N: QV.N.concat(HD.N).map(([x, z]) => ({ x: x / 10, z: z / 10, e: [], r: 0, sig: false })), E: [], H: new Map(), S: 40,
   init() {
-    QV.E.forEach((d, i) => { const pts = dec(d, 5), cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); const e = { i, a: d[0], b: d[1], c: d[2], name: QV.names[d[3]], br: d[4] & 1, ow: d[4] > 1, pts, cum, len: cum[cum.length - 1], w: d[4] > 1 ? 7.6 : QV.W[d[2]], lan: d[4] > 1 ? [-1.75, 1.75] : LANES[d[2]], g: [0, 0] }; this.E.push(e); this.N[e.a].e.push(e); if (e.b !== e.a) this.N[e.b].e.push(e); });
+    QV.E.concat(HD.E).forEach((d, i) => { const pts = dec(d, 5), cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); const e = { i, a: d[0], b: d[1], c: d[2], name: QV.names[d[3]], br: d[4] & 1, ow: (d[4] & 2) > 0, kb: i < E0 || (d[4] & 4) > 0, pts, cum, len: cum[cum.length - 1], w: d[4] & 2 ? 7.6 : QV.W[d[2]], lan: d[4] & 2 ? [-1.75, 1.75] : LANES[d[2]], g: [0, 0] }; this.E.push(e); this.N[e.a].e.push(e); if (e.b !== e.a) this.N[e.b].e.push(e); });
     for (const e of this.E) for (let k = 1; k < e.pts.length; k++) { const a = e.pts[k - 1], b = e.pts[k], S = this.S, n = Math.max(1, Math.ceil((e.cum[k] - e.cum[k - 1]) / 15)); let last = null; for (let q = 0; q <= n; q++) { const key = Math.floor(lerp(a[0], b[0], q / n) / S) * 4096 + Math.floor(lerp(a[1], b[1], q / n) / S); if (key === last) continue; last = key; const l = this.H.get(key); l ? l.push([e, k]) : this.H.set(key, [[e, k]]); } }
     // chorrahalar: o'lcham va svetoforlar
     this.N.forEach((n, i) => { n.i = i; if (n.e.length > 1) n.r = Math.max(...n.e.map(e => e.w / 2)) + 1.6; const M = n.e.filter(e => e.c < 3); n.maj = M.length; });
-    for (const n of this.N) if (n.maj > 2 && !this.N.some(m => m.sig && Math.hypot(m.x - n.x, m.z - n.z) < 90)) { n.sig = true; const ref = this.dir(n.e.slice().sort((a, b) => a.c - b.c)[0], n); for (const e of n.e) { const d = this.dir(e, n), s = Math.abs(ref[0] * d[1] - ref[1] * d[0]) > .7 ? 1 : 0; if (e.a === n.i) e.g[0] = s; if (e.b === n.i) e.g[1] = s; } }
+    for (const n of this.N) if (n.i < N0 && n.maj > 2 && !this.N.some(m => m.sig && Math.hypot(m.x - n.x, m.z - n.z) < 90)) { n.sig = true; const ref = this.dir(n.e.slice().sort((a, b) => a.c - b.c)[0], n); for (const e of n.e) { const d = this.dir(e, n), s = Math.abs(ref[0] * d[1] - ref[1] * d[0]) > .7 ? 1 : 0; if (e.a === n.i) e.g[0] = s; if (e.b === n.i) e.g[1] = s; } }
     for (const e of this.E) { const m = e.len * .42; e.t0 = Math.min(m, this.N[e.a].r); e.t1 = Math.min(m, this.N[e.b].r); }
   },
   // ruxsat etilgan tezlik (km/soat): katta ko'cha 60, ichki ko'cha 40, hovli 20, maktab va bog'cha yonida 30
-  limits() { const S = QV.poi.filter(p => p[3] === 'school' || p[3] === 'kindergarten').map(p => [p[1] / 10, p[2] / 10]); for (const e of this.E) { const m = this.at(e, e.len / 2); e.sch = e.c < 4 && S.some(p => Math.hypot(p[0] - m[0], p[1] - m[1]) < 150); e.lim = e.sch ? 30 : [60, 60, 60, 40, 20][e.c]; } },
+  limits() { const S = QV.poi.concat(HD.poi).filter(p => p[3] === 'school' || p[3] === 'kindergarten').map(p => [p[1] / 10, p[2] / 10]); for (const e of this.E) { const m = this.at(e, e.len / 2); e.sch = e.c < 4 && S.some(p => Math.hypot(p[0] - m[0], p[1] - m[1]) < 150); e.lim = e.sch ? 30 : [60, 60, 60, 40, 20][e.c]; } },
   // tugundan chiqish yo'nalishi
   dir(e, n) { const s = Math.min(12, e.len / 2), p = this.at(e, e.a === n.i ? s : e.len - s), l = Math.hypot(p[0] - n.x, p[1] - n.z) || 1; return [(p[0] - n.x) / l, (p[1] - n.z) / l]; },
   at(e, s) { s = clamp(s, 0, e.len); const c = e.cum; let lo = 1, hi = c.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] < s) lo = m + 1; else hi = m; } const a = e.pts[lo - 1], b = e.pts[lo], t = (s - c[lo - 1]) / (c[lo] - c[lo - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; },
