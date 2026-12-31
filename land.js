@@ -25,9 +25,10 @@ float dv=length(vLd-cameraPosition);vec3 dt=texture2D(map,vUv).rgb,d2=texture2D(
   horizon() { const n = QT.hor[0].length, d = new Uint8Array(n * 4); for (let i = 0; i < n; i++) d.set([QT.hor[0][i], QT.hor[1][i], QT.top[0][i], QT.top[1][i]], i * 4); const t = new T.DataTexture(d, n, 1, T.RGBAFormat); t.wrapS = T.RepeatWrapping; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t; },
   // tom rangi: katta binolarda suratdagi rang, kichik uylarda faqat turi (qizil yoki oqish shifer)
   roof(i, a) {
+    if (i * 3 >= QT.roof.length) { a = 0; i = Math.floor(rnd() * 900) * 5; }
     const s = QT.roof.substr(i * 3, 3), v = [0, 1, 2].map(k => (parseInt(s[k], 16) + .5) / 16), m = (v[0] + v[1] + v[2]) / 3, tn = (c, q) => new T.Color(c.r * q, c.g * q, c.b * q);
     if (a > 260) { const c = new T.Color(...v.map(q => clamp(m + (q - m) * 1.35, .06, 1))).convertSRGBToLinear(); return c.multiplyScalar(.58); }
-    const q = rr(.85, 1.08); return v[0] > v[1] * 1.2 && v[0] > .42 ? tn(col(pick([0x9b3f2e, 0x8a3a2c, 0xa5492f])), q) : tn(col(rnd() < .86 ? pick([0x9d9f9c, 0xa9a8a2, 0x8f918f, 0xb4b1a8, 0xa39c90]) : pick([0x7a4a34, 0x3e6a50, 0x35608a])), q);
+    const q = rr(.85, 1.08); return v[0] > v[1] * 1.2 && v[0] > .42 && rnd() < .6 ? tn(col(pick([0x8f4a3c, 0x9a5a4c, 0x84463a])), q) : tn(col(rnd() < .95 ? pick([0xb3a794, 0xa99f8f, 0x9d9f9c, 0xbdb2a0, 0xa39c90, 0xb8aa92]) : pick([0x7a4a34, 0x3e6a50, 0x35608a])), q);
   }
 };
 Land.init();

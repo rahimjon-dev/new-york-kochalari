@@ -207,3 +207,8 @@ h1{margin:0;font-weight:900;font-size:clamp(34px,5vw,64px);line-height:1;text-wr
 }
 @media(max-height:480px) and (max-width:640px) and (orientation:landscape){#signs{display:none}#hud:has(#fares:not([hidden])) #map{height:62px}}
 @media(max-height:480px){#ytur{justify-content:space-between;padding:0 12px}#ytur button{width:48px;height:46px}}
+
+/* telefon: mashinaga o'tirish, chaqirish, tushish */
+#bCarT{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;display:none;min-height:54px;padding:6px 20px 2px;border-radius:12px;background:var(--navy);color:#fff;border:2px solid #fff;font-size:17px;font-weight:900;white-space:nowrap}
+.hastouch #bCarT:not([hidden]){display:block}.hastouch.menu #bCarT,.hastouch.yarat #bCarT{display:none!important}#bCarT.sar{background:var(--yellow);color:var(--ink);border-color:var(--ink)}
+@media(max-width:700px) and (orientation:landscape){.hastouch #toast{top:176px;bottom:auto}#bCarT{bottom:auto;top:120px;font-size:15px;min-height:46px;padding-inline:14px}}

@@ -19,7 +19,7 @@ Traffic.build = function (scene, mats) {
   leg.cbox(0, -.82, 0, .15, .82, .17, W); leg.cbox(0, -.84, .05, .16, .09, .29, col(0x222222));
   const n = this.pn = 96, mk = (g, c) => { const x = new T.InstancedMesh(g, mats.plainC, c); x.frustumCulled = false; x.castShadow = true; x.setColorAt(0, W); scene.add(x); return x; }; this.pt = mk(tor.build(), n); this.ps = mk(skin.build(), n); this.pl = mk(leg.build(), n * 2);
   const CL = [0xb3261e, 0x1d3b6e, 0x232323, 0xd8d2c4, 0x5a6b45, 0xd9912b, 0x6d3f6b, 0x4c7ea6, 0xc9b18b, 0xe8e8e8].map(col), SK = [0xf0c7a4, 0xdba67c, 0xa9704a, 0x6e452c, 0xf3d3b8].map(col), LG = [0x25324a, 0x1c1c1e, 0x6b6250, 0x3f4f6b].map(col);
-  for (let k = 0; k < n; k++) { this.peds.push({ x: 9999, z: 9999, q: 1, s: 0, d: rnd() < .5 ? 1 : -1, v: rr(1.1, 1.8), in: rr(2, 4), px: 0, pz: 0, ph: rnd() * 6, jump: 0, sc: rr(.9, 1.08) }); this.pt.setColorAt(k, pick(CL)); this.ps.setColorAt(k, pick(SK)); const l = pick(LG); this.pl.setColorAt(k * 2, l); this.pl.setColorAt(k * 2 + 1, l); }
+  for (let k = 0; k < n; k++) { this.peds.push({ x: 9999, z: 9999, q: 1, s: 0, d: rnd() < .5 ? 1 : -1, v: rr(1.1, 1.8), in: rr(2, 4), px: 0, pz: 0, ph: rnd() * 6, cy: rnd(), id: k % 16, jump: 0, sc: rr(.94, 1.04) }); this.pt.setColorAt(k, pick(CL)); this.ps.setColorAt(k, pick(SK)); const l = pick(LG); this.pl.setColorAt(k * 2, l); this.pl.setColorAt(k * 2 + 1, l); }
 };
 
 // e yo'lida d yo'nalishda (1: a->b, -1: b->a) yurish; oxiridagi tugunda keyingi yo'l oldindan tanlanadi
@@ -79,18 +79,20 @@ Traffic.draw = function () {
 Traffic.updatePeds = function (dt, time, P, sp, R = 4.4) {
   if (!this.pe || time > this.pT) { this.pT = time + 2; this.pe = [...Net.near(P.x, P.z, 130)].filter(e => e.len > 14).flatMap(e => Array(Math.max(1, Math.round(e.len / 40 * [3, 3, 3, 1, 1][e.c]))).fill(e)); }
   for (let k = 0; k < this.pn; k++) {
-    const p = this.peds[k];
+    const p = this.peds[k], tur = k % 8 < 2, bosh = k % 8 === 1 ? this.peds[k - 1] : null; // tur: turib gaplashayotgan juftlik
+    if (bosh && Piyoda.on) { if (bosh.x > 9000 || bosh.jump > 0 || (bosh.px * bosh.px + bosh.pz * bosh.pz) > .3) { p.x = 9999; this.setPed(k, 0, -50, 0, 0, 0, .001); continue; } p.x = bosh.x + Math.sin(bosh.h) * .95; p.z = bosh.z + Math.cos(bosh.h) * .95; p.y = bosh.y; p.cy += dt / 12; this.pv = 0; this.pc = p.cy; this.setPed(k, p.x, p.y, p.z, bosh.h + Math.PI, 0, p.sc); continue; }
     if (!p.e || Math.abs(p.x - P.x) > 140 || Math.abs(p.z - P.z) > 140) { p.e = null; const E = this.pe; if (!E.length) { this.setPed(k, 0, -50, 0, 0, 0, .001); continue; } const e = E[Math.floor(Math.random() * E.length)], s = Math.random() * e.len, q = Net.at(e, s); if (Math.abs(q[0] - P.x) > 135 || Math.abs(q[1] - P.z) > 135) { p.x = 9999; this.setPed(k, 0, -50, 0, 0, 0, .001); continue; } p.e = e; p.s = s; p.q = Math.random() < .5 ? 1 : -1; p.px = p.pz = 0; }
-    p.s += p.d * p.v * dt; if (p.s > p.e.len - p.e.t1 - 1.5) p.d = -1; else if (p.s < p.e.t0 + 1.5) p.d = 1; const mj = p.e.c < 3, [x, z, h0] = Net.pos(p.e, 1, p.s, p.q * (p.e.w / 2 + (mj ? .9 + p.in * .4 : .2 + p.in * .14)));
+    if (!tur || !Piyoda.on) p.s += p.d * p.v * dt; if (p.s > p.e.len - p.e.t1 - 1.5) p.d = -1; else if (p.s < p.e.t0 + 1.5) p.d = 1; const mj = p.e.c < 3, [x, z, h0] = Net.pos(p.e, 1, p.s, p.q * (p.e.w / 2 + (mj ? .9 + p.in * .4 : .2 + p.in * .14)));
     // mashinadan qochish
     const dx = x + p.px - P.x, dz = z + p.pz - P.z, D = Math.hypot(dx, dz); if (D < R && (sp > 1.2 || R < 2)) { const g = (R - D) * (R < 2 ? .3 : 1.05) / (D || 1); p.px += dx * g; p.pz += dz * g; if (p.jump <= 0 && R > 2) p.jump = .5; } else { const e = Math.exp(-dt * .9); p.px *= e; p.pz *= e; }
-    if (p.jump > 0) p.jump -= dt; p.x = x + p.px; p.z = z + p.pz; const H = h0 + (p.d < 0 ? Math.PI : 0), j = p.jump > 0 ? Math.sin((.5 - p.jump) / .5 * Math.PI) * .6 : 0, sw = Math.sin(time * p.v * 5 + p.ph), y = (mj ? .15 : 0) + j + Math.abs(sw) * .03;
+    if (p.jump > 0) p.jump -= dt; p.x = x + p.px; p.z = z + p.pz; const H0 = h0 + (p.d < 0 ? Math.PI : 0) + (tur ? .6 : 0); p.h = p.h === undefined || p.jump > 0 ? H0 : p.h + angDiff(H0, p.h) * Math.min(1, dt * 5); const H = p.h, j = Piyoda.on ? 0 : p.jump > 0 ? Math.sin((.5 - p.jump) / .5 * Math.PI) * .6 : 0, sw = Math.sin(time * p.v * 5 + p.ph), y = (mj ? .15 : 0) + j + (Piyoda.on ? 0 : Math.abs(sw) * .03); p.y = y; if (Piyoda.on) { const C = Piyoda.clip[p.id >= Piyoda.AYOL ? 1 : 0], v = tur ? 0 : p.jump > 0 ? 3 : p.v; p.cy += v ? v * dt / ((v > 2.6 ? C.run.s : C.walk.s) * p.sc) : dt / C.idle.d; this.pv = v; this.pc = p.cy; }
     if (Math.hypot(p.x - Cull.v[0], p.z - Cull.v[1]) < 3.4) this.setPed(k, 0, -50, 0, 0, 0, .001); else this.setPed(k, p.x, y, p.z, H, sw * .55, p.sc); // kamera oldini to'smasin
   }
   for (const m of [this.pt, this.ps, this.pl]) m.instanceMatrix.needsUpdate = true;
 };
 const _m2 = new T.Matrix4(), _s2 = new T.Vector3();
 Traffic.setPed = function (k, x, y, z, h, sw, s) {
+  if (Piyoda.on) { if (this.pt.visible) this.pt.visible = this.ps.visible = this.pl.visible = false; if (s < .01) return Piyoda.hide(k); if (k === this.pn) { this.pv = sw ? 1.6 : 0; this.pc = performance.now() / (sw ? 1050 : 12000); s = 1; } return Piyoda.set(k, _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, h, 0)), _s2.set(s, s, s)), k === this.pn ? this.pid || 0 : this.peds[k].id, this.pv, this.pc); }
   _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, h, 0)), _s2.set(s, s, s)); this.pt.setMatrixAt(k, _m); this.ps.setMatrixAt(k, _m);
   for (const q of [0, 1]) { _m2.makeRotationX(q ? sw : -sw).setPosition(q ? .1 : -.1, .85, 0).premultiply(_m); this.pl.setMatrixAt(k * 2 + q, _m2); }
 };

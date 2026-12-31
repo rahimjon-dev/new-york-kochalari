@@ -20,6 +20,8 @@ Yo‘l, bino o‘rni, joy nomlari, adirlar, yer rangi va katta binolarning tom r
 
 `quvasoy.js` [Overture Maps](https://overturemaps.org) ma’lumotlaridan `tools/prep.py` bilan tayyorlangan. © [OpenStreetMap](https://www.openstreetmap.org/copyright) ishtirokchilari (ODbL), Microsoft ML Buildings.
 
+Daraxtlar joyi, bo‘yi va toj kengligi Meta va World Resources Institute ning [Canopy Height Maps](https://registry.opendata.aws/dataforgood-fb-forests/) xaritasidan (CC BY 4.0). Mahallalardagi yetishmagan uylar, devorlar va hovli daraxtlari `tools/mahalla.py` bilan to‘ldirilgan, ular taxminiy. Markazdagi maydon, bozor, masjid hovlisi va favvora joylari Esri World Imagery sun’iy yo‘ldosh suratiga qarab belgilangan, suratning o‘zi o‘yinda ishlatilmaydi.
+
 `yer.js`, `yer.jpg`, `yer2.jpg`: relyef [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, SRTM va boshqalar), yer rangi Sentinel-2. Contains modified Copernicus Sentinel data 2025–2026. Tayyorlovchi skriptlar: `tools/sat.py`, `tools/prep2.py`, `tools/hor.py`.
 
 ## Odam modellari
@@ -27,3 +29,5 @@ Yo‘l, bino o‘rni, joy nomlari, adirlar, yer rangi va katta binolarning tom r
 `odam/` papkasi [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) modellaridan `tools/odam.py` va `tools/qosh.py` bilan tayyorlangan (MIT, © 2020 Microsoft, matni `odam/LICENSE.txt` da). Do‘ppi naqshi va ro‘mol ranglari shu o‘yin uchun qilingan.
 
 Avvalgi New York shahri git tarixida, `699f5d0` commitida turibdi.
+
+Ko‘chadagi piyodalar (`piyoda.js`, `odam/p0`–`p15`) ham shu Rocketbox odamlaridan yengillashtirib tayyorlangan.
