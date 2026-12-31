@@ -64,7 +64,7 @@ Fayl yuklanmasa, oddiy binolar chiziladi.
 
 ### To‘rt hudud (`mintaqa.js`)
 
-Personajdan keyin o‘yinchi boshlanish hududini tanlaydi: Katta bozor; Kichkina bozor, Kirpichniy, Skver; Bobur, Pakana; Mirzalar, Bobur, Stansiya. Taksi buyurtmalari shu hudud ichidan beriladi, butun shahar esa ochiq qoladi.
+Personajdan keyin o‘yinchi boshlanish hududini tanlaydi: Katta bozor; Kichkina bozor, Kirpichniy, Skver; Pakana; Mirzalar, Bobur, Stansiya. Taksi buyurtmalari shu hudud ichidan beriladi, butun shahar esa ochiq qoladi.
 
 ## Mashina modellari
 
