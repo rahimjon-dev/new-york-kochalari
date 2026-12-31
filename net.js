@@ -34,7 +34,7 @@ const Net = {
     if (e === T.e) { dirn = T.s > q.s ? 1 : -1; add(this.part(e, q.s, T.s)); if (Math.abs(T.s - q.s) < 14 || e.ow) dirn = al; }
     else { const ca = q.s * k + t.D[e.a] + (al < 0 ? 0 : 40) + (e.ow ? 600 : 0), cb = (e.len - q.s) * k + t.D[e.b] + (al > 0 ? 0 : 40); let n; if (ca < cb) { dirn = -1; n = e.a; add(this.part(e, q.s, 0)); } else { dirn = 1; n = e.b; add(this.part(e, q.s, e.len)); }
       let pe = e; for (let g = 0; g < 400; g++) { let be = null, bd = 1e12, fin = false; for (const x of this.N[n].e) { if (x === T.e) { const c = (x.a === n ? T.s : x.len - T.s) * this.cost(x) / x.len + (x.ow && x.a !== n ? 600 : 0); if (c < bd) { bd = c; be = x; fin = true; } } const o = x.a === n ? x.b : x.a, c = this.go(x, n) + t.D[o]; if (c < bd - 1e-6 && !(x === T.e)) { bd = c; be = x; fin = false; } } if (!be) break;
-        if (this.N[n].e.length > 2) { const i = this.dir(pe, this.N[n]), o = this.dir(be, this.N[n]), dt = -(i[0] * o[0] + i[1] * o[1]), cr = -i[0] * o[1] + i[1] * o[0]; if (dt < .72) turns.push({ d: plen(), k: cr > 0 ? 'right' : 'left', n: be.name }); }
+        if (this.N[n].e.length > 2) { const i = this.dir(pe, this.N[n]), o = this.dir(be, this.N[n]), dt = -(i[0] * o[0] + i[1] * o[1]), cr = -i[0] * o[1] + i[1] * o[0]; if (dt < .72) turns.push({ d: plen(), k: cr > 0 ? 'right' : 'left', n: be.name, i: n }); }
         if (fin) { add(this.part(be, be.a === n ? 0 : be.len, T.s)); break; } add(be.a === n ? be.pts : be.pts.slice().reverse()); pe = be; n = be.a === n ? be.b : be.a; } }
     add([[t.x, t.z]]); pt.turns = turns; pt.back = dirn !== al && plen() > 16; return pt; }
 };

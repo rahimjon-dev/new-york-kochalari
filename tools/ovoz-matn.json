@@ -1,0 +1,18 @@
+{
+ "gps": {
+  "chap": "Chapga buriling.", "ong": "O'ngga buriling.", "orqa": "Orqaga buriling.", "togri": "To'g'ri yuring.",
+  "chap500": "Besh yuz metrdan keyin chapga buriling.", "chap300": "Uch yuz metrdan keyin chapga buriling.", "chap200": "Ikki yuz metrdan keyin chapga buriling.", "chap100": "Yuz metrdan keyin chapga buriling.",
+  "ong500": "Besh yuz metrdan keyin o'ngga buriling.", "ong300": "Uch yuz metrdan keyin o'ngga buriling.", "ong200": "Ikki yuz metrdan keyin o'ngga buriling.", "ong100": "Yuz metrdan keyin o'ngga buriling.",
+  "man300": "Manzilgacha uch yuz metr qoldi.", "man200": "Manzilgacha ikki yuz metr qoldi.", "man100": "Manzilgacha yuz metr qoldi.",
+  "keldik": "Manzilga yetib keldingiz.", "yol": "Yo'l chizildi, yo'lga chiqing.", "yangi": "Yangi buyurtma keldi. Yo'lovchini olib keting.",
+  "radar": "Oldinda radar bor, tezlikni pasaytiring.", "jarima": "Diqqat, sizga jarima yozildi.", "ketdi": "Yo'lovchi kuta olmadi, buyurtma bekor bo'ldi."
+ },
+ "poyga": {
+  "r3": "Uch!", "r2": "Ikki!", "r1": "Bir!", "ketdik": "Ketdik!", "orin1": "Tabriklayman! Siz birinchi o'rinni oldingiz!", "orin2": "Zo'r! Siz ikkinchi o'rinni oldingiz!", "orin3": "Yaxshi! Siz uchinchi o'rinni oldingiz!", "orin4": "Bu safar to'rtinchi o'rin. Yana urinib ko'ring!"
+ },
+ "manzil": {
+  "1-IDUM maktabi": "birinchi maktab", "Navruz bog‘chasi": "Navro'z bog'chasi", "Yoshlar bog‘i": "Yoshlar bog'i", "2-maktab": "ikkinchi maktab", "Quvasoysement zavodi": "Quvasoy sement zavodi", "Shahar kasalxonasi": "shahar kasalxonasi", "1-maktab": "birinchi maktab", "90-maktab-internat": "to'qsoninchi maktab internat", "Sport maktabi": "sport maktabi", "29-maktab": "yigirma to'qqizinchi maktab", "4-maktab": "to'rtinchi maktab", "Kvars zavodi": "Kvars zavodi", "Texnikum": "texnikum", "24-maktab": "yigirma to'rtinchi maktab", "Temir yo‘l vokzali": "temir yo'l vokzali", "Wildberries punkti": "Vaylderbiz punkti", "Medikova stadioni": "Medikova stadioni", "Islom jome masjidi": "Islom jome masjidi", "Madaniyat markazi": "madaniyat markazi", "Shahar hokimligi": "shahar hokimligi"
+ },
+ "kocha": ["Alisher Navoiy ko‘chasi", "Mustaqillik ko‘chasi", "A. Azizov ko‘chasi", "Farg‘ona yo‘li", "Abdurahmon Jomiy ko‘chasi", "Abay ko‘chasi", "Sharof Rashidov ko‘chasi", "Ma’rifat ko‘chasi", "Akbarali Azizov ko‘chasi", "Bunyodkor ko‘chasi", "Al-Farg‘oniy ko‘chasi", "Abdulla Qodiriy ko‘chasi"],
+ "yolovchi": { "salom1": "Assalomu alaykum! Qani, ketdik.", "salom2": "Salom, yaxshimisiz? Boraylik.", "salom3": "Assalomu alaykum! Tezroq boraylik, iltimos.", "rahmat": "Katta rahmat! Yaxshi boring." }
+}

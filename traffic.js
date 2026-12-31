@@ -1,7 +1,7 @@
 // Trafik va piyodalar
 const PAINTS = [0xf5f5f3, 0xf2f2f0, 0xf4f4f1, 0xf2f2f0, 0xe2e3e5, 0x1a1b1e, 0x24262a, 0x7d8388, 0xa9adb2, 0x1f3d68, 0x7a1418, 0x3a4a3c, 0x5b4632];
-const Traffic = { cars: [], peds: [], near: [], im: {}, stuckT: 0 };
-const DIM = { bus: [5.6, 1.28], truck: [3.5, 1.17] }, CARS = ['cobalt', 'gentra', 'nexia', 'spark', 'matiz', 'malibu', 'tracker', 'damas', 'jiguli']; for (const k in SPEC) DIM[k] = [SPEC[k].L / 2, SPEC[k].W / 2]; DIM.taxi = DIM.gentra;
+const Traffic = { cars: [], peds: [], near: [], rivals: [], off: false, im: {}, stuckT: 0 };
+const DIM = { bus: [5.6, 1.28], truck: [3.5, 1.17] }, CARS = ['cobalt', 'gentra', 'nexia', 'spark', 'matiz', 'malibu', 'tracker', 'damas', 'jiguli', 'granta']; for (const k in SPEC) DIM[k] = [SPEC[k].L / 2, SPEC[k].W / 2]; DIM.taxi = DIM.gentra;
 
 Traffic.build = function (scene, mats) {
   const parts = { taxi: carParts(SPEC.gentra, { wheels: 1, taxi: 1 }), bus: busParts(), truck: truckParts() }; for (const k of CARS) parts[k] = LITE[k] = carParts(SPEC[k], { wheels: 1 }); LITE.taxi = parts.taxi;
@@ -10,7 +10,7 @@ Traffic.build = function (scene, mats) {
   const bg = new T.PlaneGeometry(8, 16); bg.rotateX(-Math.PI / 2); bg.rotateY(Math.PI); bg.translate(0, .06, 9.6);
   this.beam = new T.InstancedMesh(bg, new T.MeshBasicMaterial({ map: City.tx.beam, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4 }), 60); this.beamP = this.beam.material.clone(); this.beam.frustumCulled = false; this.beam.layers.set(1); scene.add(this.beam);
   const sg = new T.PlaneGeometry(1, 1); sg.rotateX(-Math.PI / 2); this.blobM = new T.MeshBasicMaterial({ map: City.tx.soft, color: 0, transparent: true, opacity: .9, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3 }); this.blobG = sg; this.blob = new T.InstancedMesh(sg, this.blobM.clone(), 200); this.blob.frustumCulled = false; this.blob.layers.set(1); scene.add(this.blob);
-  const kinds = ['cobalt', 'taxi', 'damas', 'gentra', 'nexia', 'spark', 'cobalt', 'matiz', 'malibu', 'damas', 'gentra', 'truck', 'jiguli', 'nexia', 'tracker', 'bus', 'spark', 'cobalt', 'taxi', 'gentra'];
+  const kinds = ['cobalt', 'taxi', 'damas', 'gentra', 'nexia', 'spark', 'cobalt', 'matiz', 'malibu', 'damas', 'gentra', 'truck', 'jiguli', 'granta', 'nexia', 'tracker', 'bus', 'spark', 'cobalt', 'taxi', 'gentra'];
   for (let k = 0; k < 40; k++) { const t = kinds[k % kinds.length]; this.cars.push({ t, c: t === 'taxi' ? col(k % 2 ? 0xffb400 : 0xf4f4f1) : col(t === 'bus' || t === 'truck' ? 0xf4f5f6 : pick(PAINTS)), ox: 0, oz: 0, oh: 0, stun: 0, stuck: 0, ghost: 0, v: 0, x: 9999, z: 9999 }); }
   // piyodalar
   const tor = new Bag(), skin = new Bag(), leg = new Bag(), W = col(0xffffff);
@@ -38,7 +38,7 @@ Traffic.spawn = function (c, P, any) {
 };
 // ob: to'siqlar (o'yinchi mashinasi, piyoda)
 Traffic.update = function (dt, time, P, ob) {
-  const L = this.cars;
+  const L = this.cars; if (this.off) { for (const c of L) { c.e = null; c.x = c.z = 9999; } return; } // poyga: ko'cha yopiq
   for (const c of L) {
     const D = Math.hypot(c.x - P.x, c.z - P.z); if (!c.e || D > 265) { if (!this.spawn(c, P)) { if (!c.e) continue; c.x = c.z = 9999; continue; } }
     const k = Math.exp(-dt * (c.stun > 0 ? .15 : 1.1)); c.ox *= k; c.oz *= k; c.oh *= k; if (c.stun > 0) { c.stun -= dt; c.v = 0; continue; }
@@ -71,8 +71,8 @@ const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _v = ne
 Traffic.draw = function () {
   for (const t in this.im) this.im[t].n = 0; let b = 0;
   const put = (c, h, y) => { const I = this.im[c.t]; if (I.n >= 70 || !Cull.see(c.x, c.z, 230)) return false; _m.compose(_v.set(c.x, y, c.z), _q.setFromEuler(_e.set(0, h, 0)), _s); I.p.setMatrixAt(I.n, _m); I.t.setMatrixAt(I.n, _m); I.g.setMatrixAt(I.n, _m); I.l.setMatrixAt(I.n, _m); I.p.setColorAt(I.n, c.c); I.n++; return true; };
-  for (const c of this.cars) { if (put(c, c.h + c.oh, 0) && b < 60) this.beam.setMatrixAt(b++, _m); } for (const c of this.near) put(c, c.h, c.y || 0);
-  let n = 0; for (const l of [this.cars, this.near]) for (const c of l) if (n < 200) { const d = DIM[c.t]; _m.compose(_v.set(c.x, .045 + (c.y || 0), c.z), _q.setFromEuler(_e.set(0, c.h + (c.oh || 0), 0)), _s2.set(d[1] * 3.9, 1, d[0] * 3)); this.blob.setMatrixAt(n++, _m); } this.blob.count = n; this.blob.instanceMatrix.needsUpdate = true;
+  for (const c of this.cars) { if (put(c, c.h + c.oh, 0) && b < 60) this.beam.setMatrixAt(b++, _m); } for (const c of this.rivals) if (put(c, c.h + c.oh, 0) && b < 60) this.beam.setMatrixAt(b++, _m); for (const c of this.near) put(c, c.h, c.y || 0);
+  let n = 0; for (const l of [this.rivals, this.cars, this.near]) for (const c of l) if (n < 200) { const d = DIM[c.t]; _m.compose(_v.set(c.x, .045 + (c.y || 0), c.z), _q.setFromEuler(_e.set(0, c.h + (c.oh || 0), 0)), _s2.set(d[1] * 3.9, 1, d[0] * 3)); this.blob.setMatrixAt(n++, _m); } this.blob.count = n; this.blob.instanceMatrix.needsUpdate = true;
   this.beam.count = b; this.beam.instanceMatrix.needsUpdate = true;
   for (const t in this.im) { const I = this.im[t]; for (const k of ['p', 't', 'g', 'l']) { I[k].count = I.n; I[k].instanceMatrix.needsUpdate = true; } I.p.instanceColor.needsUpdate = true; }
 };

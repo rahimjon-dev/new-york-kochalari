@@ -22,10 +22,11 @@
 
 <section id="hud" aria-hidden="true">
   <div id="signs"><b id="st1">Mustaqillik ko‘chasi</b><b id="st2">Quvasoy</b></div>
+  <div id="nav" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path id="arrow" d="M24 42V9M13 20 24 8l11 12"/></svg><div><b id="navt"></b><span id="navs"></span></div><button id="navo" aria-label="GPS ovozi"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500zM16.500 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></button><button id="navx" aria-label="Yo‘l ko‘rsatishni yopish"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <canvas id="map" width="440" height="340"></canvas>
   <div id="left">
     <div id="cash"><p id="nk" hidden></p><div id="total"><b id="money">0</b><span>so‘m</span></div><p id="stars"></p><div id="fares" hidden><div><span>Narx</span><b id="fare">0</b></div><div><span>Choychaqa</span><b id="tip">0</b></div></div></div>
-    <div id="job" hidden><div id="turn"><svg viewBox="0 0 48 48" aria-hidden="true"><path id="arrow" d="M24 42V9M13 20 24 8l11 12"/></svg><b id="turnd"></b></div><div id="jobin"><div id="jobtop"><span id="jobname"></span><b id="clock"></b></div><p id="jobtext"></p><i><u id="bar"></u></i></div></div>
+    <div id="job" hidden><div id="jobtop"><span id="jobname"></span><b id="clock"></b></div><p id="jobtext"></p><i><u id="bar"></u></i></div>
   </div>
   <div id="speed"><div id="digits"><b id="kmh">0</b><span>km/soat</span></div><b id="gear">N</b><b id="lim" hidden></b><div id="tl" hidden><i></i><i></i><i></i></div><div id="rpm"><u id="rpmb"></u></div>
     <div id="lamps"><svg id="tLamp" viewBox="0 0 24 24"><path d="M13 5c5 0 8 3 8 7s-3 7-8 7c-1.5-4-1.5-10 0-14zM9 7 3 8M8.5 12H2M9 17l-6-1"/></svg><svg id="tHand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8v5M12 15.5v.5M3.5 6a10.5 10.5 0 0 0 0 12M20.500 6a10.5 10.5 0 0 1 0 12"/></svg><svg id="tSlip" viewBox="0 0 24 24"><path d="M6 10l1.5-5h9L18 10v4H6zM8 17c-3 1 2 3-1 5M16 17c-3 1 2 3-1 5"/></svg></div></div>
@@ -39,11 +40,13 @@
   <button id="bExit"><svg viewBox="0 0 24 24"><path d="M13 4.5h.1M12 9l-2 5 4 3v4M10 14l-2 6M12 9l4 3M12 9 8 11"/></svg><span id="exitT">Tushish</span><kbd>F</kbd></button>
   <button id="bCam"><svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/></svg><span>Kamera</span><kbd>C</kbd></button>
   <button id="bPhone"><svg viewBox="0 0 24 24"><path d="M7 3h10v18H7zM10.5 18h3"/></svg><span>Telefon</span><kbd>Y</kbd><em id="badge" hidden></em></button>
+  <button id="bFaol"><svg viewBox="0 0 24 24"><path d="M5 21V4h14v10H5M9.700 4v10M14.300 4v10M5 9h14"/></svg><span>Faoliyat</span><kbd>J</kbd></button>
   <button id="bMap"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg><span>Xarita</span><kbd>M</kbd></button>
   <button id="bGar"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11M7 20v-6h10v6M7 17h10"/></svg><span>Garaj</span><kbd>K</kbd></button>
   <button id="bPause"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menyu</span><kbd>Esc</kbd></button>
 </nav>
 <button id="bReset">Yo‘lga qaytish <kbd>R</kbd></button>
+<button id="bTamir" hidden><span id="tamirt"></span> <kbd>I</kbd></button>
 <button id="sms" hidden><b id="smst"></b><span id="smsv"></span></button>
 
 <aside id="phone" aria-label="Telefon" hidden>
@@ -51,6 +54,26 @@
   <div id="pbody"></div>
   <button id="phome" aria-label="Bosh ekran"></button>
 </aside>
+
+<aside id="faol" aria-label="Faoliyat" hidden>
+  <header><h2>Faoliyat</h2><button id="fx" aria-label="Yopish"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div id="fbody"></div>
+</aside>
+
+<section id="gild" class="oyn" aria-label="Kunlik sovg‘a" hidden>
+  <div><h2>Omad g‘ildiragi</h2><div id="gildw"><canvas id="gildc" width="560" height="560"></canvas></div><p id="gildt" role="status"></p><button id="gildb" class="sar">Aylantirish</button><button id="gildx" class="och">Yopish</button></div>
+</section>
+
+<section id="nom" class="oyn" aria-label="Davlat raqami" hidden>
+  <form id="nomf" autocomplete="off"><h2>Davlat raqami</h2><canvas id="nomc" width="560" height="124"></canvas><p id="nomt"></p>
+    <button type="button" id="nomo" class="sar">Oddiy nomer</button>
+    <label for="nomi">Yoki o‘zingiz tanlang</label><input id="nomi" maxlength="12" placeholder="Masalan: A 123 BC" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+    <button id="nomb" type="submit" class="yas" disabled>Tanlangan nomer</button><p id="nome" role="alert"></p><p id="nomp"></p><button type="button" id="nomx" class="och">Yopish</button></form>
+</section>
+
+<section id="natija" class="oyn" aria-label="Poyga natijasi" hidden>
+  <div><h2 id="natt"></h2><ol id="natl"></ol><p id="natp"></p><button id="natb" class="sar">Yana bir bor</button><button id="natx" class="och">Tugatish</button></div>
+</section>
 
 <section id="bmap" aria-label="Katta xarita" hidden>
   <canvas id="bmapc"></canvas>
@@ -79,10 +102,10 @@
   <header><h1 id="title">Quvasoy ko‘chalari</h1><p id="lead">Farg‘ona viloyati, Quvasoy shahri. Haqiqiy ko‘chalarda hayda, yo‘lovchilarni manziliga yetkaz.</p></header>
   <div id="panel">
     <div id="cars" role="radiogroup" aria-label="Mashina tanlash"></div>
-    <div id="shop"><div id="sw" role="radiogroup" aria-label="Bo‘yoq rangi"><label id="ownl" title="O‘z rangingiz"><input type="color" id="own" aria-label="O‘z rangingiz"></label></div><div id="fin" role="radiogroup" aria-label="Lak turi"></div></div>
+    <div id="shop"><div id="sw" role="radiogroup" aria-label="Bo‘yoq rangi"><label id="ownl" title="O‘z rangingiz"><input type="color" id="own" aria-label="O‘z rangingiz"></label></div><div id="fin" role="radiogroup" aria-label="Lak turi"></div><button id="bNom">Nomer olish</button></div>
     <div id="go"><button id="bTaxi" class="main" disabled>Yuklanmoqda…</button><button id="bFree" disabled>Erkin sayr</button></div>
-    <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> yurish <kbd>F</kbd> tushish, o‘tirish <kbd>Shift</kbd> yugurish <kbd>Space</kbd> drift, sakrash <kbd>Y</kbd> telefon <kbd>M</kbd> xarita <kbd>K</kbd> garaj <kbd>C</kbd> kamera <kbd>H</kbd> signal <kbd>R</kbd> yo‘lga qaytish</p>
-    <p id="src">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ishtirokchilari, Overture Maps, Microsoft. Yer rangi: Copernicus Sentinel ma’lumotlari asosida (2025–2026). Relyef: Mapzen, AWS Terrain Tiles. Odamlar: Microsoft Rocketbox</p>
+    <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> yurish <kbd>F</kbd> tushish, o‘tirish <kbd>Shift</kbd> yugurish <kbd>Space</kbd> drift, sakrash <kbd>Y</kbd> telefon <kbd>M</kbd> xarita <kbd>J</kbd> faoliyat <kbd>I</kbd> ta’mirlash <kbd>K</kbd> garaj <kbd>C</kbd> kamera <kbd>H</kbd> signal <kbd>R</kbd> yo‘lga qaytish</p>
+    <p id="src">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ishtirokchilari, Overture Maps, Microsoft. Ob-havo: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Yer rangi: Copernicus Sentinel ma’lumotlari asosida (2025–2026). Relyef: Mapzen, AWS Terrain Tiles. Odamlar: Microsoft Rocketbox. GPS ovozi: <a href="https://gapi.uz" target="_blank" rel="noopener">Gapiring</a>, Kyutai</p>
   </div>
 </main>
 
