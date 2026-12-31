@@ -49,10 +49,11 @@ Shahar markazi (`quvasoy.js`) atrofidagi yo‘l, bino, daraxt, soy, temir yo‘l
 
 `bino/bino.bin` Blender bilan tayyorlangan (`tools/bino.py`, turlari `tools/bino_tur.py`), o‘yinga `bino.js` qo‘yadi. Bino o‘rni, shakli va nomi xaritadan olingan, ko‘rinishi (oyna, eshik, peshtoq, rang) ko‘pida turiga qarab taxminan yasalgan. IT Academy hokimlik yonidagi binoda (o‘rni mahalliy odam tomonidan tasdiqlangan).
 
-- **Ochiq suratlarga qarab yasalgan**: IT Academy, SAG Premium, Sherxon, Skver City, Akmal Farm, Neom School, Sohil choyxonasi, Ziyo-Nur, shahar darvozasi. Suratlarning o‘zi loyihada yo‘q.
-- **Nomi haqiqiy, ko‘rinishi taxminiy**: hokimlik, Prestige School, Stomatologiya, Kolizey, Hamkorbank, Universal bank, Sayohat, Nazirabegim, Don markazi, Optimum Kids, Oila Market, 777 Baliqxona, Fargis.
+- **Ochiq suratlarga qarab yasalgan**: IT Academy, SAG Premium, Sherxon, Skver City, Akmal Farm, Neom School, Sohil choyxonasi, Ziyo-Nur, shahar darvozasi, hokimlik, madaniyat markazi, shahar tibbiyot birlashmasi va poliklinika, Dehqon bozori, Islom jome masjidi, "Sementchi" o‘yingohi va darvozasi, Yoshlar bog‘i darvozasi va charxpalagi, "Ona" haykali, sement zavodining minoralari, 1-IDUM, 6-, 8-, 11-, 29- va 90-maktab, 1-son sport maktabi. Suratlarning o‘zi loyihada yo‘q.
+- Shulardan poliklinika, "Ona" haykali, charxpalak va o‘yingoh darvozasining aniq o‘rni taxminiy.
+- **Nomi haqiqiy, ko‘rinishi taxminiy** (surati topilmadi): vokzal, texnikum, 1-, 4-, 24-maktab, 2-IDUM, chetdagi boshqa maktablar, Prestige School, Stomatologiya, Kolizey, Hamkorbank, Universal bank, Sayohat, Nazirabegim, Don markazi, Optimum Kids, Oila Market, 777 Baliqxona, Fargis.
 - Do‘konlarning o‘rni e’lonlardagi manzil va mo‘ljalga qarab topilgan. SAG Premium, Neom School, Fargis, Sayohat, Universal bank, Optimum Kids, Oila Market, 777 Baliqxona va shahar darvozasining aniq o‘rni taxminiy.
-- Skver, hokimlik va madaniyat markazi oldidagi maydonchalar `tools/bino_tur.py` da (`skver`, `oldi`).
+- Skver, hokimlik va madaniyat markazi oldidagi maydonchalar `tools/bino_tur.py` da (`skver`, `oldi`, `maysa`). Xaritada binosi yo‘q joylar (stadion, darvozalar, charxpalak, haykal) shu fayldagi `QOSH` ro‘yxatida.
 
 Fayl yuklanmasa, oddiy binolar chiziladi.
 

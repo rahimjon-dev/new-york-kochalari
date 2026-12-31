@@ -21,7 +21,7 @@ class Fr:  # devor ramkasi: A nuqta, u bo'ylab, n tashqariga
     def __call__(s, a, o, y): return V((s.A[0] + s.u[0] * a + s.n[0] * o, y, s.A[1] + s.u[1] * a + s.n[1] * o))
     def sub(s, a, o, l): p = s(a, o, 0); q = s(a + l, o, 0); return Fr((p.x, p.z), (q.x, q.z))
 class Bino:
-    def __init__(s): s.q = []; s.win = []; s.shop = []; s.solid = []
+    def __init__(s): s.q = []; s.win = []; s.shop = []; s.solid = []; s.toza = None
     def quad(s, a, b, c, d, col, part=0, n=None):  # a,b,c,d tashqaridan soat miliga teskari
         if n is None:
             m = (b - a).cross(c - a) if d is None or (c - a).length_squared > 1e-9 else V()
@@ -205,10 +205,15 @@ def ao(B):
             r.append(cache[key])
         S.append(r)
     return S
+def qosh(i): _, x, z = QOSH[i]; return dict(t=9, a=1, fl=0, r=0, cx=x, cz=z, fi=0, p=[[x + 2, z + 1], [x + 2, z - 1], [x - 2, z - 1], [x - 2, z + 1]])
 def ish(L):  # bir jarayonda bir nechta bino: (sarlavha, uch qism, ranglar)
-    BL = json.load(open(SRC)); R = []; r = lambda v: max(-32768, min(32767, round(v * 200)))
+    BL = json.load(open(SRC)); R = []; KT = {}
+    for b in BL:
+        if b.get('nm') and b['a'] > KT.get(b['nm'], b)['a'] - 1e-9: KT[b['nm']] = b  # maktab nomi eng katta binosiga yoziladi
+    for b in KT.values(): b['bosh'] = 1
+    r = lambda v: max(-32768, min(32767, round(v * 200)))
     for i in L:
-        b = BL[i]; f = STYLE.get(i) or (shop if b['t'] == 2 else school); random.seed(i); B = Bino(); f(B, b, i); S = ao(B); cx, cz = b['cx'], b['cz']; parts = []; o = {'i': i, 'c': [cx, cz], 'n': [0, 0, 0]}
+        b = BL[i] if i < len(BL) else qosh(i); f = STYLE.get(i) or (QOSH[i][0] if i in QOSH else shop if b['t'] == 2 else qishloq if 'nm' in b else school); random.seed(i); B = Bino(); f(B, b, i); S = ao(B); cx, cz = b['cx'], b['cz']; parts = []; o = {'i': i, 'c': [cx, cz], 'n': [0, 0, 0]}
         for pt in (0, 1, 2):
             P, N, K = [], [], []
             for q, s in zip(B.q, S):
@@ -220,11 +225,13 @@ def ish(L):  # bir jarayonda bir nechta bino: (sarlavha, uch qism, ranglar)
         F = edge(b); q = F(F.l / 2, 0, 0); st = i in STYLE; sh = b['t'] == 2 or i in (3950, 4414, 4637) or i in NOMLI  # kirish oldi: daraxtsiz (yarim eni, chuqurligi) va devorsiz joy
         o['z'] = [round(e, 2) for e in (q.x, q.z, *F.n, max(5, min(F.l * .36, 13)) if st else 0, (27 if i == 3950 else 15) if st else 0, F.l / 2 + 1 if sh else 0, 16 if sh else 0)]
         if i in (3921, 2852): o['z'][4:6] = [16, 27 if i == 3921 else 15]
+        if i in QOSH or f is bosh: o['z'] = [round(q.x, 2), round(q.z, 2), 0, 1, 0, 0, 0, 0]
+        if B.toza: o['q'] = [[round(e, 2) for e in w] for w in B.toza]
         o['w'] = [[round(e, 3) for e in w] for w in B.win]; o['s'] = [[round(e, 3) for e in w] for w in B.shop]; o['h'] = [[round(e, 2) for q in w for e in q] for w in B.solid]; R.append((o, parts)); print(i, f.__name__, 'quad', o['n'], 'win', len(B.win), flush=True)
     return R, PAL
 def main():  # binolar to'rt jarayonga bo'linadi
     import multiprocessing as mp
-    BL = json.load(open(SRC)); L = [i for i, b in enumerate(BL) if (not ONLY or i in ONLY) and (i in STYLE or b['t'] in (2, 5))]; n = min(4, os.cpu_count() or 1, len(L)); L.sort(key=lambda i: -BL[i]['a']); head = {'pal': None, 'b': []}; body = []; at = 0; A = []; pal = PAL[:]
+    BL = json.load(open(SRC)); L = [i for i, b in enumerate(BL) if (not ONLY or i in ONLY) and (i in STYLE or b['t'] in (2, 5))]; QB = [i for i in QOSH if len(BL) > 1000 and (not ONLY or i in ONLY)]; n = min(4, os.cpu_count() or 1, len(L)); L.sort(key=lambda i: -BL[i]['a']); L = QB + L; head = {'pal': None, 'b': []}; body = []; at = 0; A = []; pal = PAL[:]
     with mp.get_context('fork').Pool(n) as pool: W = pool.map(ish, [L[k::n] for k in range(n)], 1)
     PAL[:] = pal
     for R, p in W: t = bytes([C(p[k]) if k < len(p) else 0 for k in range(256)]); A += [(o, parts, t) for o, parts in R]

@@ -1,7 +1,7 @@
 // Blender'da yasalgan binolar (tools/bino.py -> bino/bino.bin): shahar qurilayotganda umumiy bo'laklarga qo'shiladi
 const Bino = {
   m: null, win: [],
-  load() { return this.w || (this.w = fetch('bino/bino.bin?3').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => this.parse(b)).catch(e => console.warn('bino', e))); },
+  load() { return this.w || (this.w = fetch('bino/bino.bin?4').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => this.parse(b)).catch(e => console.warn('bino', e))); },
   parse(buf) {
     const n = new Uint32Array(buf, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), m = new Map(), at = 4 + n; this.pal = h.pal.map(col);
     for (const b of h.b) { let o = at + b.o; b.P = b.n.map(q => { const r = { n: q, p: buf.slice(o, o + q * 24), n8: new Int8Array(buf, o + q * 24, q * 12), k: new Uint8Array(buf, o + q * 36, q * 5) }; r.p = new Int16Array(r.p); o += q * 41; return r; }); m.set(b.i, b); }
@@ -9,12 +9,13 @@ const Bino = {
   },
   // shahar atrofidagi maktab va do'konlar alohida faylda: faqat yaqinlashganda yuklanadi
   // ?2: hudud.js dagi HD.sm tartibi o'zgarsa, raqamni oshirish kerak (brauzer eski faylni bir kun saqlaydi)
-  load2() { return this.w2 || (this.w2 = olib('bino/hudud.bin?2').then(buf => { const n = new Uint32Array(buf, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), m = new Map(), P = h.pal.map(col); for (const b of h.b) { b.buf = buf; b.at = 4 + n + b.o; b.pal = P; m.set(b.i, b); } this.m2 = m; for (const [k, t] of Bolak.T) if (t.c.s.length) Bolak.dirty.add(k); }).catch(e => { console.warn('bino2', e); this.m2 = new Map(); })); },
+  load2() { return this.w2 || (this.w2 = olib('bino/hudud.bin?3').then(buf => { const n = new Uint32Array(buf, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), m = new Map(), P = h.pal.map(col); for (const b of h.b) { b.buf = buf; b.at = 4 + n + b.o; b.pal = P; m.set(b.i, b); } this.m2 = m; for (const [k, t] of Bolak.T) if (t.c.s.length) Bolak.dirty.add(k); }).catch(e => { console.warn('bino2', e); this.m2 = new Map(); })); },
   qism(b) { let o = b.at; return b.n.map(q => { const r = { n: q, p: new Int16Array(b.buf.slice(o, o + q * 24)), n8: new Int8Array(b.buf, o + q * 24, q * 12), k: new Uint8Array(b.buf, o + q * 36, q * 5) }; o += q * 41; return r; }); },
   // muhim binolarning kirish yo'li ochiq tursin: eshik oldidagi daraxtlar qo'yilmaydi
   clear() {
     if (!this.m || this.ok) return; this.ok = 1; const H = new Map(), cell = (x, z) => Math.floor(x / 50) + ',' + Math.floor(z / 50), add = (k, q) => H.has(k) ? H.get(k).push(q) : H.set(k, [q]);
     for (const b of this.m.values()) for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) add(cell(b.z[0] + a * 50, b.z[1] + c * 50), b.z);
+    for (const b of this.m.values()) for (const q of b.q || []) for (let a = -3; a < 4; a++) for (let c = -3; c < 4; c++) add(cell(q[0] + a * 50, q[1] + c * 50), q); // stadion, bog' darvozasi kabi joylar
     const hit = (x, z, w) => (H.get(cell(x, z)) || []).some(q => { const dx = x - q[0], dz = z - q[1], o = dx * q[2] + dz * q[3]; return o > -.6 && o < q[w + 1] && Math.abs(dx * q[3] - dz * q[2]) < q[w]; }), t = QV.tree, r = [];
     for (let i = 0; i < t.length; i += 4) if (!hit(t[i] / 10, t[i + 1] / 10, 4)) r.push(t[i], t[i + 1], t[i + 2], t[i + 3]); QV.tree = r;
     // do'kon oldini to'sgan taxminiy hovli devorlari 1 metrdan tekshirilib, kesib olinadi
