@@ -14,6 +14,14 @@ function boot() {
   const QL = [{ cap: 1.5, ms: 4, sh: 2, mk: .5, me: 1, v: 3, bl: 8, det: 130, far: 420, cull: 1 }, { cap: 1.25, ms: 4, sh: 2, mk: .45, me: 1, v: 3, bl: 8, det: 100, far: 360, cull: .9 }, { cap: 1.2, ms: 2, sh: 3, mk: .4, me: 2, v: 4, bl: 6, det: 70, far: 300, cull: .8 }, { cap: 1.1, ms: 2, sh: 4, mk: .33, me: 2, v: 4, bl: 5, det: 45, far: 240, cull: .7 }, { cap: 1, ms: 2, sh: 6, mk: .3, me: 3, v: 5, bl: 4, det: 25, far: 180, cull: .6 }, { cap: .9, ms: 2, sh: 9, mk: .25, me: 3, v: 5, bl: 4, det: 0, far: 140, cull: .5 }];
   const weak = (() => { if (touch) return true; try { const x = R.getContext(), e = x.getExtension('WEBGL_debug_renderer_info'); return /intel|uhd|iris|mali|adreno/i.test(e ? x.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''); } catch { return false; } })();
   const QM = { auto: 'avto', high: 'yuqori', mid: 'o‘rta', low: 'past' }, QS = { high: 0, mid: 2, low: 4 }; let qm = QM[store.get('q')] ? store.get('q') : 'auto', slow = qm === 'auto' ? clamp((+store.get('lvl', weak ? 3 : 0) || 0) - 1, 0, 5) : QS[qm], Q = QL[slow], pr = 1;
+  // tuman rangi: uzoqda osmon etagi bilan bir xil (tone mapping va sRGB dan o'tgan), aks holda uzoq yer ko'k ko'rinadi
+  T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+float fogFactor=1.-exp(-fogDensity*fogDensity*fogDepth*fogDepth);vec4 fogC=vec4(fogColor,1.);
+#ifdef TONE_MAPPING
+fogC.rgb=toneMapping(fogC.rgb);
+#endif
+gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,linearToOutputTexel(fogC).rgb,smoothstep(120.,700.,fogDepth)),fogFactor);
+#endif`;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(62, 1, .3, 9500); scene.fog = new T.FogExp2(0xffffff, .0015); cam.layers.enable(1);
   const size = () => { Q = QL[slow]; Wet.far = Q.far; const dp = Math.min(devicePixelRatio || 1, 1.5); pr = Math.min(dp, Q.cap); R.setPixelRatio(pr); R.setSize(innerWidth, innerHeight, false); Wet.size(innerWidth * pr, innerHeight * pr, Q.mk); FX.size(innerWidth * pr, innerHeight * pr, Q, touch, pr < dp - .01); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', size);
   const sun = new T.DirectionalLight(0xffffff, 1), hemi = new T.HemisphereLight(0xffffff, 0x444444, 1); sun.castShadow = true; const sc = sun.shadow.camera, SR = 88; sc.left = sc.bottom = -SR; sc.right = sc.top = SR; sc.near = 1; sc.far = 1100; const SM = touch ? 1024 : 2048; sun.shadow.mapSize.set(SM, SM); sun.shadow.bias = -.0006; sun.shadow.normalBias = .12; scene.add(sun, sun.target, hemi);
