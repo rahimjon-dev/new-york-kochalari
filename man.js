@@ -24,6 +24,7 @@ const Man = {
   },
   // v tezlik (m/s), air havoda, down yiqilgan
   pose(m, dt, v, air, down, t) {
+    if (m.od) { Odam.pose(m.od, dt, v, air, down, t); m.ph = m.od.ph * Math.PI * 2; return; }
     const k = 1 - Math.exp(-dt * 9), E = (n, to, q = k) => m[n] += (to - m[n]) * q; E('a', clamp(v / 1.3, 0, 1)); E('r', clamp((v - 2.2) / 2.6, 0, 1)); E('j', air ? 1 : 0, 1 - Math.exp(-dt * 14)); E('d', down ? 1 : 0, 1 - Math.exp(-dt * (down ? 9 : 5)));
     m.ph += Math.PI * 2 * v / lerp(1.5, 2.8, m.r) * dt; const { a, r, j, d } = m, br = Math.sin(t * 1.7) * (1 - a);
     m.legs.forEach((l, i) => { const p = m.ph + i * Math.PI, s = Math.sin(p), c = Math.max(0, Math.cos(p)), th = (s * lerp(.42, .82, r) + .1 * r) * a, kn = (.08 + c * lerp(.85, 1.5, r) + Math.max(0, -s) * .1) * a; l.u.rotation.x = lerp(-th, i ? -.85 : -.35, j); l.s.rotation.x = lerp(kn, i ? 1.2 : .7, j); l.f.rotation.x = lerp(clamp(th - kn, -.5, .4) * .55, .35, j); l.u.rotation.z = (i ? 1 : -1) * .025; });

@@ -24,7 +24,7 @@
   <div id="signs"><b id="st1">Mustaqillik ko‘chasi</b><b id="st2">Quvasoy</b></div>
   <canvas id="map" width="440" height="340"></canvas>
   <div id="left">
-    <div id="cash"><div id="total"><b id="money">0</b><span>so‘m</span></div><p id="stars"></p><div id="fares" hidden><div><span>Narx</span><b id="fare">0</b></div><div><span>Choychaqa</span><b id="tip">0</b></div></div></div>
+    <div id="cash"><p id="nk" hidden></p><div id="total"><b id="money">0</b><span>so‘m</span></div><p id="stars"></p><div id="fares" hidden><div><span>Narx</span><b id="fare">0</b></div><div><span>Choychaqa</span><b id="tip">0</b></div></div></div>
     <div id="job" hidden><div id="turn"><svg viewBox="0 0 48 48" aria-hidden="true"><path id="arrow" d="M24 42V9M13 20 24 8l11 12"/></svg><b id="turnd"></b></div><div id="jobin"><div id="jobtop"><span id="jobname"></span><b id="clock"></b></div><p id="jobtext"></p><i><u id="bar"></u></i></div></div>
   </div>
   <div id="speed"><div id="digits"><b id="kmh">0</b><span>km/soat</span></div><b id="gear">N</b><b id="lim" hidden></b><div id="tl" hidden><i></i><i></i><i></i></div><div id="rpm"><u id="rpmb"></u></div>
@@ -61,6 +61,7 @@
 </section>
 
 <nav id="tools" aria-label="Sozlamalar">
+  <button id="bHero" title="Qahramonni o‘zgartirish">Qahramon</button>
   <button id="bTime" title="Kun vaqti (T)">Kun vaqti</button>
   <button id="bWx" title="Ob-havo (V)">Ob-havo</button>
   <button id="bBlur" title="Harakat izi (B)">Harakat izi</button>
@@ -80,24 +81,29 @@
     <div id="shop"><div id="sw" role="radiogroup" aria-label="Bo‘yoq rangi"><label id="ownl" title="O‘z rangingiz"><input type="color" id="own" aria-label="O‘z rangingiz"></label></div><div id="fin" role="radiogroup" aria-label="Lak turi"></div></div>
     <div id="go"><button id="bTaxi" class="main" disabled>Yuklanmoqda…</button><button id="bFree" disabled>Erkin sayr</button></div>
     <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> yurish <kbd>F</kbd> tushish, o‘tirish <kbd>Shift</kbd> yugurish <kbd>Space</kbd> drift, sakrash <kbd>Y</kbd> telefon <kbd>M</kbd> xarita <kbd>K</kbd> garaj <kbd>C</kbd> kamera <kbd>H</kbd> signal <kbd>R</kbd> yo‘lga qaytish</p>
-    <p id="src">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ishtirokchilari, Overture Maps, Microsoft. Yer rangi: Copernicus Sentinel ma’lumotlari asosida (2025–2026). Relyef: Mapzen, AWS Terrain Tiles</p>
+    <p id="src">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ishtirokchilari, Overture Maps, Microsoft. Yer rangi: Copernicus Sentinel ma’lumotlari asosida (2025–2026). Relyef: Mapzen, AWS Terrain Tiles. Odamlar: Microsoft Rocketbox</p>
   </div>
 </main>
 
-<script src="three.min.js"></script>
-<script src="util.js"></script>
-<script src="cars.js"></script>
-<script src="wet.js"></script>
-<script src="fx.js"></script>
-<script src="hud.js"></script>
-<script src="man.js"></script>
-<script src="life.js"></script>
-<script src="quvasoy.js"></script>
-<script src="yer.js"></script>
-<script src="land.js"></script>
-<script src="net.js"></script>
-<script src="city.js"></script>
-<script src="traffic.js"></script>
-<script src="game.js"></script>
+<section id="yarat" aria-label="Qahramon yaratish">
+  <div id="yh"><h2>Qahramoningizni yarating</h2><button id="yx" aria-label="Yopish"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="ytab" role="tablist"><button role="tab" data-t="kim">Kim</button><button role="tab" data-t="yuz">Yuz</button><button role="tab" data-t="soch">Soch</button><button role="tab" data-t="kiyim">Kiyim</button></div></div>
+  <div id="yb"></div>
+  <div id="yq"><p>Keyin sozlamalarda o‘zgartirsa bo‘ladi</p><button id="yr">Tasodifiy</button><button id="yt">Tayyor</button></div>
+</section>
+<div id="ytur"><button id="ytl" aria-label="Chapga burish"><svg viewBox="0 0 24 24"><path d="M5 8v5h5M5.500 13a7 7 0 1 0 1.700-6.500"/></svg></button><span id="yl" role="status" hidden>Yuklanmoqda…</span><button id="ytr" aria-label="O‘ngga burish"><svg viewBox="0 0 24 24"><path d="M19 8v5h-5M18.500 13a7 7 0 1 1-1.700-6.500"/></svg></button></div>
+
+<section id="nik" hidden>
+  <form id="nikf" autocomplete="off" novalidate>
+    <h2>Quvasoy ko‘chalari</h2>
+    <label for="niki">O‘yindagi ismingiz (nik)</label>
+    <input id="niki" name="nik" maxlength="16" placeholder="Masalan: Sardor_07" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+    <p id="nike" role="alert"></p>
+    <button id="nikb" type="submit">Davom etish</button>
+    <button id="nikx" type="button" hidden>Bekor qilish</button>
+  </form>
+</section>
+
+<script src="kirish.js"></script>
+<script src="qobiq.js"></script>
 </body>
 </html>
