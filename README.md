@@ -1,6 +1,6 @@
 # Quvasoy ko‘chalari
 
-Brauzerda ishlaydigan 3D shahar o‘yini: Farg‘ona viloyati, Quvasoy shahrining haqiqiy ko‘chalari, adirlari va joylari. Mashinadan tushib piyoda yurish, 16 ta ochiq mashina, taksi ishi, poyga, yo‘l qoidalari va jarimalar, o‘zbekcha gapiradigan GPS, ta’mirlash, davlat raqami, kunlik topshiriqlar, telefon va katta xarita bor.
+Brauzerda ishlaydigan 3D shahar o‘yini: Farg‘ona viloyati, Quvasoy shahrining haqiqiy ko‘chalari, adirlari va joylari. Mashinadan tushib piyoda yurish, 18 ta ochiq mashina, taksi ishi, poyga, yo‘l qoidalari va jarimalar, o‘zbekcha gapiradigan GPS, ta’mirlash, davlat raqami, kunlik topshiriqlar, telefon va katta xarita bor.
 
 O‘ynash: https://new-york-kochalari.vercel.app
 

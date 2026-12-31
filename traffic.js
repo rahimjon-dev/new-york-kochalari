@@ -1,17 +1,17 @@
 // Trafik va piyodalar
 const PAINTS = [0xf5f5f3, 0xf2f2f0, 0xf4f4f1, 0xf2f2f0, 0xe2e3e5, 0x1a1b1e, 0x24262a, 0x7d8388, 0xa9adb2, 0x1f3d68, 0x7a1418, 0x3a4a3c, 0x5b4632];
 const Traffic = { cars: [], peds: [], near: [], rivals: [], off: false, im: {}, stuckT: 0 };
-const DIM = { bus: [5.6, 1.28], truck: [3.5, 1.17] }, CARS = ['cobalt', 'gentra', 'nexia', 'spark', 'matiz', 'malibu', 'tracker', 'damas', 'jiguli', 'granta']; for (const k in SPEC) DIM[k] = [SPEC[k].L / 2, SPEC[k].W / 2]; DIM.taxi = DIM.gentra;
+const DIM = { bus: [5.6, 1.28], truck: [3.5, 1.17] }, CARS = ['cobalt', 'gentra', 'nexia', 'spark', 'matiz', 'malibu', 'tracker', 'damas', 'jiguli', 'granta', 'nexia1', 'nexia3']; for (const k in SPEC) DIM[k] = [SPEC[k].L / 2, SPEC[k].W / 2]; DIM.taxi = DIM.dan = DIM.gentra; DIM.taxi1 = DIM.nexia1; DIM.taxim = DIM.matiz;
 
 Traffic.build = function (scene, mats) {
-  const parts = { taxi: carParts(SPEC.gentra, { wheels: 1, taxi: 1 }), bus: busParts(), truck: truckParts() }; for (const k of CARS) parts[k] = LITE[k] = carParts(SPEC[k], { wheels: 1 }); LITE.taxi = parts.taxi;
+  const parts = { taxi: carParts(SPEC.gentra, { wheels: 1, taxi: 1 }), taxi1: carParts(SPEC.nexia1, { wheels: 1, taxi: 1 }), taxim: carParts(SPEC.matiz, { wheels: 1, taxi: 1 }), dan: carParts(SPEC.gentra, { wheels: 1, dan: 1 }), bus: busParts(), truck: truckParts() }; for (const k of CARS) parts[k] = LITE[k] = carParts(SPEC[k], { wheels: 1 }); LITE.taxi = parts.taxi; LITE.taxi1 = parts.taxi1;
   const paint = new T.MeshPhongMaterial({ vertexColors: true, specular: 0x444444, shininess: 70, envMap: mats.env, reflectivity: .16, combine: T.MixOperation }); this.paint = paint; Snow.patch(paint, .8, true);
   for (const t in parts) { const n = 70, p = parts[t], mk = (g, m, s) => { const x = new T.InstancedMesh(g, m, n); x.frustumCulled = false; x.castShadow = !!s; if (m === paint) x.setColorAt(0, col(0xffffff)); x.count = 0; scene.add(x); return x; }; const im = { p: mk(p.paint, paint, 1), t: mk(p.trim, mats.trimI), g: mk(p.glass, mats.glassI), l: mk(p.glow, mats.glowI) }; this.im[t] = im; }
   const bg = new T.PlaneGeometry(8, 16); bg.rotateX(-Math.PI / 2); bg.rotateY(Math.PI); bg.translate(0, .06, 9.6);
   this.beam = new T.InstancedMesh(bg, new T.MeshBasicMaterial({ map: City.tx.beam, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4 }), 60); this.beamP = this.beam.material.clone(); this.beam.frustumCulled = false; this.beam.layers.set(1); scene.add(this.beam);
   const sg = new T.PlaneGeometry(1, 1); sg.rotateX(-Math.PI / 2); this.blobM = new T.MeshBasicMaterial({ map: City.tx.soft, color: 0, transparent: true, opacity: .9, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3 }); this.blobG = sg; this.blob = new T.InstancedMesh(sg, this.blobM.clone(), 200); this.blob.frustumCulled = false; this.blob.layers.set(1); scene.add(this.blob);
-  const kinds = ['cobalt', 'taxi', 'damas', 'gentra', 'nexia', 'spark', 'cobalt', 'matiz', 'malibu', 'damas', 'gentra', 'truck', 'jiguli', 'granta', 'nexia', 'tracker', 'bus', 'spark', 'cobalt', 'taxi', 'gentra'];
-  for (let k = 0; k < 40; k++) { const t = kinds[k % kinds.length]; this.cars.push({ t, c: t === 'taxi' ? col(k % 2 ? 0xffb400 : 0xf4f4f1) : col(t === 'bus' || t === 'truck' ? 0xf4f5f6 : pick(PAINTS)), ox: 0, oz: 0, oh: 0, stun: 0, stuck: 0, ghost: 0, v: 0, x: 9999, z: 9999 }); }
+  const kinds = ['cobalt', 'taxi', 'damas', 'nexia3', 'nexia', 'spark', 'taxi1', 'matiz', 'malibu', 'dan', 'gentra', 'truck', 'jiguli', 'granta', 'nexia1', 'tracker', 'bus', 'taxim', 'cobalt', 'taxi', 'gentra', 'damas', 'nexia3', 'spark'];
+  for (let k = 0; k < 40; k++) { const t = kinds[k % kinds.length]; this.cars.push({ t, c: t === 'taxi' ? col(k % 2 ? 0xffb400 : 0xf4f4f1) : t === 'taxi1' ? col(0xffb400) : col(t === 'bus' || t === 'truck' || t === 'taxim' || t === 'dan' ? 0xf4f5f6 : pick(PAINTS)), ox: 0, oz: 0, oh: 0, stun: 0, stuck: 0, ghost: 0, v: 0, x: 9999, z: 9999 }); }
   // piyodalar
   const tor = new Bag(), skin = new Bag(), leg = new Bag(), W = col(0xffffff);
   tor.geo(new T.CylinderGeometry(.2, .25, .66, 8), W, TR(0, 1.13, 0)); for (const q of [-1, 1]) tor.bar([q * .24, 1.42, 0], [q * .31, .92, .05], .11, .12, W); tor.geo(new T.SphereGeometry(.2, 8, 5), W, TR(0, 1.44, 0));
