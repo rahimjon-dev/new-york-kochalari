@@ -47,21 +47,28 @@ Shahar markazi (`quvasoy.js`) atrofidagi yo‘l, bino, daraxt, soy, temir yo‘l
 
 ## Binolar
 
-`bino/bino.bin` Blender bilan tayyorlangan (`tools/bino.py`, turlari `tools/bino_tur.py`), o‘yinga `bino.js` qo‘yadi. Bino o‘rni, shakli va nomi xaritadan olingan, ko‘rinishi (oyna, eshik, peshtoq, rang) turiga qarab taxminan yasalgan, chunki ko‘cha suratlari topilmadi. IT Academy hokimlik yonidagi binoda (o‘rni mahalliy odam tomonidan tasdiqlangan). Fayl yuklanmasa, oddiy binolar chiziladi.
+`bino/bino.bin` Blender bilan tayyorlangan (`tools/bino.py`, turlari `tools/bino_tur.py`), o‘yinga `bino.js` qo‘yadi. Bino o‘rni, shakli va nomi xaritadan olingan, ko‘rinishi (oyna, eshik, peshtoq, rang) ko‘pida turiga qarab taxminan yasalgan. IT Academy hokimlik yonidagi binoda (o‘rni mahalliy odam tomonidan tasdiqlangan).
+
+- **Ochiq suratlarga qarab yasalgan**: IT Academy, SAG Premium, Sherxon, Skver City, Akmal Farm, Neom School, Sohil choyxonasi, Ziyo-Nur, shahar darvozasi. Suratlarning o‘zi loyihada yo‘q.
+- **Nomi haqiqiy, ko‘rinishi taxminiy**: hokimlik, Prestige School, Stomatologiya, Kolizey, Hamkorbank, Universal bank, Sayohat, Nazirabegim, Don markazi, Optimum Kids, Oila Market, 777 Baliqxona, Fargis.
+- Do‘konlarning o‘rni e’lonlardagi manzil va mo‘ljalga qarab topilgan. SAG Premium, Neom School, Fargis, Sayohat, Universal bank, Optimum Kids, Oila Market, 777 Baliqxona va shahar darvozasining aniq o‘rni taxminiy.
+- Skver, hokimlik va madaniyat markazi oldidagi maydonchalar `tools/bino_tur.py` da (`skver`, `oldi`).
+
+Fayl yuklanmasa, oddiy binolar chiziladi.
 
 ## Mashina modellari
+
+Gentra, Cobalt, Nexia 2, Nexia 3, Onix, Granta, Spark, Matiz, Tracker, Captiva va BYD kuzovlari loyihaning o‘z ishi: `tools/korpus.py` ularni zavod o‘lchamlari (`tools/korpus_r.py`) bo‘yicha noldan yasaydi. Ularning salon va g‘ildiraklari quyidagi asos modellardan olingan.
 
 `mashina/` papkasi quyidagi modellardan Blender (`tools/mashina.py`) bilan tayyorlangan: o‘lchami haqiqiysiga keltirilgan, bo‘laklarga ajratilgan, ranglari almashtirilgan, soddalashtirilgan. Hammasi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Objaverse](https://huggingface.co/datasets/allenai/objaverse) to‘plamidan olingan.
 
 - Malibu: ["Chevrolet Malibu Premier 2022"](https://sketchfab.com/3d-models/55aa80115ee04aa79c802f3baf454326), Type_S
 - Damas: ["Chevrolet Damas"](https://sketchfab.com/3d-models/70f8556e4b3840e7b975f0e000b54757), own.guest
-- Nexia: ["Daewoo - Nexia\Cielo"](https://sketchfab.com/3d-models/90006f59fd594d2b95f1469f651491f1), SevKa
-- Gentra, Cobalt, Nexia 3, Granta asosi: ["Generic sedan 2010 - Low poly model"](https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6), DanielZhabotinsky
-- Spark, Matiz asosi: ["Modern Hatchback - Low Poly model"](https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd), DanielZhabotinsky
-- Onix asosi: ["Mazda 3 Sedan (.fbx)"](https://sketchfab.com/3d-models/87208c2766804afea1466d9253d8a2f3), Bandit.545
-- Tracker, Captiva, BYD asosi: ["2015 Hyundai Tucson"](https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589), razor24
+- Nexia 1: ["Daewoo - Nexia\Cielo"](https://sketchfab.com/3d-models/90006f59fd594d2b95f1469f651491f1), SevKa
+- Gentra, Cobalt, Nexia 2, Nexia 3, Onix, Granta saloni: ["Generic sedan 2010 - Low poly model"](https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6), DanielZhabotinsky
+- Spark, Matiz saloni: ["Modern Hatchback - Low Poly model"](https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd), DanielZhabotinsky
+- Tracker, Captiva, BYD saloni: ["2015 Hyundai Tucson"](https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589), razor24
 - Sport kupe: ["Fictional supercar - V12 Goblin"](https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), ollitei
-- Nexia 2 ham Nexia 1 asosida
 - Jiguli: ["Old Car - VAZ 2107"](https://sketchfab.com/3d-models/91270dab9d1a47c7ba7ffaaf8c8b0beb), prephonat
 
 Asosdan haqiqiy mashinaga o‘tkazish `tools/kuzov.py` da: `tools/olcham.json` dagi o‘lchamlarga cho‘zadi, old va orqa tomonini (fara, panjara, bamper, chiroq) va g‘ildiraklarni yangidan yasaydi. Yengil nusxa uchun `meshoptimizer` kerak.

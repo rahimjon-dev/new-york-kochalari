@@ -165,39 +165,44 @@ def vokzal(B, b, i):
     n = 16; [B.quad(F(c, .56, H + 1.35), F(c + math.cos(k / n * 6.2832) * .72, .56, H + 1.35 + math.sin(k / n * 6.2832) * .72), F(c + math.cos((k + 1) / n * 6.2832) * .72, .56, H + 1.35 + math.sin((k + 1) / n * 6.2832) * .72), F(c + math.cos((k + 2) / n * 6.2832) * .72, .56, H + 1.35 + math.sin((k + 2) / n * 6.2832) * .72), 0xfdfdf8) for k in range(0, n, 2)]
     B.box(F, c - .03, c + .03, .57, .6, H + 1.35, H + 1.9, 0x222222); B.box(F, c, c + .36, .57, .6, H + 1.32, H + 1.38, 0x222222); B.text(F, 'QUVASOY', c, .5, H - .15, .55, 0x7a1a14, 0, .1, 4.8); B.steps(F, c, .5, 5, 3); B.door(F, c, .52, .36, 2.6, 2.8, 0x6b4a2a)
     G = edges(p)[(fi + 2) % len(p)]; B.box(G, .5, G.l - .5, .2, 4, 3.6, 3.75, 0x35608a, bot=True); [B.box(G, a - .07, a + .07, 3.6, 3.74, Y0, 3.6, 0x35608a, back=True) for a in (.8, G.l / 2, G.l - .8)]
-def itacademy(B, b, i):
-    p = b['p']; W, D, CY = 0xf3f5f7, 0x2a3440, 0x19b7e6; fl = 3; fh = 3.9; y = .5; H = y + fl * fh; base(B, p, 0x4a525b, .5); fi = b['fi']; n = len(p)
-    for k, F in enumerate(edges(p)):
-        L = F.l
-        if k == fi: # shisha fasad
-            m = round((L - 5) / 1.9); w = (L - 5) / m; B.quad(F(0, 0, y), F(2.5, 0, y), F(2.5, 0, H), F(0, 0, H), W); B.quad(F(L - 2.5, 0, y), F(L, 0, y), F(L, 0, H), F(L - 2.5, 0, H), W); c = L / 2
-            for f in range(fl):
-                for j in range(m): 
-                    if f == 0 and abs(2.5 + (j + .5) * w - c) < 2.2: B.quad(F(2.5 + j * w, -.12, y), F(2.5 + (j + 1) * w, -.12, y), F(2.5 + (j + 1) * w, -.12, y + fh), F(2.5 + j * w, -.12, y + fh), 0x24303a); continue
-                    B.window(F, 2.5 + (j + .5) * w, -.12, y + f * fh, w, fh, 3)
-                B.box(F, 2.5, L - 2.5, -.12, .06, y + f * fh - .14, y + f * fh + .14, D)
-            for j in range(m + 1): B.box(F, 2.5 + j * w - .045, 2.5 + j * w + .045, -.12, .1, y, H, D)
-            # oq ramka va yorug' chiziqlar
-            for a0, a1, y0, y1 in ((0, 2.5, y, H + 1.6), (L - 2.5, L, y, H + 1.6), (2.5, L - 2.5, H, H + 1.6)): B.box(F, a0, a1, 0, 1.1, y0, y1, W, bot=True, back=y0 > 5)
-            for a in (2.5, L - 2.5): B.box(F, a - (.07 if a > 5 else 0), a + (0 if a > 5 else .07), 1.1, 1.14, y, H + .07, CY, 2)
-            B.box(F, 2.5, L - 2.5, 1.1, 1.14, H, H + .07, CY, 2)
-        else:
-            B.wall(F, y, fl, dict(col=W, fh=fh, w=2.9, h=1.9, sill=1.05, gap=3.7, st=3, dep=.2, sc=0x4a525b)); N = max(1, round((F.l - .8) / 3.7))
-            for f in range(1, fl): B.box(F, 0, F.l, 0, .035, y + f * fh - .03, y + f * fh + .03, 0xb9c2ca, 1)
-            for j in range(1, N): B.box(F, j * F.l / N - .02, j * F.l / N + .02, 0, .03, y, H, 0xb9c2ca, 1)
-            for j in (0, N - 1): B.ac(F, (j + .5) * F.l / N + 1.3, y + fh * .02 + .3)
-            B.box(F, 0, F.l, 0, .05, H - .5, H - .34, CY)
-    B.flat(p, H + .1, 0x8a8f94); parapet(B, p, H, 1.1, W, 0x4a525b); F = edge(b); c = F.l / 2; hs = Y0 + .48
-    B.box(F, c - 3.6, c + 3.6, 0, 3, Y0, hs, 0xb9bec2); [B.box(F, c - 3.6, c + 3.6, 3, 3 + (2 - k) * .36, Y0 + k * .16, Y0 + (k + 1) * .16, 0xaab0b5) for k in range(2)]
-    B.box(F, c - 3.3, c + 3.3, 0, 2.8, 3.5, 3.72, D, bot=True); B.box(F, c - 3.3, c + 3.3, 2.8, 2.86, 3.55, 3.66, CY, 2); [B.box(F, a - .06, a + .06, 2.5, 2.62, hs, 3.5, D, back=True) for a in (c - 3.1, c + 3.1)]
-    B.door(F, c - 1.1, -.06, hs, 1.9, 2.7, 0xd5dade); B.door(F, c + 1.1, -.06, hs, 1.9, 2.7, 0xd5dade)
-    B.text(F, 'IT ACADEMY', c, 1.1, H + .3, 1.0, 0x0b6fb8, 0, .22, F.l - 6); B.text(F, 'QUVASOY', c, 2.86, 3.78, .42, 0x0b6fb8, 0, .1, 5); G = F
-    B.text(G, '</>', 1.25, 1.1, H - 1.1, .75, CY, 2, .1, 1.9); B.text(G, '01', 1.25, 1.1, H - 2.4, .6, 0x4a525b, 0, .06, 1.6); B.text(G, 'AI', G.l - 1.25, 1.1, H - 1.1, .75, CY, 2, .1, 1.6); B.text(G, 'WEB', G.l - 1.25, 1.1, H - 2.4, .5, 0x4a525b, 0, .06, 1.9)
-    f, R = rects(p); r = R[0]
-    for k in range(4): a = r[0] + 4 + k * 5; B.box(f, a, a + 2.2, (r[2] + r[3]) / 2 - .8, (r[2] + r[3]) / 2 + .8, H + .1, H + 1.7, 0xc9ced3, back=True); B.box(f, a + .3, a + 1.9, (r[2] + r[3]) / 2 - .6, (r[2] + r[3]) / 2 + .6, H + 1.7, H + 1.8, 0x4a525b)
-    for k in range(-3, 4): B.box(F, c + 8 + k * .8 - .02, c + 8 + k * .8 + .02, 1.6, 2.6, Y0, .75, 0x8f979d, 1, back=True)
-    for k in (-1, 1): B.box(F, c + k * 6.6 - 1.4, c + k * 6.6 + 1.4, 2.2, 3.2, Y0, .5, 0xd5d8da, back=True); B.box(F, c + k * 6.6 - 1.28, c + k * 6.6 + 1.28, 2.32, 3.08, .5, .9, 0x4d7a34, back=True); B.bench(F, c + k * 9.4, 2.4)
-    B.flag(F, c - 11.5, 6, 9)
+def poly(F, a0, a1, o0, o1): return [(q.x, q.z) for q in (F(a0, o1, 0), F(a1, o1, 0), F(a1, o0, 0), F(a0, o0, 0))]
+def itacademy(B, b, i):  # suratdagi bino: och sariq tosh bloklar, jigarrang g'isht sokol, qora temir eshik va ayvoncha, tomda yozuv
+    W, W2, BR, BK, RD = 0xecd6a0, 0xe0c78c, 0x4a2f25, 0x1c1d20, 0x9c4434; F = edge(b); L = F.l; D = math.dist(b['p'][(b['fi'] + 1) % 4], b['p'][(b['fi'] + 2) % 4]); H = 7.4; c = L * .44
+    A = poly(F, c, L, -13, 0); 
+    for k, G in enumerate(edges(A)):
+        B.quad(G(0, 0, .9), G(G.l, 0, .9), G(G.l, 0, H), G(0, 0, H), W); n = round((H - .9) / .54)
+        for j in range(1, n): y = .9 + j * (H - .9) / n; B.box(G, 0, G.l, 0, .012, y - .02, y + .02, W2, 1)
+        for j in range(n):  # tosh bloklarning tik choklari va burchak toshlari
+            y = .9 + j * (H - .9) / n; h = (H - .9) / n; m = max(2, round(G.l / 1.15)); s = G.l / m
+            for q in range(m): x = (q + (.5 if j % 2 else .02)) * s; B.box(G, x, x + .03, 0, .01, y, y + h, W2, 1)
+            for x in (0, G.l - (.85 if j % 2 else .55)): B.box(G, x, x + (.85 if j % 2 else .55), 0, .07, y + .03, y + h - .03, 0xf3e2b4)
+    B.ring(A, [(.16, Y0), (.16, .84), (.04, .92)], BR); [B.ring(A, [(.165, y), (.172, y + .012), (.165, y + .024)], 0x7a5a48, 1) for y in (.08, .24, .40, .56, .72)]
+    B.ring(A, [(0, H - .1), (.16, H), (.16, H + .22), (.3, H + .34), (.3, H + .5), (-.28, H + .5), (-.28, H + .1)], 0xe6d2a4); B.flat(A, H + .12, 0x85827c)
+    for q in A: g = Fr((q[0] - .55, q[1]), (q[0] + .55, q[1])); B.box(g, 0, 1.1, -.55, .55, H + .3, H + 1.05, W, back=True); B.box(g, -.1, 1.2, -.65, .65, H + 1.05, H + 1.2, 0xe6d2a4, back=True, bot=True)
+    e = c + 3.1; hs = Y0 + .54; [B.box(F, e - 1.5 - (2 - k) * .3, e + 1.5 + (2 - k) * .3, 0, 1.1 + (2 - k) * .36, Y0 + k * .18, Y0 + (k + 1) * .18, 0x77736c) for k in range(3)]
+    B.box(F, e - .95, e + .95, 0, .1, hs, hs + 2.75, 0x2b2c30); B.box(F, e - .8, e + .8, .1, .13, hs + .05, hs + 2.55, BK)
+    for x in (-.76, .04): B.box(F, e + x, e + x + .72, .13, .17, hs + .12, hs + 1.0, 0x2e3034); B.box(F, e + x, e + x + .72, .13, .16, hs + 1.15, hs + 2.4, 0x3b4148); [B.box(F, e + x + u, e + x + u + .03, .16, .19, hs + 1.15, hs + 2.4, BK, 1) for u in (.1, .24, .38, .52, .64)]; B.box(F, e + (.05 if x > 0 else -.12), e + (.12 if x > 0 else -.05), .17, .24, hs + 1.05, hs + 1.3, 0xc9a24a, 1)
+    yt, yo = hs + 3.75, hs + 3.2; o = 1.75  # qiya temir ayvoncha va naqshli tirgaklar
+    for u, v in ((0, 1),): B.quad(F(e - 1.7, o, yo), F(e + 1.7, o, yo), F(e + 1.7, .02, yt), F(e - 1.7, .02, yt), 0x33363b); B.quad(F(e + 1.7, o, yo - .03), F(e - 1.7, o, yo - .03), F(e - 1.7, .02, yt - .03), F(e + 1.7, .02, yt - .03), 0x24262a)
+    for x in range(12): q = e - 1.7 + x * 3.4 / 11; B.quad(F(q - .02, o + .01, yo + .02), F(q + .02, o + .01, yo + .02), F(q + .02, .02, yt + .02), F(q - .02, .02, yt + .02), 0x4a4e55, 1)
+    B.box(F, e - 1.72, e + 1.72, o - .03, o + .03, yo - .26, yo, BK)
+    for x in range(17): q = e - 1.65 + x * 3.3 / 16; B.box(F, q - .06, q + .06, o + .03, o + .045, yo - .34, yo - .2, BK, 1)
+    for s in (-1.6, 1.56):
+        for t in range(9): r0, r1 = t / 9 * math.pi / 2, (t + 1) / 9 * math.pi / 2; P = lambda r, d: (o * (1 - math.cos(r)) * .95 + .05 , yo - 1.35 + 1.2 * math.sin(r) + d); (a0, y0), (a1, y1) = P(r0, 0), P(r1, 0); B.quad(F(e + s, a0, y0), F(e + s + .05, a0, y0), F(e + s + .05, a1, y1), F(e + s, a1, y1), BK, 1); B.quad(F(e + s + .05, a0, y0), F(e + s + .05, a0, y0 + .07), F(e + s + .05, a1, y1 + .07), F(e + s + .05, a1, y1), BK, 1); B.quad(F(e + s, a0, y0 + .07), F(e + s, a0, y0), F(e + s, a1, y1), F(e + s, a1, y1 + .07), BK, 1)
+    # tomdagi yozuv: uch rangli belgi va kulrang harflar
+    w = L - c; yy = H + 1.15; x0 = c + 1.3; [B.box(F, x, x + .06, -.5, -.42, H + .4, yy + 1.5, 0x5a6068, back=True) for x in (x0 + .5, x0 + 4, x0 + 8, x0 + w - 3.4)]; B.box(F, x0, x0 + w - 2.6, -.46, -.4, yy + .32, yy + .38, 0x5a6068, back=True)
+    T = lambda pts, k: (B.quad(*[F(x0 + p[0], -.1, yy + p[1]) for p in pts], k), B.quad(*[F(x0 + p[0], -.32, yy + p[1]) for p in pts[::-1]], k))
+    T([(0, .1), (.95, .1), (.72, .62), (.28, .62)], 0x1b9e4b); T([(.72, .62), (1.0, .1), (1.95, .1), (1.35, .62)], 0x1f6fd0); T([(.34, .72), (.95, .72), (1.3, 1.75), (.85, 1.55)], 0xd9302c); T([(1.0, .72), (1.55, .72), (1.3, 1.3), (1.18, 1.2)], 0xb3201e)
+    B.text(F, 'IT·ACADEMY', x0 + 2.2 + (w - 4.9) / 2, -.35, yy + .6, 1.45, 0xdde3ec, 0, .25, w - 5); B.text(F, 'QUVASOY', x0 + 2.2 + (w - 4.9) / 2, -.35, yy + .02, .4, 0xdde3ec, 0, .15, 3)
+    # orqadagi ikki qavatli o'quv binosi va qizil tom
+    p2 = poly(F, 0, c, -D, -6); p3 = poly(F, c, L, -D, -13); y = .6; fh = 3.1
+    for p in (p2, p3): base(B, p, BR, .7); [B.wall(G, y, 2, dict(col=W, fh=fh, w=1.6, h=1.75, sill=.85, gap=3.1, st=0, hood=0xf3e2b4, dep=.18)) for G in edges(p)]; cornice(B, p, y + 2 * fh + .3, 0xf3e2b4, .4, .5); B.hips(p, y + 2 * fh + .35, .45, .5, RD, 0x6b2f24)
+    [B.ac(edges(p2)[0], x, 3.9) for x in (3.4, 9.2)]
+    # yo'nalishlar yozilgan sariq devor
+    G = F.sub(0, 0, c); m = 5; s = (c - .3) / m; B.box(G, 0, c, -.3, 0, Y0, 2.35, W, back=True); B.box(G, 0, c, -.36, .06, Y0, .55, BR, back=True); B.box(G, 0, c, -.4, .1, 2.35, 2.5, 0xf3e2b4, back=True, bot=True)
+    for j, (t, k) in enumerate((('FRONT-END', '</>'), ('BACK-END', '{ }'), ('FULL-STACK', '1 0'), ('MOBILE', 'APP'), ('GRAFIK DIZAYN', 'Aa'))):
+        x = .15 + (j + .5) * s; B.box(G, j * s, j * s + .34, 0, .1, .55, 2.35, 0xf3e2b4); B.box(G, x - .88, x + .92, 0, .05, .72, 2.2, 0x1b8f47); B.box(G, x - .79, x + .83, .05, .065, .81, 2.11, 0xf6f8f6); B.text(G, t, x + .02, .065, 1.86, .15, 0x17202a, 1, .01, 1.45); B.text(G, k, x + .02, .065, 1.08, .5, 0x1b8f47, 1, .015, 1.2)
+    B.box(F, L - .3, L - .16, .07, .19, .2, H, 0x8a6a4a); [B.bench(F, c + x, 2.6) for x in (7.5, 11)]; B.solid.append([(q.x, q.z) for q in (G(0, 0, 0), G(c, 0, 0), G(c, -.4, 0), G(0, -.4, 0))])
 # ---- do'konlar ----
 NM = ['oziq', 'dorixona', 'somsa', 'non', 'choyxona', 'sartarosh', 'gosht', 'telefon', 'osh', 'kiyim', 'gul', 'qurilish', 'meva', 'avto', 'kans', 'market']
 SG = [0x1f7a43, 0x0c8f6a, 0xc4401d, 0x8a4b1f, 0x1d4f8c, 0x5a2d6e, 0xa81e22, 0x1565c0, 0xb3151b, 0x2b2b2b, 0xc2407c, 0xd9a400, 0x4d8a1f, 0x2f3f52, 0xe0691a, 0x0a7fa8]
@@ -259,8 +264,124 @@ def idora(name, sc):
     def f(B, b, i):
         p = b['p']; W = 0xf2efe6; base(B, p, 0x7d776c, .4); body(B, p, .4, 2, dict(col=W, fh=3.2, w=1.7, h=1.8, sill=.85, gap=3, st=0, hood=mul(sc, 1.2)), 0xffffff, mul(sc, 1.1)); cornice(B, p, 7.15, 0xffffff, .4, .5); B.hips(p, 7.2, .36, .45, 0x5f6f7d, 0x3f4a54); F = edge(b); portal(B, F, F.l / 2, min(5.4, F.l - 1), 2, 3, 0xffffff, sc, name, sc, 2, 3)
     return f
-STYLE = {3950: itacademy, 3921: hokimlik, 2852: madaniyat, 1353: masjid, 4020: cherkov, 1718: vokzal, 2389: bogcha,
+# ---- nomi va joyi ma'lum do'kon, o'quv markaz va kafelar ----
+def savdo(name, W=0xf2ede2, sc=0x1d4f8c, fl=1, fh=3.6, ln2=None, sc2=None, mode='tom', bg=None, tr=None, pl=0x8a857b, st=2, stw=None, stc=0xb9b4a8, can=None, hip=None, ov=.6, gl=1, ww=1.7, wh=1.9, hood=None, bay=2.6, big=0, fr=0x5a636b, ls=.9, ex=None, dc=0xf2f2ee, y0=None, pw=.34, ty=None):
+    def f(B, b, i):
+        p = b['p']; F0 = edge(b); fi = b['fi']; y = Y0 + st * .16 + .04 if y0 is None else y0; H = y + fl * fh; tr_ = tr or mul(W, .86); base(B, p, pl, y + .12, .06); g0 = big or min(2.75, fh - .7)
+        for k, F in enumerate(Fr(p[q], p[(q + 1) % len(p)]) for q in range(len(p))):
+            if F.l < .3: continue
+            K = dict(col=W, fh=fh, w=ww, h=wh, sill=.85, gap=3.1, st=0, hood=hood, dep=.18)
+            if k != fi or F.l < 4: B.wall(F, y, fl, K) if F.l > 6 else B.quad(F(0, 0, y), F(F.l, 0, y), F(F.l, 0, H), F(0, 0, H), W); continue
+            if fl > 1: B.wall(F, y + fh, fl - 1, K)
+            if not gl: B.wall(F, y, 1, K); B.door(F, F.l / 2, .02, y, 2, 2.4, dc); continue
+            n = max(1, round((F.l - .6) / bay)); n += (n + 1) % 2; m = (F.l - .6) / n; mid = n // 2; B.quad(F(0, 0, y + g0), F(F.l, 0, y + g0), F(F.l, 0, y + fh), F(0, 0, y + fh), W)
+            for x0, x1 in ((0, .3), (F.l - .3, F.l)): B.quad(F(x0, 0, y), F(x1, 0, y), F(x1, 0, y + g0), F(x0, 0, y + g0), W)
+            for j in range(n):
+                x = .3 + (j + .5) * m; w = m - (.34 if j == mid else pw); B.box(F, x - m / 2, x - w / 2, -.16, .03, y, y + g0, W); B.box(F, x + w / 2, x + m / 2, -.16, .03, y, y + g0, W)
+                if j == mid: B.box(F, x - w / 2, x + w / 2, -.2, -.16, y, y + g0, 0x24303a); B.door(F, x, -.12, y, min(w, 2.1), min(2.5, g0 - .1), dc); continue
+                B.box(F, x - w / 2, x + w / 2, -.16, 0, y, y + .45, mul(W, .93)); B.window(F, x, -.12, y + .45, w, g0 - .45, 3)
+                for q in range(1 + max(1, round(w / 1.1))): t = x - w / 2 + (w - .07) * q / max(1, round(w / 1.1)); B.box(F, t, t + .07, -.12, -.05, y + .45, y + g0, fr)
+                B.box(F, x - w / 2, x + w / 2, -.12, -.05, y + g0 - .62, y + g0 - .56, fr, 1)
+        if fl > 1: B.ring(p, [(0, y + fh - .12), (.09, y + fh - .06), (.09, y + fh + .06), (0, y + fh + .12)], tr_)
+        F = F0; L = F.l; c = L / 2
+        if hip: cornice(B, p, H + .25, tr_, .35, .4); B.hips(p, H + .3, .4, ov, hip, mul(hip, .6)); top = H + .3
+        else: cornice(B, p, H + .3, tr_, .3, .4); B.flat(p, H + .22, 0x8f8b84); parapet(B, p, H + .3, .65, W); top = H + 1.02
+        w = min(stw or L * .6, L - .6)
+        for k in range(st): B.box(F, c - w / 2 - (st - 1 - k) * .12, c + w / 2 + (st - 1 - k) * .12, 0, 1.3 + (st - 1 - k) * .34, Y0 + k * .16, Y0 + (k + 1) * .16, mul(stc, 1 - .07 * (k % 2)))
+        if can: B.box(F, .1, L - .1, 0, 1.7, y + g0 + .06, y + g0 + .2, can, bot=True); B.box(F, .1, L - .1, 1.66, 1.74, y + g0 - .1, y + g0 + .24, mul(can, .85), bot=True, back=True)
+        h = ls
+        if mode == 'tom': B.box(F, max(.4, c - L * .4), min(L - .4, c + L * .4), -.32, -.27, top + .3, top + .35, 0x6a7078, back=True); [B.box(F, x, x + .06, -.34, -.28, top - .2, top + .3 + h, 0x6a7078, back=True) for x in (c - L * .36, c, c + L * .36)]; B.text(F, name, c, -.26, top + .36, h, sc, 0, .18, L - 1.2)
+        elif mode == 'band': yb = y + (fh - .62 if fl > 1 else fh - .75); B.box(F, .05, L - .05, 0, .24, yb, yb + h + .36, bg or mul(sc, .4), bot=True); B.text(F, name, c, .24, yb + .19, h, sc, 0, .08, L - 1)
+        else: B.text(F, name, c, .06, y + ty if ty is not None else y + (fl - 1) * fh - .44 if fl > 1 else H - h - .5, h, sc, 0, .14, L - 1.2)
+        if ln2: B.text(F, ln2, c, .06 if mode != 'band' else .1, (H - .75 if mode == 'tom' else H - h - 1.02 if fl == 1 else y + fh - 1.0 - .02 if mode != 'band' else H - .72) , h * .5, sc2 or sc, 0, .1, L - 1.5)
+        if ex: ex(B, b, F, L, y, H, top)
+    return f
+def poster(B, F, x, y, w, h, k, t=None, tc=0xffffff): B.box(F, x - w / 2, x + w / 2, .02, .09, y, y + h, k, 1, bot=True); t and B.text(F, t, x, .09, y + h * .42, min(.34, h * .3), tc, 1, .02, w - .2)
+def sag_ex(B, b, F, L, y, H, top):
+    c = L / 2; [B.box(F, 0, L, 0, .02, y + k * .75, y + k * .75 + .03, 0xc9cdd0, 1) for k in range(1, 8)]
+    for s in (-1, 1): poster(B, F, c + s * 1.95, y + 1.5, 1.1, 3.4, 0x138f9c, 'SAG'); [B.lathe(*(lambda q: (q.x, q.z))(F(c + s * (2.1 + .32 * k), .55, 0)), [(.15, y), (.15, y + 2.6 - .2 * k), (.01, y + 2.62 - .2 * k)], [0xb9a58a, 0x8a3b34, 0x5f7a4a][k], 8, 1) for k in range(3)]
+    d = lambda a, q, k: B.quad(F(a, -.1, q - .5), F(a + .5, -.1, q), F(a, -.1, q + .5), F(a - .5, -.1, q), k); x = c - min(L * .42, 7.5); d(x, top + .8, 0x1a5fae); d(x + .55, top + .8, 0x2f8fd8)
+def sherxon_ex(B, b, F, L, y, H, top):
+    c = L / 2; [poster(B, F, x, y + .5, 2.2, 1.9, k, t, tc) for x, k, t, tc in ((L * .12, 0x2f8fc4, 'KIYIM', 0xffffff), (L * .88, 0xe8c52e, 'SAVDO', 0xc4241d))]; B.text(F, 'OCHIQ', c, .12, y + 2.8, .3, 0x25e07a, 2, .04, 2)
+    f, R = rects(b['p']); r = max(R, key=lambda q: (q[1] - q[0]) * (q[3] - q[2])); a0, a1, o0, o1 = r; w, h = min(9, a1 - a0 - 1), min(7, o1 - o0 - 1); g = f.sub((a0 + a1) / 2 - w / 2, (o0 + o1) / 2 - h / 2, w); B.box(g, 0, w, 0, h, H, H + 3.4, 0xb98f7c, back=True); B.hip(g, 0, w, 0, h, H + 3.4, .3, .3, 0x9a9d9f, 0x6b6e70, gab=True, wall=0xb98f7c); [B.window(g, w * q, h + .02, H + 1.6, .9, 1.1, 0) for q in (.3, .7)]
+def skver_ex(B, b, F, L, y, H, top): # keng karniz, qizil romli katta oynalar va skver bog'i
+    [B.box(F, x, x + .1, 1.62, 1.72, Y0, y + 2.75, 0x7a2a26, back=True) for x in (.4, L * .33, L * .67, L - .5)]; skver(B)
+def akmal_ex(B, b, F, L, y, H, top):
+    c = L / 2; N, R = 0x16224f, 0xc4241d; yb = y + 3.08
+    B.text(F, 'AKMAL', 1.35, .25, yb + .58, .3, 0xffffff, 0, .05, 1.8); B.text(F, 'FARM', 1.35, .25, yb + .2, .3, 0xffffff, 0, .05, 1.8); m = 14
+    for k in range(m): a, e = k / m * 6.2832, (k + 1) / m * 6.2832; x = L - 1.2; P = lambda t, r: F(x + math.cos(t) * r, .26, yb + .52 + math.sin(t) * r); B.quad(P(a, .32), P(a, .46), P(e, .46), P(e, .32), R)
+    B.text(F, '24', L - 1.2, .25, yb + .4, .28, 0xffffff, 0, .04, .6)
+    for x in (L * .3, L * .7): [B.box(F, x - .42, x + .42, .03, .1, y + .42 * k, y + .42 * (k + 1), R if k == 0 else (N if k % 2 else 0xffffff)) for k in range(7)]
+def neom_ex(B, b, F, L, y, H, top):
+    B.box(F, L / 2 - 2.6, L / 2 + 2.6, .04, .16, y + 3.35, y + 4.35, 0x1b4f9c, bot=True); B.text(F, 'PROSPECT ACADEMY', L / 2, .16, y + 3.7, .4, 0xffffff, 0, .04, 4.6)
+    for s in (-1, 1):
+        n = max(1, int((L / 2 - 2) / 2.6))
+        for k in range(n): x = L / 2 + s * (2.2 + 1.3 + k * 2.6); B.box(F, x - 1.25, x + 1.25, 4.4, 4.5, .15, 1.9, 0x1c48a0, back=True); B.box(F, x - 1.32, x - 1.25, 4.38, 4.52, Y0, 2.2, 0x20242a, back=True); B.box(F, x - 1.3, x + 1.3, 4.42, 4.48, 2.05, 2.1, 0x20242a, 1, back=True); B.text(F, 'NEOM', x, 4.5, 1.25, .34, 0xffffff, 1, .02, 1.8); B.text(F, 'SCHOOL', x, 4.5, .7, .34, 0xffffff, 1, .02, 1.8)
+def sohil(B, b, i):  # terrakota rangli choyxona: dumaloq oynali burchak
+    savdo('SOHIL', 0xc0705a, 0xf4ead6, 1, 3.7, mode='devor', pl=0x6b5247, tr=0xf2ece0, gl=0, hip=0x8a5a4a, ls=.62, ty=2.82, fr=0xf2ece0)(B, b, i); F = edge(b); L = F.l; q = F(2.2, -.4, 0); r = 3.1; A0 = math.atan2(F.n[1], F.n[0]); seg = 28; n = 11
+    B.lathe(q.x, q.z, [(r + .18, Y0), (r + .18, .95), (r, 1.02)], 0x5a4238, seg); B.lathe(q.x, q.z, [(r - .1, 1.0), (r - .1, 2.75)], 0x2f4a78, seg); B.lathe(q.x, q.z, [(r, 2.72), (r + .22, 2.8), (r + .22, 2.98), (r, 3.02), (r, 4.7), (r + .28, 4.85), (r + .28, 5.1), (r - .2, 5.12)], 0xc0705a, seg); B.lathe(q.x, q.z, [(r + .23, 2.78), (r + .24, 3.0)], 0xf6f1e6, seg); B.cap(q.x, q.z, r, 5.08, 0x8f8b84, seg)
+    for k in range(n * 2): a = A0 + (k - n + .5) / n * 1.9; P = lambda t, R: (q.x + math.cos(t) * R, q.z + math.sin(t) * R); g = Fr(P(a + .025, r - .1), P(a - .025, r - .1)); g = g if (g.n[0] * math.cos(a) + g.n[1] * math.sin(a)) > 0 else Fr(P(a - .025, r - .1), P(a + .025, r - .1)); B.box(g, 0, g.l, 0, .12, 1.0, 2.75, 0xf6f1e6)
+    P = lambda t, R: (q.x + math.cos(t) * R, q.z + math.sin(t) * R); G = Fr(P(A0 + .75, r + .02), P(A0 - .75, r + .02)); G = G if G.n[0] * F.n[0] + G.n[1] * F.n[1] > 0 else Fr(P(A0 - .75, r + .02), P(A0 + .75, r + .02)); B.text(G, 'Choyxona', G.l / 2, r * .28, 3.5, .7, 0xf4ead6, 0, .12, G.l - .4)
+    for x in (L * .5, L * .72, L * .92): # ko'chadagi stollar
+        m = F(x, 2.3, 0); B.lathe(m.x, m.z, [(.05, Y0), (.05, .62), (.55, .63), (.55, .68)], 0xe9e9e6, 10, 1); B.cap(m.x, m.z, .55, .68, 0xf4f2ec, 10, 1); [(B.box(F, x + s * .85 - .2, x + s * .85 + .2, 2.1, 2.5, .3, .35, 0x5a3422, 1, back=True, bot=True), B.box(F, x + s * 1.05 - .02, x + s * 1.05 + .02, 2.1, 2.5, .3, .85, 0x5a3422, 1, back=True)) for s in (-1, 1)]
+def chiroq(B, x, z, h=3.6): B.lathe(x, z, [(.16, Y0), (.13, .35), (.05, .5), (.045, h)], 0x26302c, 8); B.lathe(x, z, [(.04, h - .02), (.2, h + .14), (.22, h + .34), (.02, h + .52)], 0xfff0c8, 8, 2); B.lathe(x, z, [(.24, h + .38), (.02, h + .6)], 0x26302c, 8, 1)
+def gul(B, x, z, a, b_, n, y=.1):
+    for k in range(n): t = k * 2.39996; r = math.sqrt((k + .5) / n); B.lathe(x + math.cos(t) * r * a, z + math.sin(t) * r * b_, [(.05, y), (.26, y + .17), (.16, y + .35), (.01, y + .41)], [0xd8322f, 0xf2c12e, 0xe56aa0, 0xf4f1ea, 0x8a4fc0][k % 5], 6, 1)
+def supa(B, p, y, k): # yerga yotqizilgan yuza, chetida bordyur
+    p = p if sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p))) > 0 else p[::-1]; q = max((1, -1), key=lambda s: s)
+    try: B.ring(p, [(0, Y0), (0, y)], mul(k, .85))
+    except Exception: pass
+    B.flat(p, y, k)
+def skver(B):  # markaziy skver: aylana yo'l ichidagi yo'lak, gulzor, o'rindiq, chiroq va yozuv
+    X, Z = SKV; F = Fr((X - 8, Z), (X + 8, Z)); c = 8; el = lambda a, b, n=30: [(X + math.cos(t / n * 6.2832) * a, Z + math.sin(t / n * 6.2832) * b) for t in range(n)]
+    R = [9.3, 9, 9.3, 9.5, 9.8, 10.5, 11.5, 12.8, 14.8, 17, 17.3, 17.5, 18.3, 18.5, 18.5, 18.5, 18.5, 18.5, 18.5, 18.3, 16, 14.8, 13.8, 13.3, 12.8, 12.8, 12.8, 13, 13.5, 14.5, 15.8, 16.8, 15.8, 15.3, 15, 15, 15, 15.5, 15, 14.5, 14.3, 14.5, 14.8, 12.8, 11.3, 10.5, 9.8, 9.3]
+    out = lambda d: [(827.5 + math.cos(k / 48 * 6.28319) * (r - d), 128 + math.sin(k / 48 * 6.28319) * (r - d)) for k, r in enumerate(R)]
+    supa(B, out(.9), .05, 0xe9e4d8); supa(B, out(1.15), .06, 0x6f9b4e); supa(B, out(3.9), .08, 0xc9b79d); supa(B, el(6.2, 9.4), .12, 0x5f8f42); supa(B, el(4.0, 5.2), .14, 0xcbbfa8); supa(B, el(3.0, 3.9), .42, 0xb0a695); supa(B, el(2.6, 3.5), .5, 0x6a4a34); gul(B, X, Z, 2.35, 3.2, 46, .45)
+    B.solid += [el(3.0, 3.9, 10)] + [[(X - 3, z - .3), (X + 3, z - .3), (X + 3, z + .3), (X - 3, z + .3)] for z in (Z + 8.9, Z - 8.9)]
+    for s in (-1, 1):
+        for q in range(-2, 3): x, z = X + s * 5.2 * math.cos(q * .4), Z + 6.6 * q / 2.2; B.lathe(x, z, [(.03, .1), (.5, .3), (.62, .75), (.4, 1.15), (.01, 1.3)], 0x3f7434, 8, 1)
+        gul(B, X + s * 2.4, Z + 7.2, .9, .8, 9); gul(B, X + s * 2.4, Z - 7.2, .9, .8, 9)
+        for q in (-1, 1): chiroq(B, X + s * 6.4, Z + q * 6.8)
+    for s in (-1, 1): G = Fr((X + s * 6.7, Z + s * 3), (X + s * 6.7, Z - s * 3)); G = G if G.n[0] * s < 0 else Fr((X + s * 6.7, Z - s * 3), (X + s * 6.7, Z + s * 3)); [B.bench(G, x, .1) for x in (.6, 5.4)]
+    for z, u in ((Z + 8.9, 1), (Z - 8.9, -1)): G = Fr((X - u * 3, z), (X + u * 3, z)); G = G if G.n[1] * u > 0 else Fr((X + u * 3, z), (X - u * 3, z)); B.box(G, 0, 6, -.3, .3, .05, .5, 0xe4ddce, back=True); B.text(G, 'SKVER', 3, -.12, .5, 1.2, 0xc4241d, 0, .24, 5.6)
+def oldi(fn, o0, o1, w):  # katta bino oldidagi tosh maydoncha, gulzorlar va chiroqlar
+    def f(B, b, i):
+        fn(B, b, i); F = edge(b); c = F.l / 2; R = lambda a0, a1, p0, p1, y, k: supa(B, [(q.x, q.z) for q in (F(c + a0, p0, 0), F(c + a1, p0, 0), F(c + a1, p1, 0), F(c + a0, p1, 0))], y, k)
+        R(-w, w, o0, o1, .03, 0xc4b9a6); R(-3.2, 3.2, o0, o1, .045, 0xdcd3c1); m = (o0 + o1) / 2; h = (o1 - o0) / 2 - 1.2
+        for a in range(1, int(w * 2 / 3)): x = -w + a * 3; abs(x) > 3.2 and R(x - .04, x + .04, o0, o1, .036, 0xa99d8a)
+        for s in (-1, 1):
+            a0, a1 = sorted((s * 4.6, s * (w - 1.4))); R(a0, a1, m - h, m + h, .22, 0xd8d0c0); R(a0 + .22, a1 - .22, m - h + .22, m + h - .22, .24, 0x5f8f42); n = max(2, round((a1 - a0) / 1.5))
+            for k in range(n):
+                x = a0 + .7 + k * (a1 - a0 - 1.4) / (n - 1)
+                for o in (m - h + .7, m + h - .7): q = F(c + x, o, 0); B.lathe(q.x, q.z, [(.03, .2), (.42, .36), (.5, .7), (.01, 1.0)], 0x3f7434, 8, 1)
+            q = F(c + (a0 + a1) / 2, m, 0); gul(B, q.x, q.z, min(2.4, (a1 - a0) / 2 - 1), max(.5, min(2.4, h - 1.3)), 34, .22)
+            for o in (o0 + 1.2, o1 - 1.2): q = F(c + s * 3.7, o, 0); chiroq(B, q.x, q.z)
+    return f
+def darvoza(B, b, i):  # shaharga kirish darvozasi: oq, uch ravoqli
+    shop(B, b, i); (X, Z), (ux, uz) = DAR; F = Fr((X - ux * 21, Z - uz * 21), (X + ux * 21, Z + uz * 21)); W, T_, BR = 0xf4efe2, 0xe2d6bd, 0x6b4030; H = 9.6
+    for x0, x1 in ((0, 3.2), (8.2, 12.2), (29.8, 33.8), (38.8, 42)):
+        big = x1 - x0 > 3.5; h = H if big else 6.4; B.box(F, x0, x1, -1.3, 1.3, Y0, 1.5, BR, back=True); B.box(F, x0 + .12, x1 - .12, -1.18, 1.18, 1.5, h, W, back=True); B.solid.append([(q.x, q.z) for q in (F(x0, -1.3, 0), F(x1, -1.3, 0), F(x1, 1.3, 0), F(x0, 1.3, 0))])
+        for s in (1, -1): G = F if s > 0 else Fr((F(42, 0, 0).x, F(42, 0, 0).z), F.A); a, e = (x0, x1) if s > 0 else (42 - x1, 42 - x0); B.box(G, a + .5, e - .5, 1.18, 1.26, 2.1, h - 1.2, T_); B.box(G, a - .1, e + .1, 1.1, 1.42, h - .75, h - .45, T_, bot=True)
+    for G in (F, Fr((F(42, 0, 0).x, F(42, 0, 0).z), F.A)):
+        B.arch(G, 12.08, 29.92, 21, 17.7, 5.2, 8.4, 5.2, H, 1.18, 2.36, W, T_, seg=16, point=0)
+        for x in (5.7, 36.3): B.arch(G, x - 2.6, x + 2.6, x, 5.0, 3.6, 5.4, 3.6, 6.4, 1.0, 2.0, W, T_, seg=10, point=0)
+        B.box(G, 7.9, 34.1, 0, 1.55, H, H + .4, T_, bot=True); B.box(G, 8.3, 33.7, 0, 1.25, H + .4, H + 2.1, W); B.box(G, 7.9, 34.1, 0, 1.6, H + 2.1, H + 2.45, T_, bot=True); naqsh(B, G, 8.4, 33.6, 1.26, H - .95, .7) if 0 else None
+        B.text(G, 'QUVASOY SHAHRI', 21, 1.25, H + .72, 1.05, 0x1257a6, 0, .16, 20); [B.box(G, x, x + .9, 0, 1.1, H + 2.45, H + 3.1, W) for x in [8.6 + 1.76 * k for k in range(15)]]
+        for x0, x1 in ((-.2, 8.3), (33.7, 42.2)): B.box(G, x0, x1, 0, 1.45, 6.4, 6.8, T_, bot=True); B.box(G, x0 + .2, x1 - .2, 0, 1.2, 6.8, 7.3, W)
+SKV, DAR = (826.5, 128), ((-1608, -297), (-.433, .901))
+NOMLI = {3788: savdo('SKVER CITY', 0xe5d5c6, 0xd0202a, 2, 3.9, mode='devor', can=0x3a2f2c, hip=0xa58468, ov=1.1, fr=0x8a3a32, ww=2.6, wh=1.95, ls=.68, ty=6.93, ex=skver_ex),
+    1306: savdo('SAG PREMIUM', 0xf5f5f2, 0x1a5fae, 1, 6.2, big=4.4, st=7, stw=15, stc=0xdcbd74, bay=3.6, pw=1.5, ls=1.1, fr=0x3a4046, ex=sag_ex),
+    1299: savdo('SHERXON', 0xbfa98e, 0xd8232a, 1, 4.4, ln2='SAVDO MARKAZI', sc2=0xffd81c, can=0xc9bca6, st=2, ls=1.05, pl=0x6e6a66, ex=sherxon_ex),
+    1295: savdo('DORIXONA', 0xf7f7f5, 0xffffff, 2, 3.7, mode='band', bg=0x16224f, tr=0x16224f, hood=0x16224f, st=4, stc=0xa8695a, ls=.92, fr=0xe9ecef, ww=1.3, wh=2.1, ex=akmal_ex),
+    2152: savdo('NEOM SCHOOL', 0xdccfb4, 0x2338a8, 3, 3.3, mode='devor', gl=0, st=3, ls=.85, hood=0xefe6d2, ex=neom_ex), 2154: savdo('FARGIS GILAMLARI', 0xf0ece4, 0xb8860b, 1, 4.6, big=3.4, mode='band', bg=0x4a1420, ls=.7, st=3),
+    3037: savdo('ZIYO-NUR', 0xc3b0dc, 0xf6e23a, 2, 3.5, mode='band', bg=0x5b3f98, tr=0x8d74bd, st=3, stc=0x9a84c4, ls=.72, ln2='O‘QUV MARKAZI', sc2=0x5b3f98), 3792: savdo('STOMATOLOGIYA', 0xf4f8f8, 0x0f8f9c, 2, 3.3, mode='devor', gl=0, hood=0x0f8f9c, st=3, ls=.62),
+    3035: savdo('PRESTIGE INTERNATIONAL SCHOOL', 0xf6f3ea, 0x1b3f8f, 3, 3.4, mode='tom', gl=0, hood=0x1b3f8f, tr=0x1b3f8f, st=4, ls=.95), 3761: savdo('KOLIZEY GAME CLUB', 0x3a3d48, 0x35d0ff, 2, 3.3, mode='band', bg=0x16181f, st=2, ls=.55, fr=0x20232a),
+    2297: savdo('HAMKORBANK', 0xf3f5f6, 0xffffff, 2, 3.8, mode='band', bg=0x0f6b4d, tr=0x0f6b4d, st=4, ls=.6, fr=0x8a9299), 2534: savdo('SAYOHAT SUPERMARKET', 0xf1ede4, 0xffffff, 1, 4.8, mode='band', bg=0x1f8a3f, big=3.3, st=2, ls=.8), 2530: savdo('UNIVERSAL BANK', 0xf2f4f7, 0xffffff, 2, 3.6, mode='band', bg=0x1b3c86, tr=0x1b3c86, st=3, ls=.55),
+    3850: savdo('NAZIRABEGIM', 0xe9d3a8, 0x7a1a24, 1, 4.2, ln2='MILLIY TAOMLAR', hip=0x7a3a30, st=2, ls=.6, mode='devor', big=2.5), 1356: savdo('DON MARKAZI', 0xf0e3bd, 0x8a5a14, 1, 4.6, st=2, ls=.8, ln2='QUVASOY'), 3778: savdo('OPTIMUM KIDS', 0xfde9a9, 0xe0487a, 2, 3.2, mode='devor', gl=0, hood=0x35a7d8, tr=0x35a7d8, hip=0xd8573f, st=2, ls=.62, ty=5.98, wh=1.7),
+    4824: savdo('OILA MARKET', 0xf2ece0, 0xffffff, 1, 4.4, mode='band', bg=0xc4401d, st=2, ls=.7), 4685: savdo('777 BALIQXONA', 0xdfeaf0, 0xffffff, 1, 4.2, mode='band', bg=0x14649c, st=2, ls=.6),
+    3923: sohil, 5187: darvoza}
+STYLE = {3950: itacademy, 3921: oldi(hokimlik, 6.2, 25.5, 15), 2852: oldi(madaniyat, 8.6, 13.4, 15), 1353: masjid, 4020: cherkov, 1718: vokzal, 2389: bogcha,
     3034: maktab('1-IDUM', 4), 2165: maktab('2-MAKTAB', 0), 4094: maktab('1-MAKTAB', 1), 3878: maktab('90-MAKTAB', 3), 3515: maktab('29-MAKTAB', 2), 390: maktab('4-MAKTAB', 0), 4687: maktab('24-MAKTAB', 4), 4093: maktab('SPORT MAKTABI', 2, 2), 4403: maktab('TEXNIKUM', 1),
     3033: maktab(None, 4), 3087: maktab(None, 4), 3090: maktab(None, 4), 4095: maktab(None, 1), 4075: maktab(None, 1), 3882: maktab(None, 3), 1916: maktab(None, 0), 1917: maktab(None, 0), 2172: maktab(None, 0), 1905: maktab(None, 0), 381: maktab(None, 0),
     751: kasalxona('SHAHAR KASALXONASI'), 743: kasalxona('POLIKLINIKA'), 758: kasalxona('SHIFOXONA'), 742: kasalxona('SHIFOXONA'), 756: kasalxona(None), 746: kasalxona(None), 781: kasalxona(None), 783: kasalxona(None), 784: kasalxona(None), 794: kasalxona(None),
-    3849: idora('SHAHAR ELEKTR TARMOG‘I', 0x1d5fa8), 4414: yakka('SHAXRIZODA', 0x8a1f4d, 8), 4637: yakka('WILDBERRIES', 0x8b1a9e, 9)}
+    3849: idora('SHAHAR ELEKTR TARMOG‘I', 0x1d5fa8), 4414: yakka('SHAXRIZODA', 0x8a1f4d, 8), 4637: yakka('WILDBERRIES', 0x8b1a9e, 9), **NOMLI}

@@ -6,6 +6,8 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt
 OL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'olcham.json')))
+import korpus_r
+for _k, _r in korpus_r.R.items(): OL[_k].update({q: _r[q] for q in ('L', 'W', 'H', 'r', 'wf', 'wr')}, yangi=1)
 QORA, SHISHA = 0x0f1013, 0xe6ecf1
 nrm = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
 lerp = lambda a, b, t: a + (b - a) * t
@@ -186,6 +188,13 @@ def kes(L, bad, s, part):
         P, N = np.concatenate(PP), np.concatenate(NN); o.append((c, inner, P, N / (np.linalg.norm(N, axis=2, keepdims=True) + 1e-9)))
     return o
 
+def soddala(P, N, err=.0005):  # shaklni buzmasdan ortiqcha uchburchaklarni olib tashlaydi
+    import ctypes, meshoptimizer as mo
+    if len(P) < 60: return P, N
+    from meshoptimizer._loader import lib; z, p = ctypes.c_size_t, ctypes.c_void_p; lib.meshopt_simplifyWithAttributes.argtypes = [p, p, z, p, z, z, p, z, p, z, p, z, ctypes.c_float, ctypes.c_uint, p]; lib.meshopt_simplifyWithAttributes.restype = z
+    A = np.concatenate([np.round(P.reshape(-1, 3) * 2e4), np.round(N.reshape(-1, 3) * 12)], 1).astype(np.int64); _, i, j = np.unique(A, axis=0, return_index=True, return_inverse=True); j = j.ravel(); T = j.reshape(-1, 3); T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]; V, M = P.reshape(-1, 3)[i], N.reshape(-1, 3)[i]
+    s = np.ascontiguousarray(T.ravel(), np.uint32); d = np.zeros(len(s), np.uint32); n = mo.simplify_with_attributes(d, s, np.ascontiguousarray(V, np.float32), np.ascontiguousarray(M, np.float32), np.array([.06] * 3, np.float32), target_index_count=0, target_error=float(err / np.ptp(V, 0).max()), options=0); T = d[:n].reshape(-1, 3); return V[T], M[T]
+
 def tomon(out, S, f, reg, prof, fn):
     """bitta tomonni (f=1 old, -1 orqa) yangilaydi"""
     s = Yuz(out, S, f, reg, prof); th, ys = s.th, s.ys
@@ -200,7 +209,7 @@ def tomon(out, S, f, reg, prof, fn):
     for k in s.out: out[k] = kes(out[k], bad, s, k)
     # yangi chegaradan tashqarida qolgan eski chiroq va bezaklar kuzov rangiga o'tadi
     zq = reg.get('eski', .75)
-    for k in ('glass', 'glow', 'chrome', 'trim'):
+    for k in ('glass', 'glow', 'chrome', 'trim') if not S.get('yangi') else ():
         R = []
         for c, inner, P, N in out[k]:
             if not len(P): continue
@@ -217,8 +226,8 @@ def tomon(out, S, f, reg, prof, fn):
 def old(S, ex):
     F = S['yuz']; L = F['lamp']
     def fn(s):
-        H = []; P = shakl(L, .014 if not L.get('P') or len(L['lo']) < 12 else .001); H.append(P); dk = L.get('dk') or L.get('led'); s.chuqur(P, .055, 0x1a1c20 if dk else 0xa4aab0, 0x15171a if dk else 0x6d7278); led = L.get('led')
-        if not dk: s.tek('chrome', 0x666c72, sath(ofs(P, -.006), s=.02), lambda q: -.05 + .042 * (1 - sm(0, .075, masofa(P, q))))
+        H = []; P = shakl(L, .014 if not L.get('P') or len(L['lo']) < 12 else .001); H.append(P); dk = L.get('dk') or L.get('led'); s.chuqur(P, .055, 0x1a1c20 if dk else 0xc2c7cc, 0x15171a if dk else 0x9aa0a6); led = L.get('led')
+        if not dk: s.tek('trim', 0xa9afb6, sath(ofs(P, -.006), s=.02), lambda q: -.05 + .042 * (1 - sm(0, .075, masofa(P, q))))
         for d, y, r in L.get('P', []):
             s.aylana(d, y, [(r * 1.12, -.05), (r * 1.1, -.014), (r * .98, -.011), (r * .9, -.02), (r * .62, -.042)], 'chrome', 0xd5dade); s.aylana(d, y, [(r * .66, -.04), (r * .66, -.03), (r * .5, -.02), (r * .28, -.0145), (r * .001, -.013)], 'chrome', 0xf2f6f8); s.aylana(d, y, [(r * .76, -.036), (r * .72, -.027), (r * .64, -.029)], 'trim', 0x202226)
         if L.get('am'): a, b, lo, hi = L['am']; Q = shakl(dict(a=a, b=b, lo=lo, hi=hi), .008); s.tek('trim', 0xff8a10, sath(Q), -.022); s.tasma('trim', 0xd06a08, Q, -.022, Q, -.05)
@@ -339,7 +348,8 @@ TOP = {  # yangi old/orqa qism yuqori chegarasi (d, y) va yon chegarasi
 YER = {'captiva': (dict(bot=.24), dict(bot=.285)), 'byd': (dict(bot=.23), dict(bot=.24))}  # bamper pastki cheti
 GIL = {'gentra': 'ten', 'cobalt': 'ten', 'nexia': 'ten', 'nexia3': 'disk', 'granta': 'yetti', 'onix': 'ten', 'spark': 'ten', 'matiz': 'disk', 'tracker': 'besh', 'captiva': 'olti', 'byd': 'yetti'}
 def yasa(ID, out, wf, wr, rad, xf, xr, asos, W0=None):
-    S = OL[ID]; q = mos(out, S, wf, wr, rad, xf, xr, asos, W0); return q
+    S = OL[ID]; q = mos(out, S, wf, wr, rad, xf, xr, asos, W0)
+    import korpus; K = korpus.RR[ID]; new = korpus.yasa(ID, S, {k: [l for l in v if l[1]] for k, v in out.items() if k != 'wheel'}); out.update(new); return K['wf'], K['wr'], K['r'], K['W'] / 2 - .115, K['W'] / 2 - .115
 def yuzlar(ID, out):
     S = OL[ID]; a, da, b, db = TOP[ID]; new = [tomon(out, S, 1, _reg(S, a, da, **YER.get(ID, [{}, {}])[0]), PR, old(S, {})), tomon(out, dict(S, tr1=ID == 'nexia'), -1, _regb(S, b, db, **YER.get(ID, [{}, {}])[1]), [(.2, -.02), (.3, 0), (1.3, 0)], orqa(S, ORQA[ID]))]
     out['wheel'] = gildirak(S['r'], .2 if S['r'] < .33 else .225, GIL[ID], .7 if S['r'] > .34 else .68)

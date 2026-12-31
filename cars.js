@@ -331,7 +331,7 @@ const Model = {
       g.setAttribute('position', new T.BufferAttribute(F, 3)); g.setAttribute('normal', new T.BufferAttribute(Q, 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(nv * 2), 2)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setIndex(new T.BufferAttribute(big ? new Uint32Array(ib) : new Uint16Array(ib), 1)); G[k] = g; }
     return { h, G };
   },
-  load(id, l) { const k = id + (l ? '-l' : ''); return this.w[k] || (this.w[k] = fetch('mashina/' + k + '.bin').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => this.parse(b)).catch(e => { this.w[k] = null; throw e; })); },
+  load(id, l) { const k = id + (l ? '-l' : ''); return this.w[k] || (this.w[k] = fetch('mashina/' + k + '.bin?2').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => this.parse(b)).catch(e => { this.w[k] = null; throw e; })); },
   // z o'qi bo'ylab nur: (x, y) nuqtada old (f=1) yoki orqa (f=-1) yuza qayerda
   ray(G, x, y, f) { let b = null; for (const g of G) { const P = g.attributes.position.array, I = g.index.array; for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, c = I[i + 1] * 3, d = I[i + 2] * 3, x0 = P[a] - x, y0 = P[a + 1] - y, x1 = P[c] - x, y1 = P[c + 1] - y, x2 = P[d] - x, y2 = P[d + 1] - y, u = x1 * y2 - x2 * y1, v = x2 * y0 - x0 * y2, w = x0 * y1 - x1 * y0; if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue; const S = u + v + w; if (!S) continue; const z = (u * P[a + 2] + v * P[c + 2] + w * P[d + 2]) / S; if (b === null || z * f > b * f) b = z; } } return b; },
   // o'yinchi mashinasi uchun: tayyor bo'lsa true qaytaradi

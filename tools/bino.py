@@ -1,7 +1,7 @@
 # Quvasoy binolari: Blender (bpy) da yasalib, bino/bino.bin ga yoziladi.
 # Ishlatish: python tools/bino.py bld.json bino/bino.bin [raqam,raqam]   (bld.json - o'yindan olingan binolar konturi)
 # O'lchov birligi metr, y yuqoriga, shimol = -z. Bino konturi xaritadagi bilan bir xil.
-import sys, json, math, struct, random
+import sys, os, json, math, struct, random
 import bpy
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
@@ -10,8 +10,10 @@ SRC, OUT = sys.argv[1], sys.argv[2]; ONLY = [int(q) for q in sys.argv[3].split('
 FONT = bpy.data.fonts.load('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf')
 PAL = []
 def C(h):
-    if h not in PAL: PAL.append(h)
-    return PAL.index(h)
+    if h in PAL: return PAL.index(h)
+    f = lambda k: sum(abs((h >> s & 255) - (PAL[k] >> s & 255)) for s in (16, 8, 0)); n = min(range(len(PAL)), key=f, default=None)  # rang raqami bir bayt: juda yaqin ranglar birlashadi
+    if n is not None and (f(n) <= 9 or len(PAL) > 254): return n
+    PAL.append(h); return len(PAL) - 1
 def mul(h, k): return sum(max(0, min(255, int((h >> s & 255) * k))) << s for s in (16, 8, 0))
 Y0 = -.12
 class Fr:  # devor ramkasi: A nuqta, u bo'ylab, n tashqariga
@@ -203,26 +205,33 @@ def ao(B):
             r.append(cache[key])
         S.append(r)
     return S
-def main():
-    BL = json.load(open(SRC)); head = {'pal': None, 'b': []}; body = b''
-    for i, b in enumerate(BL):
-        if ONLY and i not in ONLY: continue
-        f = STYLE.get(i) or (shop if b['t'] == 2 else school if b['t'] == 5 else None)
-        if not f: continue
-        random.seed(i); B = Bino(); f(B, b, i); S = ao(B); cx, cz = b['cx'], b['cz']; parts = {}
-        o = {'i': i, 'c': [cx, cz], 'n': [0, 0, 0]}; r = lambda v: max(-32768, min(32767, round(v * 200)))
+def ish(L):  # bir jarayonda bir nechta bino: (sarlavha, uch qism, ranglar)
+    BL = json.load(open(SRC)); R = []; r = lambda v: max(-32768, min(32767, round(v * 200)))
+    for i in L:
+        b = BL[i]; f = STYLE.get(i) or (shop if b['t'] == 2 else school); random.seed(i); B = Bino(); f(B, b, i); S = ao(B); cx, cz = b['cx'], b['cz']; parts = []; o = {'i': i, 'c': [cx, cz], 'n': [0, 0, 0]}
         for pt in (0, 1, 2):
-            P = N = K = b''
+            P, N, K = [], [], []
             for q, s in zip(B.q, S):
                 if q[6] != pt: continue
                 o['n'][pt] += 1
-                for v, n, k in zip(q[:4], q[4], s): P += struct.pack('<3h', r(v.x - cx), r(v.y), r(v.z - cz)); N += struct.pack('<3b', *(round(e * 127) for e in n)); K += struct.pack('<B', round(max(0, min(1, k)) * 255))
-                K += struct.pack('<B', q[5])
-            parts[pt] = P + N + K
-        F = edge(b); q = F(F.l / 2, 0, 0); st = i in STYLE; sh = b['t'] == 2 or i in (3950, 4414, 4637)  # kirish oldi: daraxtsiz (yarim eni, chuqurligi) va devorsiz joy
+                for v, n, k in zip(q[:4], q[4], s): P.append(struct.pack('<3h', r(v.x - cx), r(v.y), r(v.z - cz))); N.append(struct.pack('<3b', *(round(e * 127) for e in n))); K.append(struct.pack('<B', round(max(0, min(1, k)) * 255)))
+                K.append(struct.pack('<B', q[5]))
+            parts.append((b''.join(P) + b''.join(N), b''.join(K)))
+        F = edge(b); q = F(F.l / 2, 0, 0); st = i in STYLE; sh = b['t'] == 2 or i in (3950, 4414, 4637) or i in NOMLI  # kirish oldi: daraxtsiz (yarim eni, chuqurligi) va devorsiz joy
         o['z'] = [round(e, 2) for e in (q.x, q.z, *F.n, max(5, min(F.l * .36, 13)) if st else 0, (27 if i == 3950 else 15) if st else 0, F.l / 2 + 1 if sh else 0, 16 if sh else 0)]
-        blob = b''.join(parts[k] for k in (0, 1, 2)); o['o'] = len(body); o['w'] = [[round(e, 3) for e in w] for w in B.win]; o['s'] = [[round(e, 3) for e in w] for w in B.shop]; o['h'] = [[round(e, 2) for q in w for e in q] for w in B.solid]
-        body += blob; body += b'\0' * (-len(body) % 4); head['b'].append(o); print(i, f.__name__, 'quad', o['n'], 'win', len(B.win), flush=True)
-    head['pal'] = PAL; h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4)
+        if i in (3921, 2852): o['z'][4:6] = [16, 27 if i == 3921 else 15]
+        o['w'] = [[round(e, 3) for e in w] for w in B.win]; o['s'] = [[round(e, 3) for e in w] for w in B.shop]; o['h'] = [[round(e, 2) for q in w for e in q] for w in B.solid]; R.append((o, parts)); print(i, f.__name__, 'quad', o['n'], 'win', len(B.win), flush=True)
+    return R, PAL
+def main():  # binolar to'rt jarayonga bo'linadi
+    import multiprocessing as mp
+    BL = json.load(open(SRC)); L = [i for i, b in enumerate(BL) if (not ONLY or i in ONLY) and (i in STYLE or b['t'] in (2, 5))]; n = min(4, os.cpu_count() or 1, len(L)); L.sort(key=lambda i: -BL[i]['a']); head = {'pal': None, 'b': []}; body = []; at = 0; A = []; pal = PAL[:]
+    with mp.get_context('fork').Pool(n) as pool: W = pool.map(ish, [L[k::n] for k in range(n)], 1)
+    PAL[:] = pal
+    for R, p in W: t = bytes([C(p[k]) if k < len(p) else 0 for k in range(256)]); A += [(o, parts, t) for o, parts in R]
+    for o, parts, t in sorted(A, key=lambda q: q[0]['i']):
+        blob = b''
+        for P, K in parts: K = bytearray(K); K[4::5] = bytes(K[4::5]).translate(t); blob += P + bytes(K)
+        blob += b'\0' * (-len(blob) % 4); o['o'] = at; at += len(blob); body.append(blob); head['b'].append(o)
+    head['pal'] = PAL; h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); body = b''.join(body)
     open(OUT, 'wb').write(struct.pack('<I', len(h)) + h + body); print('jami', len(body) // 1024, 'KB', len(PAL), 'rang', sum(sum(q['n']) for q in head['b']), 'quad')
 main()

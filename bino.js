@@ -1,7 +1,7 @@
 // Blender'da yasalgan binolar (tools/bino.py -> bino/bino.bin): shahar qurilayotganda umumiy bo'laklarga qo'shiladi
 const Bino = {
   m: null, win: [],
-  load() { return this.w || (this.w = fetch('bino/bino.bin').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => this.parse(b)).catch(e => console.warn('bino', e))); },
+  load() { return this.w || (this.w = fetch('bino/bino.bin?3').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => this.parse(b)).catch(e => console.warn('bino', e))); },
   parse(buf) {
     const n = new Uint32Array(buf, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), m = new Map(), at = 4 + n; this.pal = h.pal.map(col);
     for (const b of h.b) { let o = at + b.o; b.P = b.n.map(q => { const r = { n: q, p: buf.slice(o, o + q * 24), n8: new Int8Array(buf, o + q * 24, q * 12), k: new Uint8Array(buf, o + q * 36, q * 5) }; r.p = new Int16Array(r.p); o += q * 41; return r; }); m.set(b.i, b); }

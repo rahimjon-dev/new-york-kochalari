@@ -72,9 +72,9 @@ ASOS = {
 }
 C['sport'] = dict(L=4.55, f=[dict(u='0a20e49ad5774d778567cb5c3f345786', ax='y', tash=['car_shadow'], im={'car_body': 'Image_4'}, skip=lambda n: n.startswith(('clearcoat', 'car_brake')), wheel=lambda n: 'wheel' in n, mat={'car_body': goblin, 'car_tire': ('trim', 0x1a1a1c), 'car_glass': ('glass', 0x141c24)},
     fix=lambda part, c, p: (part, c) if part != 'glass' or abs(p[2]) < 1.65 else ('glow', 0xb80f0c) if p[2] < 0 else ('chrome', 0xe8edf2))], keep={}, in_=[], lite=(3400, 2600, 260, 300))
-YANGI = {'gentra': 'sedan', 'cobalt': 'sedan', 'nexia3': 'sedan', 'granta': 'sedan', 'onix': 'mazda', 'spark': 'xetch', 'matiz': 'xetch', 'tracker': 'kross', 'byd': 'kross', 'captiva': 'kross'}
+YANGI = {'nexia': 'sedan', 'gentra': 'sedan', 'cobalt': 'sedan', 'nexia3': 'sedan', 'granta': 'sedan', 'onix': 'sedan', 'spark': 'xetch', 'matiz': 'xetch', 'tracker': 'kross', 'byd': 'kross', 'captiva': 'kross'}
 if ID in YANGI or ID == 'nexia':
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True; import kuzov; C = dict(C['nexia1'] if ID == 'nexia' else ASOS[YANGI[ID]], L=kuzov.OL[ID]['L'], lite=(3000, 2600, 260, 300))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True; import kuzov; C = dict(ASOS[YANGI[ID]], L=kuzov.OL[ID]['L'], lite=(3000, 2600, 260, 300))
 else: kuzov = None; C = C[ID]
 
 def pix(img, cache={}):
@@ -204,6 +204,17 @@ W1 = [l for l in out['wheel'] if len(l[2])]; WP = np.concatenate([l[2] for l in 
 if kuzov:
     for N1 in kuzov.yuzlar(ID, out):
         for k, v in N1.items(): out[k] += v
+    if ID in YANGI:  # ortiqcha mayda uchburchaklar birlashtiriladi (xato 0.5 mm dan kam)
+        for k in ('paint', 'trim', 'chrome', 'glass'):
+            R = []
+            for c, i, P, N in out[k]:
+                h = np.ones(len(P), bool) if i else HID.get(P.tobytes(), np.zeros(len(P), bool))
+                for w, g in ((~h, False), (h, True)):
+                    if w.any():
+                        A, B = kuzov.soddala(P[w], N[w], .0025 if i else .0008 if g else .0005)
+                        if g and not i: HID[A.tobytes()] = np.ones(len(A), bool)
+                        R.append((c, i, A, B))
+            print('  ixcham', k, sum(len(l[2]) for l in out[k]), '->', sum(len(l[2]) for l in R)); out[k] = R
 # faralar oynasi: tik qirrali (rifli) shisha
 def flute(L):
     R = []
@@ -254,7 +265,7 @@ for (name, lim) in zip(('paint', 'trim', 'glass', 'glow'), C['lite']):
             q = np.concatenate([np.round(P.reshape(-1, 3), 3), np.repeat(ci, 3)[:, None]], 1); v, inv = np.unique(q, axis=0, return_inverse=True); t = inv.ravel().reshape(-1, 3); t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
             if not len(t): return np.zeros((0, 3, 3)), np.zeros(0, int)
             src = np.ascontiguousarray(t.ravel(), np.uint32); dst = np.zeros(len(src), np.uint32); n = mo.simplify(dst, src, np.ascontiguousarray(v[:, :3], np.float32), target_index_count=min(max(lim, 0) * 3, len(src)), target_error=err, options=opt); t = dst[:n].reshape(-1, 3); return v[:, :3][t], v[t[:, 0], 3].astype(int)
-        h = yon[k] if kuzov and name == 'trim' else np.zeros(len(P), bool); a = yengil(P[h], ci[h], 0, .0015, mo.SIMPLIFY_LOCK_BORDER); b = yengil(P[~h], ci[~h], lim - len(a[0]), .012, mo.SIMPLIFY_PRUNE)
+        h = yon[k] if kuzov and name == 'trim' else np.zeros(len(P), bool); a = yengil(P[h], ci[h], 0, *((.0011, 0) if ID in YANGI else (.0015, mo.SIMPLIFY_LOCK_BORDER))); b = yengil(P[~h], ci[~h], lim - len(a[0]), .012, mo.SIMPLIFY_PRUNE)
         print('  yengil', name, len(P), '->', len(a[0]), '+', len(b[0])); P = np.concatenate([a[0], b[0]]); mi = np.concatenate([a[1], b[1]]); N = smooth(P, 50)
     else:
         v, inv = np.unique(np.round(P.reshape(-1, 3), 4), axis=0, return_inverse=True); me = bpy.data.meshes.new('l'); me.from_pydata(v.tolist(), [], inv.ravel().reshape(-1, 3).tolist()); me.validate()
