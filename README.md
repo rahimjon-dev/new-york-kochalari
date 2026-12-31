@@ -12,7 +12,7 @@ O‘yin boshida nik so‘raladi, keyin qahramon yaratiladi: erkak yoki ayol, 18 
 
 Telefonda o‘yin doim yonboshlab (gorizontal) ochiladi, `qobiq.js` shuni boshqaradi.
 
-Jarima summalari o‘yin uchun, haqiqiy jarimalar emas. Mashinalar zavod modellariga o‘xshatib qo‘lda yasalgan (old ko‘rinishi `cars.js` dagi `FACE` jadvalida), zavod belgilari o‘rnida oddiy nishon turadi.
+Jarima summalari o‘yin uchun, haqiqiy jarimalar emas. Malibu (YHXB ham), Damas, Nexia 1 va Jiguli tayyor 3D modellardan, qolgan mashinalar zavod modellariga o‘xshatib kod bilan yasalgan (old ko‘rinishi `cars.js` dagi `FACE` jadvalida). Zavod nomlari va belgilari egalariniki, o‘yin ularga aloqador emas.
 
 Yo‘l, bino o‘rni, joy nomlari, adirlar, yer rangi va katta binolarning tom rangi haqiqiy ma’lumotdan olingan. Binolarning balandligi, devorlari va kichik uylarning tomi taxminiy.
 
@@ -33,6 +33,17 @@ J tugmasi panelni ochadi: taksi, poyga, piyoda yurish, har kuni uchta topshiriq,
 Daraxtlar joyi, bo‘yi va toj kengligi Meta va World Resources Institute ning [Canopy Height Maps](https://registry.opendata.aws/dataforgood-fb-forests/) xaritasidan (CC BY 4.0). Mahallalardagi yetishmagan uylar, devorlar va hovli daraxtlari `tools/mahalla.py` bilan to‘ldirilgan, ular taxminiy. Markazdagi maydon, bozor, masjid hovlisi va favvora joylari Esri World Imagery sun’iy yo‘ldosh suratiga qarab belgilangan, suratning o‘zi o‘yinda ishlatilmaydi.
 
 `yer.js`, `yer.jpg`, `yer2.jpg`: relyef [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, SRTM va boshqalar), yer rangi Sentinel-2. Contains modified Copernicus Sentinel data 2025–2026. Tayyorlovchi skriptlar: `tools/sat.py`, `tools/prep2.py`, `tools/hor.py`.
+
+## Mashina modellari
+
+`mashina/` papkasi quyidagi modellardan Blender (`tools/mashina.py`) bilan tayyorlangan: o‘lchami haqiqiysiga keltirilgan, bo‘laklarga ajratilgan, ranglari almashtirilgan, soddalashtirilgan. Hammasi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Objaverse](https://huggingface.co/datasets/allenai/objaverse) to‘plamidan olingan.
+
+- Malibu: ["Chevrolet Malibu Premier 2022"](https://sketchfab.com/3d-models/55aa80115ee04aa79c802f3baf454326), Type_S
+- Damas: ["Chevrolet Damas"](https://sketchfab.com/3d-models/70f8556e4b3840e7b975f0e000b54757), own.guest
+- Nexia: ["Daewoo - Nexia\Cielo"](https://sketchfab.com/3d-models/90006f59fd594d2b95f1469f651491f1), SevKa
+- Jiguli: ["Old Car - VAZ 2107"](https://sketchfab.com/3d-models/91270dab9d1a47c7ba7ffaaf8c8b0beb), prephonat
+
+`<id>.bin` o‘yinchi mashinasi, `<id>-l.bin` trafik va soya uchun yengil nusxa. Fayl yuklanmasa, kod bilan chizilgan mashina qoladi (`Model`, `cars.js`).
 
 ## Odam modellari
 

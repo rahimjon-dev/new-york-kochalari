@@ -12,6 +12,7 @@ Traffic.build = function (scene, mats) {
   const sg = new T.PlaneGeometry(1, 1); sg.rotateX(-Math.PI / 2); this.blobM = new T.MeshBasicMaterial({ map: City.tx.soft, color: 0, transparent: true, opacity: .9, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3 }); this.blobG = sg; this.blob = new T.InstancedMesh(sg, this.blobM.clone(), 200); this.blob.frustumCulled = false; this.blob.layers.set(1); scene.add(this.blob);
   const kinds = ['cobalt', 'taxi', 'damas', 'nexia3', 'nexia', 'spark', 'taxi1', 'matiz', 'malibu', 'dan', 'gentra', 'truck', 'jiguli', 'granta', 'nexia1', 'tracker', 'bus', 'taxim', 'cobalt', 'taxi', 'gentra', 'damas', 'nexia3', 'spark'];
   for (let k = 0; k < 40; k++) { const t = kinds[k % kinds.length]; this.cars.push({ t, c: t === 'taxi' ? col(k % 2 ? 0xffb400 : 0xf4f4f1) : t === 'taxi1' ? col(0xffb400) : col(t === 'bus' || t === 'truck' || t === 'taxim' || t === 'dan' ? 0xf4f5f6 : pick(PAINTS)), ox: 0, oz: 0, oh: 0, stun: 0, stuck: 0, ghost: 0, v: 0, x: 9999, z: 9999 }); }
+  for (const k in Model.M) if (this.im[k]) Model.swap(k).catch(() => { });
   // piyodalar
   const tor = new Bag(), skin = new Bag(), leg = new Bag(), W = col(0xffffff);
   tor.geo(new T.CylinderGeometry(.2, .25, .66, 8), W, TR(0, 1.13, 0)); for (const q of [-1, 1]) tor.bar([q * .24, 1.42, 0], [q * .31, .92, .05], .11, .12, W); tor.geo(new T.SphereGeometry(.2, 8, 5), W, TR(0, 1.44, 0));
