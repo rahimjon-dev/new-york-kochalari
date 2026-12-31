@@ -1,17 +1,21 @@
 # Quvasoy ko‘chalari
 
-Brauzerda ishlaydigan 3D taksi o‘yini: Farg‘ona viloyati, Quvasoy shahrining haqiqiy ko‘chalari, binolari va joylari, yomg‘ir, qor va jonli harakat.
+Brauzerda ishlaydigan 3D shahar o‘yini: Farg‘ona viloyati, Quvasoy shahrining haqiqiy ko‘chalari, adirlari va joylari. Mashinadan tushib piyoda yurish, 15 ta ochiq mashina, taksi ishi, yo‘l qoidalari va jarimalar, telefon va katta xarita bor.
 
 O‘ynash: https://new-york-kochalari.vercel.app
 
 O‘rnatish yoki yig‘ish kerak emas, bu oddiy statik sayt (Three.js r128). Vercelda **Framework Preset: Other** bilan ishlaydi.
 
-Boshqaruv: strelkalar yoki WASD, V ob-havo, F kadr tezligi.
+Boshqaruv: WASD yoki strelkalar, F tushish va o‘tirish, Shift yugurish, Space drift va sakrash, Y telefon, M xarita, K garaj, C kamera, X orqaga qarash, H signal, R yo‘lga qaytish, T kun vaqti, V ob-havo, N ovoz, L kadr tezligi, Esc menyu.
 
-Yo‘l, bino o‘rni va joy nomlari haqiqiy xaritadan olingan. Binolarning balandligi, rangi va tomlari taxminiy, chunki xaritada bu ma’lumot yo‘q.
+Jarima summalari o‘yin uchun, haqiqiy jarimalar emas. Mashinalar zavod modellariga o‘xshatib qo‘lda yasalgan, belgilar ishlatilmagan.
+
+Yo‘l, bino o‘rni, joy nomlari, adirlar, yer rangi va katta binolarning tom rangi haqiqiy ma’lumotdan olingan. Binolarning balandligi, devorlari va kichik uylarning tomi taxminiy.
 
 ## Xarita manbasi
 
 `quvasoy.js` [Overture Maps](https://overturemaps.org) ma’lumotlaridan `tools/prep.py` bilan tayyorlangan. © [OpenStreetMap](https://www.openstreetmap.org/copyright) ishtirokchilari (ODbL), Microsoft ML Buildings.
+
+`yer.js`, `yer.jpg`, `yer2.jpg`: relyef [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, SRTM va boshqalar), yer rangi Sentinel-2. Contains modified Copernicus Sentinel data 2025–2026. Tayyorlovchi skriptlar: `tools/sat.py`, `tools/prep2.py`, `tools/hor.py`.
 
 Avvalgi New York shahri git tarixida, `699f5d0` commitida turibdi.

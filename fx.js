@@ -50,12 +50,12 @@ vec2 e=u-.5;float r=dot(e,e);c*=1.-r*.42;c=mix(c,vec3(.75,.05,.03),hit*smoothste
     if (C.vk.value > 0) { R.setRenderTarget(this.vt); R.render(this.vol, this.cam); R.setRenderTarget(this.v2); R.render(this.soft, this.cam); } R.setRenderTarget(null); R.render(this.comp, this.cam); this.vp.copy(m); this.car.copy(cm);
   },
   // eng yaqin chiroqlar; ro'yxat chetidagilari so'nib boradi, shuning uchun almashish sezilmaydi
-  lights(P, car, night, cam, few) {
+  lights(P, car, night, cam, few, on) {
     let n = 0; const put = (x, y, z, r, dx, dy, dz, co, c, k) => { if (n >= NL || k <= .002) return; LU.uL.value[n].set(x, y, z, r); LU.uD.value[n].set(dx, dy, dz, co); LU.uC.value[n++].set(c[0] * k, c[1] * k, c[2] * k); };
     if (night > 0) {
       const f = [Math.sin(P.h), Math.cos(P.h)], cx = cam.position.x * .5 + P.x * .5 + f[0] * 16, cz = cam.position.z * .5 + P.z * .5 + f[1] * 16;
       const near = (l, m, fn, D) => { const a = []; for (const o of l) { const d = Math.hypot(o.x - cx, o.z - cz); if (d < D && !o.s) a.push([d, o]); } a.sort((p, q) => p[0] - q[0]); const e = a.length > m ? a[m][0] : D; for (let i = 0; i < Math.min(m, a.length); i++) fn(a[i][1], clamp((e - a[i][0]) / (e * .3), 0, 1)); };
-      const s = car.s, y = P.y + (s.lamp[0] + s.lamp[1]) / 2; for (const q of [-1, 1]) put(P.x + f[0] * s.L / 2 - f[1] * q * s.W * .34, y, P.z + f[1] * s.L / 2 + f[0] * q * s.W * .34, 27, f[0] * .998, -.055, f[1] * .998, .962, [1, .93, .78], .62 * night);
+      const s = car.s, y = P.y + (s.lamp[0] + s.lamp[1]) / 2; if (on) for (const q of [-1, 1]) put(P.x + f[0] * s.L / 2 - f[1] * q * s.W * .34, y, P.z + f[1] * s.L / 2 + f[0] * q * s.W * .34, 27, f[0] * .998, -.055, f[1] * .998, .962, [1, .93, .78], .62 * night);
       near(City.lamps, few ? 5 : 7, (o, k) => put(o.lx, 8.6, o.lz, 10.5, 0, -1, 0, .42, [1, .74, .44], .68 * k * night * clamp((Math.hypot(o.lx - cam.position.x, o.lz - cam.position.z, 8.6 - cam.position.y) - 3) / 11, .12, 1)), 85);
       near(City.neons, few ? 2 : 5, (o, k) => put(o.x, 7.6, o.z, 7.5, 0, -1, 0, -1, [o.c.r, o.c.g, o.c.b], .3 * o.a * k * night), 70);
       near(Traffic.cars, few ? 2 : 4, (o, k) => { const h = o.h + (o.oh || 0), g = [Math.sin(h), Math.cos(h)], l = DIM[o.t][0]; put(o.x + g[0] * l, .75, o.z + g[1] * l, 17, g[0] * .998, -.06, g[1] * .998, .93, [1, .93, .78], .55 * k * night); }, 70);

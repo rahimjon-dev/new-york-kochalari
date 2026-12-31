@@ -12,6 +12,8 @@ const Net = {
     for (const n of this.N) if (n.maj > 2 && !this.N.some(m => m.sig && Math.hypot(m.x - n.x, m.z - n.z) < 90)) { n.sig = true; const ref = this.dir(n.e.slice().sort((a, b) => a.c - b.c)[0], n); for (const e of n.e) { const d = this.dir(e, n), s = Math.abs(ref[0] * d[1] - ref[1] * d[0]) > .7 ? 1 : 0; if (e.a === n.i) e.g[0] = s; if (e.b === n.i) e.g[1] = s; } }
     for (const e of this.E) { const m = e.len * .42; e.t0 = Math.min(m, this.N[e.a].r); e.t1 = Math.min(m, this.N[e.b].r); }
   },
+  // ruxsat etilgan tezlik (km/soat): katta ko'cha 60, ichki ko'cha 40, hovli 20, maktab va bog'cha yonida 30
+  limits() { const S = QV.poi.filter(p => p[3] === 'school' || p[3] === 'kindergarten').map(p => [p[1] / 10, p[2] / 10]); for (const e of this.E) { const m = this.at(e, e.len / 2); e.sch = e.c < 4 && S.some(p => Math.hypot(p[0] - m[0], p[1] - m[1]) < 150); e.lim = e.sch ? 30 : [60, 60, 60, 40, 20][e.c]; } },
   // tugundan chiqish yo'nalishi
   dir(e, n) { const s = Math.min(12, e.len / 2), p = this.at(e, e.a === n.i ? s : e.len - s), l = Math.hypot(p[0] - n.x, p[1] - n.z) || 1; return [(p[0] - n.x) / l, (p[1] - n.z) / l]; },
   at(e, s) { s = clamp(s, 0, e.len); const c = e.cum; let lo = 1, hi = c.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] < s) lo = m + 1; else hi = m; } const a = e.pts[lo - 1], b = e.pts[lo], t = (s - c[lo - 1]) / (c[lo] - c[lo - 1] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; },
@@ -36,4 +38,5 @@ const Net = {
         if (fin) { add(this.part(be, be.a === n ? 0 : be.len, T.s)); break; } add(be.a === n ? be.pts : be.pts.slice().reverse()); pe = be; n = be.a === n ? be.b : be.a; } }
     add([[t.x, t.z]]); pt.turns = turns; pt.back = dirn !== al && plen() > 16; return pt; }
 };
-Net.init();
+Net.lw = c => [13, 9, 8, 6, 4][c];
+Net.init(); Net.limits();

@@ -1,0 +1,4 @@
+const fs=require('fs');const QV=new Function(fs.readFileSync(require('path').join(__dirname,'../quvasoy.js'),'utf8')+';return QV')();
+const dec=(a,i=0)=>{const o=[];let x=0,z=0;for(;i<a.length;i+=2){x+=a[i];z+=a[i+1];o.push([x/10,z/10]);}return o};
+const B=QV.B.map(d=>{if(d[0]<20){const a=d[6]/1000,c=Math.cos(a),s=Math.sin(a),h=d[4]/20,w=d[5]/20;return{t:d[0],p:[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>[d[2]/10+c*h*i-s*w*j,d[3]/10+s*h*i+c*w*j])}}return{t:d[0]%20,p:dec(d,2)}});
+fs.writeFileSync('qv.json',JSON.stringify({E:QV.E.map(d=>[d[2],dec(d,5)]),B,rail:QV.rail.map(d=>dec(d)),river:QV.river.map(d=>[d[0],dec(d,1)]),F:QV.F.map(d=>dec(d)).concat(QV.F2.map(d=>dec(d,1))),ind:QV.ind.map(r=>dec(r[0])),sch:QV.sch.map(r=>dec(r[0])),W:QV.W,keys:Object.keys(QV)}));console.log(Object.keys(QV).join())
