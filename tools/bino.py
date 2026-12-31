@@ -182,6 +182,8 @@ def rects(p):  # kontur ichini to'g'ri to'rtburchaklar bilan qoplash (tom uchun)
 def edges(p): return [Fr(p[i], p[(i + 1) % len(p)]) for i in range(len(p)) if math.dist(p[i], p[(i + 1) % len(p)]) > .05]
 def edge(b): p = b['p']; return Fr(p[b['fi']], p[(b['fi'] + 1) % len(p)])
 exec(open(__file__.replace('bino.py', 'bino_tur.py')).read())
+exec(open(__file__.replace('bino.py', 'bino_joy.py')).read())
+JOY = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'joylar.json')))['qv' if len(json.load(open(SRC))) > 1000 else 'hd'].items()}
 # ---- soyalanish (ambient occlusion) va yozish ----
 def ao(B):
     vs, fs = [], []
@@ -213,7 +215,7 @@ def ish(L):  # bir jarayonda bir nechta bino: (sarlavha, uch qism, ranglar)
     for b in KT.values(): b['bosh'] = 1
     r = lambda v: max(-32768, min(32767, round(v * 200)))
     for i in L:
-        b = BL[i] if i < len(BL) else qosh(i); f = STYLE.get(i) or (QOSH[i][0] if i in QOSH else shop if b['t'] == 2 else qishloq if 'nm' in b else school); random.seed(i); B = Bino(); f(B, b, i); S = ao(B); cx, cz = b['cx'], b['cz']; parts = []; o = {'i': i, 'c': [cx, cz], 'n': [0, 0, 0]}
+        b = BL[i] if i < len(BL) else qosh(i); f = joy(*JOY[i], b['a']) if i in JOY else STYLE.get(i) or (QOSH[i][0] if i in QOSH else shop if b['t'] == 2 else qishloq if 'nm' in b else school); random.seed(i); B = Bino(); f(B, b, i); S = ao(B); cx, cz = b['cx'], b['cz']; parts = []; o = {'i': i, 'c': [cx, cz], 'n': [0, 0, 0]}
         for pt in (0, 1, 2):
             P, N, K = [], [], []
             for q, s in zip(B.q, S):
@@ -222,8 +224,8 @@ def ish(L):  # bir jarayonda bir nechta bino: (sarlavha, uch qism, ranglar)
                 for v, n, k in zip(q[:4], q[4], s): P.append(struct.pack('<3h', r(v.x - cx), r(v.y), r(v.z - cz))); N.append(struct.pack('<3b', *(round(e * 127) for e in n))); K.append(struct.pack('<B', round(max(0, min(1, k)) * 255)))
                 K.append(struct.pack('<B', q[5]))
             parts.append((b''.join(P) + b''.join(N), b''.join(K)))
-        F = edge(b); q = F(F.l / 2, 0, 0); st = i in STYLE; sh = b['t'] == 2 or i in (3950, 4414, 4637) or i in NOMLI  # kirish oldi: daraxtsiz (yarim eni, chuqurligi) va devorsiz joy
-        o['z'] = [round(e, 2) for e in (q.x, q.z, *F.n, max(5, min(F.l * .36, 13)) if st else 0, (27 if i == 3950 else 15) if st else 0, F.l / 2 + 1 if sh else 0, 16 if sh else 0)]
+        F = edge(b); q = F(F.l / 2, 0, 0); st = i in STYLE; sh = b['t'] == 2 or i in JOY or i in (3950, 4414, 4637) or i in NOMLI  # kirish oldi: daraxtsiz (yarim eni, chuqurligi) va devorsiz joy
+        o['z'] = [round(e, 2) for e in (q.x, q.z, *F.n, max(5, min(F.l * .36, 13)) if st else max(3.6, min(F.l * .42, 8)) if i in JOY else 0, (27 if i == 3950 else 15) if st else min(JOY[i][2], 8) + 1.6 if i in JOY else 0, F.l / 2 + 1 if sh else 0, 16 if sh else 0)]
         if i in (3921, 2852): o['z'][4:6] = [16, 27 if i == 3921 else 15]
         if i in QOSH or f is bosh: o['z'] = [round(q.x, 2), round(q.z, 2), 0, 1, 0, 0, 0, 0]
         if B.toza: o['q'] = [[round(e, 2) for e in w] for w in B.toza]
@@ -231,7 +233,7 @@ def ish(L):  # bir jarayonda bir nechta bino: (sarlavha, uch qism, ranglar)
     return R, PAL
 def main():  # binolar to'rt jarayonga bo'linadi
     import multiprocessing as mp
-    BL = json.load(open(SRC)); L = [i for i, b in enumerate(BL) if (not ONLY or i in ONLY) and (i in STYLE or b['t'] in (2, 5))]; QB = [i for i in QOSH if len(BL) > 1000 and (not ONLY or i in ONLY)]; n = min(4, os.cpu_count() or 1, len(L)); L.sort(key=lambda i: -BL[i]['a']); L = QB + L; head = {'pal': None, 'b': []}; body = []; at = 0; A = []; pal = PAL[:]
+    BL = json.load(open(SRC)); L = [i for i, b in enumerate(BL) if (not ONLY or i in ONLY) and (i in STYLE or i in JOY or b['t'] in (2, 5))]; QB = [i for i in QOSH if len(BL) > 1000 and (not ONLY or i in ONLY)]; n = min(4, os.cpu_count() or 1, len(L)); L.sort(key=lambda i: -BL[i]['a']); L = QB + L; head = {'pal': None, 'b': []}; body = []; at = 0; A = []; pal = PAL[:]
     with mp.get_context('fork').Pool(n) as pool: W = pool.map(ish, [L[k::n] for k in range(n)], 1)
     PAL[:] = pal
     for R, p in W: t = bytes([C(p[k]) if k < len(p) else 0 for k in range(256)]); A += [(o, parts, t) for o, parts in R]

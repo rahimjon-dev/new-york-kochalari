@@ -77,13 +77,14 @@
 
 <section id="bmap" aria-label="Katta xarita" hidden>
   <canvas id="bmapc"></canvas>
-  <p id="bmh">Boradigan joyni bosing</p>
+  <div id="bmt"><p id="bmh">Boradigan joyni bosing</p><input id="bmq" type="search" placeholder="Joy nomini yozing" aria-label="Joy qidirish" autocomplete="off" spellcheck="false" enterkeyhint="search"><div id="bmr" hidden></div><div id="bma" role="group" aria-label="Hududlar"></div></div>
   <div id="bmi" hidden><b id="bmn"></b><span id="bmd"></span><div><button id="bmgo" class="main">Yo‘l ko‘rsat</button><button id="bmtp">Shu yerga o‘tish</button></div></div>
   <div id="bmz"><button id="bmp" aria-label="Kattalashtirish">+</button><button id="bmm" aria-label="Kichraytirish">−</button></div>
   <button id="bmx">Yopish <kbd>M</kbd></button>
 </section>
 
 <nav id="tools" aria-label="Sozlamalar">
+  <button id="bJoy" title="Boshlash joyini almashtirish">Hudud</button>
   <button id="bHero" title="Qahramonni o‘zgartirish">Qahramon</button>
   <button id="bTime" title="Kun vaqti (T)">Kun vaqti</button>
   <button id="bWx" title="Ob-havo (V)">Ob-havo</button>
@@ -113,6 +114,10 @@
   <div id="yh"><h2>Qahramoningizni yarating</h2><button id="yx" aria-label="Yopish"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="ytab" role="tablist"><button role="tab" data-t="kim">Kim</button><button role="tab" data-t="yuz">Yuz</button><button role="tab" data-t="soch">Soch</button><button role="tab" data-t="kiyim">Kiyim</button></div></div>
   <div id="yb"></div>
   <div id="yq"><p>Keyin sozlamalarda o‘zgartirsa bo‘ladi</p><button id="yr">Tasodifiy</button><button id="yt">Tayyor</button></div>
+</section>
+<section id="mint" aria-label="Hudud tanlash" hidden>
+  <h2>Qaysi joydan boshlaymiz?</h2><button id="mintx" aria-label="Yopish"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div id="mintl"></div>
 </section>
 <div id="ytur"><button id="ytl" aria-label="Chapga burish"><svg viewBox="0 0 24 24"><path d="M5 8v5h5M5.500 13a7 7 0 1 0 1.700-6.500"/></svg></button><span id="yl" role="status" hidden>Yuklanmoqda…</span><button id="ytr" aria-label="O‘ngga burish"><svg viewBox="0 0 24 24"><path d="M19 8v5h-5M18.500 13a7 7 0 1 1-1.700-6.500"/></svg></button></div>
 

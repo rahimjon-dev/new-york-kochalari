@@ -1,0 +1,556 @@
+{
+"qv": {
+"5551": [
+"Afsona to‘yxonasi",
+"toyxona",
+2.7
+],
+"4253": [
+"Soy bo‘yi choyxonasi",
+"choyxona",
+3.5
+],
+"5505": [
+"Venera tabaka",
+"taom",
+2.2
+],
+"4989": [
+"Irrigatsiya tizimi boshqarmasi",
+"idora",
+1.4
+],
+"7332": [
+"Ishonch dorixonasi",
+"apteka",
+10.8
+],
+"5469": [
+"EMU Express ofisi",
+"post",
+1.7
+],
+"5415": [
+"Milliy bank",
+"bank",
+4.1
+],
+"5504": [
+"TBC bank",
+"bank",
+2.3
+],
+"5468": [
+"Madad Invest Bank",
+"bank",
+1.4
+],
+"2360": [
+"Pochta bo‘limi",
+"post",
+4.3
+],
+"5762": [
+"Aloqa markazi",
+"post",
+2.2
+],
+"2364": [
+"Xalq qabulxonasi",
+"idora",
+6.3
+],
+"2532": [
+"Stomatologiya kabineti",
+"hospital",
+7.7
+],
+"2531": [
+"Notarius idorasi",
+"idora",
+1.4
+],
+"3112": [
+"MIB",
+"idora",
+4.7
+],
+"2983": [
+"GRES pochtasi",
+"post",
+2.8
+],
+"6386": [
+"Uzum buyurtma punkti",
+"post",
+2.2
+],
+"6036": [
+"ZAGS",
+"idora",
+1.7
+],
+"2280": [
+"Shahar IIB",
+"idora",
+2.6
+],
+"4154": [
+"Agrobank",
+"bank",
+1.1
+],
+"4179": [
+"Soliq inspeksiyasi",
+"idora",
+3.7
+],
+"4126": [
+"Harbiy komissariat",
+"idora",
+3.3
+],
+"2529": [
+"Xalq banki",
+"bank",
+6.5
+],
+"2612": [
+"Kadastr",
+"idora",
+0.7
+],
+"2652": [
+"Obodonlashtirish boshqarmasi",
+"idora",
+2.5
+],
+"803": [
+"MDS Fortuna klinikasi",
+"hospital",
+3.8
+],
+"3924": [
+"Soy bo‘yi mahalla idorasi",
+"idora",
+3.4
+],
+"5541": [
+"Tunikafon",
+"shop",
+1.7
+],
+"2302": [
+"Aura restorani",
+"taom",
+2.4
+],
+"2303": [
+"Ilm Plyus o‘quv markazi",
+"boshqa",
+5.1
+],
+"2301": [
+"Variant savdo markazi",
+"shop",
+1.2
+],
+"1294": [
+"Ishonch do‘koni",
+"shop",
+2.6
+],
+"5471": [
+"Eduvest Academy",
+"boshqa",
+1.3
+],
+"5470": [
+"Wiser Academy",
+"boshqa",
+1.1
+],
+"5463": [
+"Chinni optom do‘koni",
+"shop",
+2.1
+],
+"5462": [
+"Dilya saloni",
+"salon",
+2.5
+],
+"5270": [
+"Bonus supermarket",
+"shop",
+5.1
+],
+"1331": [
+"BRAND do‘koni",
+"shop",
+0.9
+],
+"5572": [
+"Baraka gilam yuvish",
+"boshqa",
+1.4
+],
+"5549": [
+"Ildam gilam yuvish",
+"boshqa",
+1.2
+],
+"5452": [
+"Qizil ko‘prik choyxonasi",
+"choyxona",
+1.9
+],
+"5422": [
+"Sulton choyxona",
+"choyxona",
+1.8
+],
+"2533": [
+"Toshkentcha tomchi somsa",
+"taom",
+7.4
+],
+"2545": [
+"Dolina avto",
+"avto",
+7.8
+],
+"6041": [
+"Oscar o‘quv markazi",
+"boshqa",
+2.9
+],
+"6042": [
+"Yengil Savdo",
+"shop",
+2.3
+],
+"6039": [
+"Mr Bobur ingliz tili markazi",
+"boshqa",
+2.4
+],
+"6396": [
+"Parizoda chevarxonasi",
+"boshqa",
+3
+],
+"6371": [
+"Nurxonoy Sulton",
+"taom",
+2.4
+],
+"6369": [
+"Sladkiy mir",
+"shop",
+1.9
+],
+"6367": [
+"Lashes Zarin",
+"salon",
+1.5
+],
+"6445": [
+"Anor kafesi",
+"taom",
+1.5
+],
+"6441": [
+"Sharq Zapchas",
+"avto",
+1.4
+],
+"3053": [
+"Sharq magazini",
+"shop",
+1
+],
+"6439": [
+"Zoomagazin",
+"shop",
+1.5
+],
+"6449": [
+"VIPMOBILE",
+"shop",
+1.9
+],
+"3775": [
+"Non kabob",
+"taom",
+5.5
+],
+"6421": [
+"Mangal fast food",
+"taom",
+2.1
+],
+"3781": [
+"FRENCH go‘zallik saloni",
+"salon",
+9.1
+],
+"6400": [
+"Raduga bog‘chasi",
+"kindergarten",
+2.1
+],
+"4827": [
+"Humo dorixonasi",
+"apteka",
+4.9
+],
+"4673": [
+"Maysara opa dorixonasi",
+"apteka",
+6.2
+],
+"6685": [
+"Italiya pitsa",
+"taom",
+2.4
+],
+"4829": [
+"Sumayya’s",
+"shop",
+6.9
+],
+"4828": [
+"Boboshashlik",
+"taom",
+8.3
+],
+"4676": [
+"Qamish choyxonasi",
+"choyxona",
+5.9
+],
+"4822": [
+"Lola bog‘chasi",
+"kindergarten",
+2.4
+],
+"6428": [
+"Baraka market",
+"shop",
+3
+],
+"3767": [
+"Shifo Med klinikasi",
+"hospital",
+7.3
+],
+"3495": [
+"Oilaviy poliklinika",
+"hospital",
+10.6
+],
+"3798": [
+"Kamalak bog‘chasi",
+"kindergarten",
+5.2
+],
+"3995": [
+"Bog‘bon choyxonasi",
+"choyxona",
+5.9
+],
+"1122": [
+"Nihol kafesi",
+"taom",
+2.6
+],
+"1176": [
+"Munis savdo markazi",
+"shop",
+7.3
+],
+"985": [
+"Istanbul cafe",
+"taom",
+5.2
+],
+"987": [
+"Maknun kafesi",
+"taom",
+4.8
+],
+"972": [
+"Ko‘prikboshi zapravkasi",
+"azs",
+10.5
+],
+"5913": [
+"Sevinch kredit do‘koni",
+"shop",
+2.7
+],
+"6317": [
+"Tanho oshxonasi",
+"taom",
+1.6
+],
+"3028": [
+"Nigorim saloni",
+"salon",
+3.9
+],
+"3054": [
+"Shinam oshxonasi",
+"taom",
+2.6
+],
+"6208": [
+"CAMP kompyuter klubi",
+"oyin",
+1.6
+],
+"6426": [
+"Bilyardxona",
+"oyin",
+1.1
+],
+"1173": [
+"AKFA binosi",
+"shop",
+3.1
+],
+"5135": [
+"Lola oshxonasi",
+"taom",
+2.4
+],
+"4405": [
+"Quruvchi Xabibiy 1",
+"shop",
+1.4
+],
+"4678": [
+"Bonus moyka",
+"avto",
+5
+],
+"2548": [
+"GAME ZONE",
+"oyin",
+6.3
+],
+"2544": [
+"Lazzat choyxonasi",
+"choyxona",
+11.2
+],
+"3045": [
+"73-avtobaza avtomaktabi",
+"avto",
+2.5
+],
+"3043": [
+"Kichkina bozor",
+"market",
+11.4
+]
+},
+"hd": {
+"104": [
+"Pakana jome masjidi",
+"mosque",
+5.2
+],
+"116": [
+"Ahmadali bobo masjidi",
+"mosque",
+2.4
+],
+"187": [
+"Mirzolar choyxonasi",
+"choyxona",
+2.7
+],
+"188": [
+"Mirzolar baliqxonasi",
+"taom",
+3.4
+],
+"189": [
+"Muxtorbuloq choyxonasi",
+"choyxona",
+1.7
+],
+"190": [
+"Mirzalar metan zapravkasi",
+"metan",
+3.3
+],
+"191": [
+"Mirzalar propan zapravkasi",
+"azs",
+3
+],
+"192": [
+"Mirzolar bekati sartaroshxonasi",
+"salon",
+5.5
+],
+"193": [
+"Diydor baliqxonasi",
+"taom",
+2.5
+],
+"194": [
+"Pakana metan zapravkasi",
+"metan",
+1.3
+],
+"195": [
+"555 kafesi",
+"taom",
+1.9
+],
+"196": [
+"Musaffo magazini",
+"shop",
+5.8
+],
+"197": [
+"Pakana mini market",
+"shop",
+4.2
+],
+"198": [
+"IDECO mebel",
+"shop",
+3.2
+],
+"199": [
+"Otchopar avtomoyka",
+"avto",
+3.9
+],
+"200": [
+"Meros Oil",
+"azs",
+2.6
+],
+"201": [
+"Sufon jome masjidi",
+"mosque",
+2.7
+],
+"202": [
+"Oltin vodiy bog‘chasi",
+"kindergarten",
+3.9
+],
+"203": [
+"Diydor baliqxonasi, Bobur",
+"taom",
+2.7
+]
+}
+}

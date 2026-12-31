@@ -5,7 +5,7 @@ import numpy as np
 from scipy.ndimage import map_coordinates, spline_filter
 from skimage.measure import marching_cubes
 import meshoptimizer as mo
-from kuzov import Yuz, nrm, sm, lerp, zich, yum, ich, ofs, masofa, sath, doira, kes, QORA
+from kuzov import Yuz, nrm, sm, lerp, zich, yum, ich, ofs, masofa, sath, doira, kes, soddala, QORA
 from korpus_r import R as RR
 SH, KR = 0x141c24, 0x17181b
 smax = lambda a, b, k: np.maximum(a, b) + np.maximum(k - np.abs(a - b), 0) ** 2 / (4 * k)
@@ -66,7 +66,8 @@ class Korpus:
         for _ in range(4): N = s.g(V); d = s.f(V); e = N * np.clip(d, -.02, .02)[:, None]; e[m0, 0] = 0; V = V - e * .9
         N = s.g(V); fn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
         if ((fn * N[T].mean(1)).sum(1) > 0).mean() < .5: T = T[:, ::-1]
-        src = np.ascontiguousarray(T.ravel(), np.uint32); dst = np.zeros(len(src), np.uint32); k = mo.simplify(dst, src, np.ascontiguousarray(V, np.float32), target_index_count=3 * 9000, target_error=.0009, options=mo.SIMPLIFY_LOCK_BORDER); T = dst[:k].reshape(-1, 3); N[m0, 0] = 0; N = nrm(N); return V[T], N[T]
+        N[m0, 0] = 0; N = nrm(N); soddala(V[:3][None], N[:3][None])  # meshopt imzosi
+        src = np.ascontiguousarray(T.ravel(), np.uint32); dst = np.zeros(len(src), np.uint32); k = mo.simplify_with_attributes(dst, src, np.ascontiguousarray(V, np.float32), np.ascontiguousarray(N, np.float32), np.array([.035] * 3, np.float32), target_index_count=3 * 7000, target_error=.0011, options=mo.SIMPLIFY_LOCK_BORDER); T = dst[:k].reshape(-1, 3); return V[T], N[T]
 
 class Yamoq(Yuz):
     """Kuzovdagi bo'lak: (d, y) -> 3D. tur: yon (d=10-z, balandlik), old/orqa (d=x, balandlik), ust (d=x, 10-z)"""

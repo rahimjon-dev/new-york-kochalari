@@ -42,7 +42,7 @@ Shahar markazi (`quvasoy.js`) atrofidagi yo‘l, bino, daraxt, soy, temir yo‘l
 
 - `bolak.js` hududni 300 metrlik kataklarga bo‘lib, o‘yinchi yaqinidagisini yuklaydi, uzoqdagisini o‘chiradi.
 - `bino/uylar.bin`: Blender’da yasalgan hovli uylari, devor, darvoza va omborlar (`tools/uylar.py`). `nusxa.js` ularni xaritadagi bino o‘lchamiga cho‘zib, joyiga qo‘yadi.
-- `bino/hudud.bin`: qishloqlardagi 187 ta maktab va do‘kon (`tools/bino.py`).
+- `bino/hudud.bin`: qishloqlardagi 204 ta maktab, do‘kon va boshqa joylar (`tools/bino.py`).
 - **Haqiqiy**: yo‘llar, xaritadagi binolarning o‘rni va o‘lchami, joy nomlari, tepaliklar. **Taxminiy**: binolarning ko‘rinishi va balandligi, tom turi, devor va darvozalar, qishloq do‘konlari, xaritada yo‘q bo‘lgan 10 mingdan ortiq uy (sun’iy yo‘ldosh suratidagi yorug‘ tomlarga qarab qo‘shilgan). Aholi yashaydigan joylar tekislangan.
 
 ## Binolar
@@ -56,6 +56,15 @@ Shahar markazi (`quvasoy.js`) atrofidagi yo‘l, bino, daraxt, soy, temir yo‘l
 - Skver, hokimlik va madaniyat markazi oldidagi maydonchalar `tools/bino_tur.py` da (`skver`, `oldi`, `maysa`). Xaritada binosi yo‘q joylar (stadion, darvozalar, charxpalak, haykal) shu fayldagi `QOSH` ro‘yxatida.
 
 Fayl yuklanmasa, oddiy binolar chiziladi.
+
+### Do‘kon, kafe, bank va boshqa joylar
+
+- Nomli joylar ro‘yxati `tools/joylar.json` da, ularning turlari (yoqilg‘i shoxobchasi, masjid, dorixona, choyxona, bank va h.k.) `tools/bino_joy.py` da yasaladi.
+- Nomlar ochiq manbalardan yig‘ilgan. Bir qismi manzili bo‘yicha aniq qo‘yilgan, qolganlari yaqin mo‘ljal bo‘yicha eng yaqin mos binoga qo‘yilgan: ular `quvasoy.js` va `hudud.js` da oxirgi `1` belgisi bilan yozilgan va o‘yin xaritasida “joyi taxminiy” deb chiqadi. Binolar ko‘rinishi turiga qarab yasalgan, surat nusxasi emas.
+
+### To‘rt hudud (`mintaqa.js`)
+
+Personajdan keyin o‘yinchi boshlanish hududini tanlaydi: Katta bozor; Kichkina bozor, Kirpichniy, Skver; Bobur, Pakana; Mirzalar, Bobur, Stansiya. Taksi buyurtmalari shu hudud ichidan beriladi, butun shahar esa ochiq qoladi.
 
 ## Mashina modellari
 

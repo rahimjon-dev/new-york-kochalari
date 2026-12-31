@@ -190,8 +190,8 @@ def kes(L, bad, s, part):
 
 def soddala(P, N, err=.0005):  # shaklni buzmasdan ortiqcha uchburchaklarni olib tashlaydi
     import ctypes, meshoptimizer as mo
-    if len(P) < 60: return P, N
     from meshoptimizer._loader import lib; z, p = ctypes.c_size_t, ctypes.c_void_p; lib.meshopt_simplifyWithAttributes.argtypes = [p, p, z, p, z, z, p, z, p, z, p, z, ctypes.c_float, ctypes.c_uint, p]; lib.meshopt_simplifyWithAttributes.restype = z
+    if len(P) < 60: return P, N
     A = np.concatenate([np.round(P.reshape(-1, 3) * 2e4), np.round(N.reshape(-1, 3) * 12)], 1).astype(np.int64); _, i, j = np.unique(A, axis=0, return_index=True, return_inverse=True); j = j.ravel(); T = j.reshape(-1, 3); T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]; V, M = P.reshape(-1, 3)[i], N.reshape(-1, 3)[i]
     s = np.ascontiguousarray(T.ravel(), np.uint32); d = np.zeros(len(s), np.uint32); n = mo.simplify_with_attributes(d, s, np.ascontiguousarray(V, np.float32), np.ascontiguousarray(M, np.float32), np.array([.06] * 3, np.float32), target_index_count=0, target_error=float(err / np.ptp(V, 0).max()), options=0); T = d[:n].reshape(-1, 3); return V[T], M[T]
 
@@ -226,10 +226,12 @@ def tomon(out, S, f, reg, prof, fn):
 def old(S, ex):
     F = S['yuz']; L = F['lamp']
     def fn(s):
-        H = []; P = shakl(L, .014 if not L.get('P') or len(L['lo']) < 12 else .001); H.append(P); dk = L.get('dk') or L.get('led'); s.chuqur(P, .055, 0x1a1c20 if dk else 0xc2c7cc, 0x15171a if dk else 0x9aa0a6); led = L.get('led')
-        if not dk: s.tek('trim', 0xa9afb6, sath(ofs(P, -.006), s=.02), lambda q: -.05 + .042 * (1 - sm(0, .075, masofa(P, q))))
+        H = []; P = shakl(L, .014 if not L.get('P') or len(L['lo']) < 12 else .001); H.append(P); dk = L.get('dk') or L.get('led'); s.chuqur(P, .055, 0x1a1c20 if dk else 0x4a4f55, 0x15171a if dk else 0x3a3e43); led = L.get('led')
+        if not dk: s.tek('chrome', L.get('ich', 0x868c93), sath(ofs(P, -.006), s=.02), lambda q: -.05 + .042 * (1 - sm(0, .075, masofa(P, q))))
         for d, y, r in L.get('P', []):
             s.aylana(d, y, [(r * 1.12, -.05), (r * 1.1, -.014), (r * .98, -.011), (r * .9, -.02), (r * .62, -.042)], 'chrome', 0xd5dade); s.aylana(d, y, [(r * .66, -.04), (r * .66, -.03), (r * .5, -.02), (r * .28, -.0145), (r * .001, -.013)], 'chrome', 0xf2f6f8); s.aylana(d, y, [(r * .76, -.036), (r * .72, -.027), (r * .64, -.029)], 'trim', 0x202226)
+        for q in L.get('bol', []):  # fara ichidagi bo'laklar: (rang, qism, shakl, chuqurlik)
+            c, part, g, dep = q; G = shakl(g, .012); s.tasma(part, c, G, dep, ofs(G, -.004), dep - .02); s.tek(part, c, sath(G, s=.03), lambda q, G=G, dep=dep: dep - .012 * (1 - sm(0, .03, masofa(G, q))) + .012)
         if L.get('am'): a, b, lo, hi = L['am']; Q = shakl(dict(a=a, b=b, lo=lo, hi=hi), .008); s.tek('trim', 0xff8a10, sath(Q), -.022); s.tasma('trim', 0xd06a08, Q, -.022, Q, -.05)
         if led:
             a, b = L['a'] + .02, L['b'] - .05; ds = np.linspace(a, b, 24); s.chiziq(np.stack([ds, val(L['lo'], ds) + .013], 1), .012, -.012, 0xf4f8ff, 'glow')
@@ -259,12 +261,17 @@ Q3, SA, OQ = 0xb80f0c, 0xf07a10, 0xdfe3e6
 def orqa(S, B):
     def fn(s):
         H = []; P = shakl(B['ch'], B.get('rr', .02)); H.append(P); s.chuqur(P, .03, 0x2a0a0a, 0x4a0d0c)
-        for c, g in B['bo']:
-            G = shakl(dict(B['ch'], **g), .008) if 'r' not in g else doira(g['d'], g['y'], g['r']); G = ofs(G, -.0025); T = sath(G, s=.022); part = 'chrome'; kc = {Q3: 0x7d0b0a, SA: 0xd86a08}.get(c, c); dm = lambda q, G=G: -.004 + .016 * sm(0, .05, masofa(G, q)); s.tek(part, kc, T, dm); s.tasma(part, kc, G, -.004, ofs(G, -.0005), -.02)
-            if c in (Q3, SA) and np.ptp(G, axis=0).min() > .045 and not B.get('do'): I = ofs(G, -.014); s.tek('glow', c, sath(I, s=.022), lambda q, dm=dm: dm(q) + .0025)
+        for nb, (c, g) in enumerate(B['bo']):
+            ko = nb * .005 + (.009 if nb and B.get('baland') else 0) if B.get('ust') else 0
+            G = shakl(dict(B['ch'], **g), .008) if 'r' not in g else doira(g['d'], g['y'], g['r']); G = ofs(G, -.0025); T = sath(G, s=.022); part = 'chrome'; kc = {Q3: 0x7d0b0a, SA: 0xd86a08}.get(c, c); dm = lambda q, G=G, ko=ko: ko - .004 + .016 * sm(0, .05, masofa(G, q)); s.tek(part, kc, T, dm); s.tasma(part, kc, G, ko - .004, ofs(G, -.0005), -.02)
+            if c in (Q3, SA) and np.ptp(G, axis=0).min() > .045 and not B.get('do') and not B.get('qat') and not B.get('ust'): I = ofs(G, -.014); s.tek('glow', c, sath(I, s=.022), lambda q, dm=dm: dm(q) + .0025)
+        ch = B['ch']; V = lambda k, d: val(ch[k], d)
+        for c, f0, f1, *ab in B.get('qat', []):  # qator: rang, balandlik ulushi (past, tepa), [ichki, tashqi chet]
+            a, b = ab or (ch.get('a', 0) + .022, ch['b'] - .03); ds = np.linspace(a, b, 14); lo, hi = V('lo', ds) + .014, V('hi', ds) - .014; g = dict(a=a, b=b, lo=[(d, l + (h - l) * f0 + .003) for d, l, h in zip(ds, lo, hi)], hi=[(d, l + (h - l) * f1 - .003) for d, l, h in zip(ds, lo, hi)])
+            G = shakl(g, .006); part = 'glow' if c in (Q3, SA) else 'chrome'; kc = 0x8c0d0a if c == Q3 else c; s.tasma('chrome', 0x5a0a09, G, .008, ofs(G, -.003), .002); s.tek(part, kc, sath(ofs(G, -.003), s=.03), .0145 if part == 'glow' else .0135)
         for d, y, r, c in B.get('do', []): s.aylana(d, y, [(r * 1.08, .008), (r * 1.05, .017), (r * .93, .018), (r * .9, .014)], 'chrome', 0xc9ced3); s.aylana(d, y, [(r * .9, .013), (r * .6, .021), (.0005, .024)], 'glow' if c in (Q3, SA) else 'chrome', c)
         if B.get('q'): s.ark = (shakl(B['q'], .02), 0x1b1c1f)
-        if B.get('pl'): x, y0, y1 = B['pl']; G = shakl(dict(b=x, lo=y0, hi=y1), .02); H.append(G); s.chuqur(G, .012, 0xffffff, 0xffffff, 'paint')
+        if B.get('pl'): x, y0, y1, *q = B['pl']; G = shakl(dict(b=x, lo=y0 if not q else [(0, y0), (q[0], y0), (x, y1 - .03)], hi=y1), .02); H.append(G); s.chuqur(G, q[1] if len(q) > 1 else .012, 0xffffff, 0xffffff, 'paint')
         if B.get('cr'): x, y0, y1 = B['cr']; G = shakl(dict(b=x, lo=y0, hi=y1), .006); H.append(G); s.panel(*(B.get('crc') or ('chrome', 0xc9ced3)), G, .012)
         for q in B.get('yuk', []): s.chiziq(q)
         for a, b, y0, y1 in B.get('nur', []): G = shakl(dict(a=a, b=b, lo=y0, hi=y1), .006); H.append(G); s.panel('glow', 0xa80f0a, G, .005)
@@ -275,7 +282,7 @@ def orqa(S, B):
     return fn
 
 # ---------------------------------------------------------------- g'ildirak: shina, disk, kegaylar
-def gildirak(r, w, tur='ten', kr=.68):
+def gildirak(r, w, tur='ten', kr=.68, ich=None):
     """x tashqariga. tur: ten (5 juft kegay), besh, yetti, disk (qopqoqli)"""
     o = []
     def ayl(pr, c, n=48, sil=True):
@@ -283,11 +290,11 @@ def gildirak(r, w, tur='ten', kr=.68):
         for i in range(len(pr) - 1):
             A, B = Q[i], Q[i + 1]; tt = np.concatenate([np.stack([A[:-1], A[1:], B[1:]], 1), np.stack([A[:-1], B[1:], B[:-1]], 1)]); ci = lambda k, aa: nrm(np.stack([np.full(len(aa), -t[k][1]), np.cos(aa) * t[k][0], np.sin(aa) * t[k][0]], 1)); m0, m1 = ci(i, a), ci(i + 1, a); nn = np.concatenate([np.stack([m0[:-1], m0[1:], m1[1:]], 1), np.stack([m0[:-1], m1[1:], m1[:-1]], 1)]); T.append(tt); N.append(nn)
         T, N = np.concatenate(T), np.concatenate(N); fn = nrm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])); k = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1) > 1e-10; g = (fn * N.mean(1)).sum(1) < 0; T[g] = T[g][:, ::-1]; N[g] = N[g][:, ::-1]; o.append((c, False, T[k], N[k]))
-    h = w / 2; R = r * kr; K, M, D = 0x1a1a1c, 0xb4b9be, 0x6d7278
+    h = w / 2; R = r * kr; K, M, D = 0x1a1a1c, 0x92979c, 0x6d7278; MI = ich or M  # ich: disk ichki rangi (ikki rangli disk)
     pr = [(-h, R), (-h * 1.02, r * .84), (-h * .9, r * .96), (-h * .72, r)]
     for x in (-.4, 0, .4): pr += [(x * h - .006, r), (x * h - .005, r - .007), (x * h + .005, r - .007), (x * h + .006, r)]
     ayl(pr + [(h * .72, r), (h * .9, r * .96), (h * 1.03, r * .84), (h * 1.0, R * 1.03), (h * .9, R)], K)
-    ayl([(h * .92, R * 1.02), (h * .97, R), (h * .9, R * .95), (h * .3, R * .9), (-h * .8, R * .9)], M); ayl([(-h * .15, R * .88), (-h * .15, .02)], 0x1f2124); ayl([(-h * .02, R * .66), (0, R * .64), (0, .05), (-.005, .03)], 0x5c6166)
+    ayl([(h * .92, R * 1.02), (h * .97, R), (h * .9, R * .95), (h * .3, R * .9), (-h * .8, R * .9)], MI); ayl([(-h * .15, R * .88), (-h * .15, .02)], 0x1f2124); ayl([(-h * .02, R * .66), (0, R * .64), (0, .05), (-.005, .03)], 0x5c6166)
     def quti(P0, P1, w0, w1, x0, x1, th, c):  # kegay: ichkaridan tashqariga torayadi
         a, b = np.array(P0), np.array(P1); u = nrm(b - a); v = np.array([-u[1], u[0]]); sec = []
         for t in np.linspace(0, 1, 5):
@@ -314,28 +321,28 @@ def _reg(S, top, d1, **k): F = S['yuz']['lamp'] if S.get('yuz') else 0; r = dict
 def _regb(S, top, d1, **k): r = dict(top=top, d1=d1, bot=.24, zmin=-S['wr'] + S['r'] + .075, arch=S['r'] * 2 + .07); r.update(k); r['ymax'] = max(p[1] for p in top); return r
 PR = [(.2, -.02), (.26, .0), (.4, .012), (.56, .014), (.62, .002), (1.2, 0)]  # bamper labi
 ORQA = {
- 'gentra': dict(ch=dict(a=.42, b=1.12, lo=[[.42, .83], [.6, .765], [1.12, .79]], hi=[[.42, .945], [.75, .97], [1.12, .945]]), bo=[(Q3, dict(b=1.12, a=.7, lo=[[.7, .77], [1.12, .79]])), (Q3, dict(a=.42, b=.695, lo=[[.42, .88], [.695, .875]])), (OQ, dict(a=.42, b=.56, lo=[[.42, .83], [.56, .785]], hi=.87)), (SA, dict(a=.565, b=.695, lo=[[.56, .78], [.7, .772]], hi=.868))],
-    pl=(.36, .715, .86), cr=(.38, .872, .9), yuk=[[(0, .69), (.52, .69), (.6, .735), (.66, .765)]], q=dict(b=.62, lo=.24, hi=[[0, .33], [.5, .33], [.62, .27]]), nur=[(.62, .82, .42, .445)], tr=[(.52, .27, .028)], nom=(.965, .07, .022, 1)),
- 'cobalt': dict(ch=dict(a=.6, b=1.1, lo=[[.6, .77], [.68, .72], [1.1, .77]], hi=[[.6, .97], [.75, 1.03], [1.1, 1.01]]), bo=[(Q3, dict(lo=.885)), (SA, dict(b=.86, lo=[[.6, .78], [.68, .73], [.86, .74]], hi=.88)), (OQ, dict(a=.865, lo=[[.86, .74], [1.1, .77]], hi=.88))],
-    pl=(.34, .74, .88), cr=(.36, .9, .93), yuk=[[(0, .7), (.5, .7), (.6, .78)], [(.6, .97), (.62, 1.05)]], q=dict(b=.6, lo=.24, hi=[[0, .35], [.45, .35], [.6, .27]]), nur=[(.68, .86, .4, .425)], tr=[(.5, .27, .026)], nom=(1.0, .07, .022, 1)),
- 'nexia': dict(ch=dict(a=.4, b=1.1, lo=[[.4, .7], [.5, .665], [1.1, .7]], hi=[[.4, .84], [.6, .88], [1.1, .875]]), bo=[(Q3, {})], do=[(.58, .765, .062, OQ), (.78, .77, .068, Q3)],
-    pl=(.33, .68, .83), cr=(.37, .845, .872), yuk=[[(0, .64), (.55, .64), (.62, .67)]], q=dict(b=.7, lo=.24, hi=[[0, .3], [.6, .3], [.7, .27]]), nur=[(.62, .84, .42, .445)], tr=[(.5, .26, .025)], nom=(.925, .045, .03, 2)),
- 'nexia3': dict(ch=dict(a=.6, b=1.08, lo=[[.6, .82], [.7, .765], [1.08, .81]], hi=[[.6, .97], [.72, 1.03], [1.08, 1.01]]), bo=[(Q3, {})], do=[(.76, .955, .052, Q3), (.75, .845, .045, OQ)],
-    pl=(.33, .74, .88), cr=(.36, .895, .922), yuk=[[(0, .7), (.48, .7), (.6, .8)]], q=dict(b=.6, lo=.24, hi=[[0, .34], [.45, .34], [.6, .27]]), nur=[(.62, .82, .4, .425)], tr=[(.5, .27, .025)], nom=(1.0, .07, .022, 1)),
- 'granta': dict(ch=dict(a=.58, b=1.08, lo=[[.58, .8], [.66, .73], [1.08, .76]], hi=[[.58, .92], [.7, 1.0], [1.08, .99]]), bo=[(Q3, dict(lo=.91)), (OQ, dict(b=.8, lo=[[.58, .8], [.66, .735], [.8, .74]], hi=.905)), (Q3, dict(a=.805, lo=[[.8, .74], [1.08, .76]], hi=.905))],
-    pl=(.34, .72, .87), cr=(.4, .885, .915), yuk=[[(0, .68), (.5, .68), (.6, .77)]], q=dict(b=.75, lo=.24, hi=[[0, .36], [.55, .36], [.75, .27]]), nur=[(.62, .82, .42, .445)], tr=[(.5, .27, .025)], nom=(.975, .06, .034, 2)),
- 'onix': dict(ch=dict(a=.44, b=1.14, lo=[[.44, .85], [.62, .815], [1.14, .84]], hi=[[.44, .905], [.7, .955], [1.14, .965]]), bo=[(Q3, dict(a=.68, lo=[[.68, .82], [1.14, .84]])), (Q3, dict(b=.675, lo=.89)), (OQ, dict(b=.675, lo=[[.44, .85], [.62, .82], [.675, .818]], hi=.886))],
-    pl=(.33, .72, .85), yuk=[[(0, .69), (.5, .69), (.62, .8)]], q=dict(b=.78, lo=.24, hi=[[0, .4], [.6, .4], [.78, .3]]), nur=[(.62, .84, .44, .465)], tr=[(.52, .27, .03)], nom=(.93, .085, .027, 1)),
- 'spark': dict(ch=dict(a=.56, b=1.02, lo=[[.56, .86], [.64, .8], [1.02, .86]], hi=[[.56, .98], [.7, 1.06], [1.02, 1.05]]), bo=[(Q3, {})], do=[(.7, .98, .055, Q3), (.71, .87, .048, OQ)],
-    pl=(.32, .55, .7), cr=(.34, .715, .74), yuk=[[(0, .5), (.5, .5), (.58, .62), (.57, .85)]], q=dict(b=.6, lo=.24, hi=[[0, .37], [.45, .37], [.6, .28]]), nur=[(.58, .76, .4, .425)], tr=[], nom=(.86, .075, .024, 1)),
+ 'gentra': dict(ust=1, baland=1, ch=dict(a=.50, b=1.02, lo=[[.50, .69], [.56, .678], [.92, .69], [.98, .76], [1.02, .88]], hi=[[.50, .71], [.57, .86], [.63, .965], [.72, .992], [.94, .985], [1.02, .93]]), bo=[(0xc62a1c, {}), (0xe2e6e9, dict(a=.555, b=.70, lo=[[.555, .765], [.67, .775], [.70, .93]], hi=[[.555, .79], [.61, .90], [.65, .955], [.70, .958]])), (0xd9481f, dict(a=.73, b=.96, lo=[[.73, .80], [.96, .81]], hi=[[.73, .965], [.96, .955]])), (0xdfd6d2, dict(a=.56, b=.69, lo=[[.56, .705], [.69, .705]], hi=[[.56, .748], [.64, .752], [.69, .72]]))],
+    pl=(.42, .685, .822, .33, .02), cr=(.40, .83, .866), crc=('paint', 0xffffff), yuk=[[(0, .565), (.42, .565), (.47, .59), (.49, .69)], [(.66, .955), (.665, 1.02)]], nur=[], tr=[(.5, .25, .024)], nom=(.935, .085, .026, 1), prof=[(.2, -.03), (.25, -.006), (.32, .006), (.34, .014), (.48, .03), (.545, .03), (.57, .004), (.8, 0), (.98, .008), (1.02, .006)]),
+ 'cobalt': dict(ch=dict(a=.56, b=1.05, lo=[[.56, .745], [.62, .72], [.9, .725], [.98, .80], [1.05, .97]], hi=[[.56, .765], [.6, .9], [.645, 1.03], [.9, 1.045], [1.05, 1.02]]), bo=[(Q3, {})], qat=[(Q3, .0, .15), (OQ, .17, .36), (Q3, .38, .50), (OQ, .52, .68), (Q3, .70, .80), (OQ, .82, 1.0)],
+    pl=(.40, .455, .625, .33, .022), cr=(.44, .632, .652), yuk=[[(0, .70), (.5, .70), (.555, .75)], [(.61, 1.03), (.60, 1.085)], [(.60, .70), (.8, .69), (1.2, .70)]], nur=[], tr=[(.5, .25, .024)], nom=(.90, .085, .027, 1), prof=[(.2, -.03), (.27, -.004), (.36, .012), (.42, .026), (.44, .022), (.62, .03), (.675, .028), (.70, .004), (.72, 0), (1.0, 0), (1.05, .012), (1.09, .010)]),
+ 'nexia': dict(ust=1, baland=1, crc=('paint', 0xffffff), ch=dict(a=.44, b=1.04, lo=[[.44, .682], [.90, .70], [1.04, .73]], hi=[[.44, .70], [.51, .79], [.62, .86], [.74, .888], [1.04, .878]]), bo=[(0xbb231b, {}), (0xe6e8ea, dict(a=.535, b=.76, lo=[[.535, .772], [.76, .785]], hi=[[.535, .795], [.62, .84], [.70, .862], [.76, .866]])), (0xd23d28, dict(a=.79, b=1.0, lo=[[.79, .775], [1.0, .785]], hi=[[.79, .868], [1.0, .862]]))],
+    pl=(.33, .68, .83), cr=(.37, .845, .872), yuk=[[(0, .64), (.55, .64), (.62, .67)]], q=dict(b=.7, lo=.24, hi=[[0, .3], [.6, .3], [.7, .27]]), nur=[], tr=[(.5, .25, .023)], nom=(.925, .045, .03, 2), prof=[(.2, -.03), (.26, -.004), (.36, .012), (.44, .03), (.56, .032), (.61, .026), (.632, .002), (.8, 0), (.94, .006)]),
+ 'nexia3': dict(ch=dict(a=.55, b=1.04, lo=[[.55, .775], [.60, .745], [.90, .75], [.98, .82], [1.04, .95]], hi=[[.55, .80], [.60, .93], [.66, 1.035], [.90, 1.045], [1.04, 1.015]]), bo=[(Q3, {})], do=[(.78, .955, .062, Q3), (.75, .82, .052, OQ)],
+    pl=(.34, .765, .885, .28, .016), cr=(.38, .897, .922), yuk=[[(0, .69), (.48, .69), (.54, .745)], [(.65, 1.035), (.65, 1.08)]], nur=[], tr=[(.5, .25, .023)], nom=(.985, .08, .026, 1), prof=[(.2, -.03), (.27, -.004), (.36, .010), (.5, .026), (.66, .03), (.69, .004), (.72, 0), (1.0, 0), (1.05, .008)]),
+ 'granta': dict(ust=1, baland=1, crc=('paint', 0xffffff), ch=dict(a=.50, b=1.0, lo=[[.50, .72], [.62, .728], [.80, .755], [.94, .80], [1.0, .87]], hi=[[.50, .74], [.54, .97], [.58, .985], [.94, .982], [1.0, .95]]), bo=[(0xc21f18, {}), (0xe6e8ea, dict(a=.525, b=.93, lo=[[.525, .775], [.70, .79], [.93, .855]], hi=[[.525, .90], [.93, .888]])), (0xc93a24, dict(a=.53, b=.80, lo=[[.53, .80], [.68, .812], [.80, .84]], hi=[[.53, .845], [.80, .85]]))],
+    pl=(.34, .72, .87), cr=(.4, .885, .915), yuk=[[(0, .68), (.5, .68), (.6, .77)]], q=dict(b=.75, lo=.24, hi=[[0, .36], [.55, .36], [.75, .27]]), tr=[(.5, .27, .025)], nom=(.975, .06, .034, 2), prof=[(.2, -.03), (.27, -.004), (.38, .012), (.55, .03), (.655, .028), (.68, .004), (.72, 0), (1.0, 0), (1.05, .008)]),
+ 'onix': dict(ust=1, ch=dict(a=.42, b=1.14, lo=[[.42, .872], [.66, .835], [1.0, .825], [1.14, .855]], hi=[[.42, .915], [.60, .94], [.80, .97], [1.0, .985], [1.14, .985]]), bo=[(0x6a0d14, {}), (0xd8241c, dict(a=.465, b=.645, lo=[[.465, .872], [.645, .85]], hi=[[.465, .894], [.645, .878]])), (0xd8241c, dict(a=.70, b=1.07, lo=[[.70, .918], [1.07, .925]], hi=[[.70, .944], [1.07, .957]])), (0xd8241c, dict(a=.70, b=1.05, lo=.85, hi=.876)), (OQ, dict(a=.55, b=.65, lo=.90, hi=.918))],
+    pl=(.30, .37, .50), yuk=[[(0, .64), (.50, .64), (.60, .70), (.655, .82)], [(.665, .98), (.665, 1.02)]], q=dict(b=.80, lo=.24, hi=[[0, .555], [.40, .555], [.52, .47], [.66, .40], [.80, .31]]), nur=[(.58, .82, .515, .545)], tr=[(.52, .27, .03)], nom=(.965, .085, .027, 1), prof=[(.2, -.03), (.3, .0), (.42, .022), (.6, .034), (.635, .028), (.66, .004), (.7, 0), (1.02, 0), (1.06, .012)]),
+ 'spark': dict(ch=dict(a=.47, b=.93, lo=[[.47, .815], [.54, .775], [.64, .79], [.80, .915], [.93, 1.03]], hi=[[.47, .87], [.60, .985], [.72, 1.09], [.84, 1.115], [.93, 1.085]]), rr=.03, bo=[(Q3, {})], do=[(.745, 1.01, .078, Q3), (.585, .87, .062, OQ)],
+    pl=(.30, .83, .955, .25, .014), yuk=[[(0, .715), (.40, .715), (.455, .775)]], q=dict(b=.56, lo=.24, hi=[[0, .455], [.44, .455], [.56, .36]]), nur=[(.40, .53, .385, .42)], tr=[], nom=(1.03, .06, .02, 1), prof=[(.2, -.02), (.3, 0), (.45, .012), (.66, .024), (.70, .02), (.725, 0), (1.3, 0)]),
  'matiz': dict(ch=dict(a=.56, b=.8, lo=[[.56, .72], [.6, .68], [.76, .68], [.8, .72]], hi=[[.56, .96], [.6, 1.0], [.76, 1.0], [.8, .96]]), rr=.06, bo=[(Q3, {})], do=[(.68, .915, .068, Q3), (.68, .77, .062, SA)],
     pl=(.3, .56, .7), cr=(.31, .712, .728), yuk=[[(0, .48), (.44, .48), (.52, .6), (.53, .9)]], q=dict(b=.5, lo=.24, hi=[[0, .33], [.4, .33], [.5, .27]]), nur=[(.55, .72, .38, .4)], tr=[], nom=(.84, .036, .018, 2)),
  'tracker': dict(ch=dict(a=.5, b=1.16, lo=[[.5, .93], [.7, .87], [1.16, .91]], hi=[[.5, .99], [.75, 1.04], [1.16, 1.06]]), bo=[(Q3, dict(a=.7, lo=[[.7, .875], [1.16, .91]])), (Q3, dict(b=.695, lo=.965)), (OQ, dict(b=.695, lo=[[.5, .93], [.695, .875]], hi=.96))],
     pl=(.34, .73, .88), yuk=[[(0, .66), (.58, .66), (.68, .78), (.69, .87)]], q=dict(b=1.16, lo=.24, hi=[[0, .56], [.7, .56], [1.16, .5]]), nur=[(.62, .86, .575, .605)], kum=(.46, .3, .42), tr=[], nom=(.985, .09, .029, 1)),
  'captiva': dict(ch=dict(a=.62, b=1.14, lo=[[.62, .92], [.72, .84], [1.14, .9]], hi=[[.62, 1.1], [.74, 1.18], [1.14, 1.17]]), bo=[(Q3, dict(lo=1.04)), (OQ, dict(b=.88, lo=.975, hi=1.035)), (SA, dict(a=.885, lo=.975, hi=1.035)), (Q3, dict(hi=.97))],
     pl=(.36, .82, .97), cr=(.4, .98, 1.0), yuk=[[(0, .7), (.58, .7), (.68, .8)]], q=dict(b=1.16, lo=.24, hi=[[0, .5], [.7, .5], [1.16, .44]]), nur=[(.66, .88, .52, .55)], kum=(.44, .3, .4), tr=[(.56, .3, .036)], nom=(1.04, .085, .026, 1)),
- 'byd': dict(ch=dict(a=0, b=1.18, lo=[[0, .97], [.55, .96], [.8, .92], [1.18, .95]], hi=[[0, 1.01], [.55, 1.015], [.8, 1.04], [1.18, 1.05]]), bo=[(Q3, {})],
-    pl=(.36, .62, .77), yuk=[[(0, .56), (.55, .56), (.66, .7), (.7, .92)]], q=dict(b=1.16, lo=.24, hi=[[0, .48], [.7, .48], [1.16, .42]]), nur=[(.62, .9, .5, .53)], kum=(.5, .29, .37), tr=[], nom=(.89, .12, .02, 2)),
+ 'byd': dict(ust=1, ch=dict(a=0, b=1.24, lo=[[0, .965], [.50, .955], [.72, .90], [1.05, .885], [1.24, .93]], hi=[[0, 1.012], [.50, 1.018], [.78, 1.05], [1.05, 1.07], [1.24, 1.055]]), bo=[(0x5c0b10, {}), (0xd8241c, dict(b=1.16, lo=[[0, .982], [.55, .982], [.8, .985], [1.16, .99]], hi=[[0, .998], [.55, 1.0], [.8, 1.008], [1.16, 1.016]])), (0xa8141a, dict(a=.70, b=1.10, lo=[[.70, .935], [1.1, .925]], hi=[[.70, .952], [1.1, .948]]))],
+    pl=(.36, .62, .77), yuk=[[(0, .56), (.55, .56), (.66, .7), (.7, .88)]], q=dict(b=1.16, lo=.24, hi=[[0, .52], [.6, .52], [.74, .46], [1.16, .42]]), nur=[(.62, .9, .475, .505)], kum=(.46, .27, .33), tr=[], nom=(.89, .12, .02, 2), prof=[(.2, -.02), (.3, 0), (.42, .02), (.58, .03), (.64, .006), (.7, 0), (.96, .012), (1.03, .012), (1.07, 0), (1.4, 0)]),
 }
 TOP = {  # yangi old/orqa qism yuqori chegarasi (d, y) va yon chegarasi
  'gentra': ([[0, .8], [.45, .81], [.7, .85], [1.25, .87]], 1.24, [[0, 1.02], [.6, 1.02], [1.2, 1.0]], 1.18), 'cobalt': ([[0, .86], [.4, .865], [.7, .925], [1.2, .95]], 1.2, [[0, 1.08], [.6, 1.09], [1.2, 1.06]], 1.16),
@@ -346,11 +353,11 @@ TOP = {  # yangi old/orqa qism yuqori chegarasi (d, y) va yon chegarasi
  'byd': ([[0, .93], [.6, .935], [1.35, .985]], 1.34, [[0, 1.08], [1.2, 1.09]], 1.23),
 }
 YER = {'captiva': (dict(bot=.24), dict(bot=.285)), 'byd': (dict(bot=.23), dict(bot=.24))}  # bamper pastki cheti
-GIL = {'gentra': 'ten', 'cobalt': 'ten', 'nexia': 'ten', 'nexia3': 'disk', 'granta': 'yetti', 'onix': 'ten', 'spark': 'ten', 'matiz': 'disk', 'tracker': 'besh', 'captiva': 'olti', 'byd': 'yetti'}
+GIL = {'gentra': 'ten', 'cobalt': 'ten', 'nexia': 'ten', 'nexia3': 'disk', 'granta': 'yetti', 'onix': 'olti', 'spark': 'ten', 'matiz': 'disk', 'tracker': 'besh', 'captiva': 'olti', 'byd': 'besh'}
 def yasa(ID, out, wf, wr, rad, xf, xr, asos, W0=None):
     S = OL[ID]; q = mos(out, S, wf, wr, rad, xf, xr, asos, W0)
     import korpus; K = korpus.RR[ID]; new = korpus.yasa(ID, S, {k: [l for l in v if l[1]] for k, v in out.items() if k != 'wheel'}); out.update(new); return K['wf'], K['wr'], K['r'], K['W'] / 2 - .115, K['W'] / 2 - .115
 def yuzlar(ID, out):
-    S = OL[ID]; a, da, b, db = TOP[ID]; new = [tomon(out, S, 1, _reg(S, a, da, **YER.get(ID, [{}, {}])[0]), PR, old(S, {})), tomon(out, dict(S, tr1=ID == 'nexia'), -1, _regb(S, b, db, **YER.get(ID, [{}, {}])[1]), [(.2, -.02), (.3, 0), (1.3, 0)], orqa(S, ORQA[ID]))]
-    out['wheel'] = gildirak(S['r'], .2 if S['r'] < .33 else .225, GIL[ID], .7 if S['r'] > .34 else .68)
+    S = OL[ID]; a, da, b, db = TOP[ID]; new = [tomon(out, S, 1, _reg(S, a, da, **YER.get(ID, [{}, {}])[0]), S['yuz'].get('prof', PR), old(S, {})), tomon(out, dict(S, tr1=ID == 'nexia'), -1, _regb(S, b, db, **YER.get(ID, [{}, {}])[1]), ORQA[ID].get('prof', [(.2, -.02), (.3, 0), (1.3, 0)]), orqa(S, ORQA[ID]))]
+    out['wheel'] = gildirak(S['r'], .2 if S['r'] < .33 else .225, GIL[ID], .7 if S['r'] > .34 else .68, {'byd': 0x24262a, 'onix': 0x3a3e43, 'tracker': 0x24262a}.get(ID))
     return new
