@@ -34,7 +34,7 @@ J tugmasi panelni ochadi: taksi, poyga, piyoda yurish, har kuni uchta topshiriq,
 - `avariya.js`: avariya tizimi. Bamper, kapot va oynaklar osilib qoladi yoki uziladi, chiroq o‘chadi, oyna darz ketadi, boshqa mashinalar ham eziladi. Ta’mirlash hammasini joyiga qaytaradi. Sekin kadr (G) ham shu faylda, qattiq urilishda o‘zi yoqiladi.
 - `olomon.js`: olomon. Odamlar bozor, skver va eshiklar oldida to‘planadi, guruh bo‘lib yuradi, zebradan o‘tadi, avariyaga qaraydi, tez mashinadan qochadi.
 - `traffic.js`: mashinalar bo‘lak almashtiradi, turgan mashinani aylanib o‘tadi, taksi va avtobus chetga to‘xtaydi, burilish va to‘xtash chiroqlari ishlaydi.
-- `asfalt.js`: protsedura asfalt. Shovqin teksturasi bir necha o‘lchamda o‘qiladi va `RAMP` dagi rang o‘tishlari (colorramp) orqali rangga aylanadi: och va to‘q joylar, mayda dog‘, yamoq, darz, g‘ildirak izi. Ranglarni shu ro‘yxatda o‘zgartirsa bo‘ladi.
+- `asfalt.js`: protsedura asfalt. Shovqin teksturasi bir necha o‘lchamda o‘qiladi va `RAMP` dagi rang o‘tishlari (colorramp) orqali rangga aylanadi: och va to‘q joylar, mayda dog‘, yamoq, darz, g‘ildirak izi. Ranglarni shu ro‘yxatda o‘zgartirsa bo‘ladi. Normal map ham shu yerda hisoblanadi: Voronoi (tosh, darz) va Noise balandligidan bo‘rtma (Bump) olinadi, yamoq va yotqizish choklari `wet.js` dagi yo‘l maskasidan keladi.
 - `wet.js`: ko‘lmak maskasi. Yomg‘irda yo‘l cheti va chuqurlarda suv yig‘iladi, keyin asta quriydi.
 - `cars.js`: lak qatlami (clearcoat), yomg‘ir tomchilari va tirnalish. `city.js` va `fx.js`: “Oltin soat” kun vaqti.
 - `qism.js`: 20 ta tayyor qism (konditsioner, tarelka, panjara, suv baki, quyosh paneli, bekat, o‘rindiq va boshqalar). Ularning joyi hisoblab qo‘yiladi, haqiqiy joylashuv emas.
