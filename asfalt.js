@@ -27,6 +27,7 @@ const Asfalt = {
     const H = this.RAMP.length, D = new Uint8Array(256 * H * 4), hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); this.RAMP.forEach((S, y) => { for (let x = 0; x < 256; x++) { const v = x / 255; let i = 1; while (i < S.length - 1 && S[i][0] < v) i++; const [a, p] = S[i - 1], [b, q] = S[i], k = Math.min(1, Math.max(0, (v - a) / (b - a))), A = hx(p), B = hx(q); for (let c = 0; c < 3; c++) D[(y * 256 + x) * 4 + c] = Math.round(A[c] + (B[c] - A[c]) * k); D[(y * 256 + x) * 4 + 3] = 255; } });
     const q = new T.DataTexture(D, 256, H, T.RGBAFormat); q.magFilter = q.minFilter = T.LinearFilter; q.needsUpdate = true; this.U.tRa.value = q;
   },
+  HOL: .05, // ho'l asfaltning g'adir-budurligi (Blender'dagi Roughness)
   PARS: `uniform sampler2D tSh,tRa,tNo;vec2 asN;float asR,asW,asP,asH; // qiyalik, g'adir-budurlik, ho'llik (0..1), ko'lmak, yer balandligi
 vec4 rmp(float y,float t){return texture2D(tRa,vec2(clamp(t,0.,1.)*.996+.002,(y+.5)/5.));}
 vec3 ramp(float y,float t){return sRGBToLinear(rmp(y,t)).rgb;}
@@ -63,11 +64,11 @@ vec3 asfalt(vec2 p,vec2 dp,vec2 dq,vec4 m,float f,float uz){
   // ho'l joylar: past yerlar avval ho'llanadi, oxirida quriydi; chegarasini Noise notekis qiladi
   asW=0.;asP=0.;
   if(uWet>0.){
-    float yr=mix(.80,.24,uHo*uHo)-uRain*.06,hn=asH+(b.r-.5)*.16+(d.r-.5)*.09-(g-.5)*.025,pT=mix(.9,.585,uHo);
+    float yr=mix(.80,.14,uHo*uHo)-uRain*.06,hn=asH+(b.r-.5)*.16+(d.r-.5)*.09-(g-.5)*.025,pT=mix(.9,.585,uHo);
     asW=smoothstep(yr,yr+.075,hn)*min(1.,uWet*1.6);asP=smoothstep(pT,pT+.045,asH)*asW;
-    asR=mix(mix(asR,.16+.14*g+.14*(b.g-.5),asW),.05,asP);asN*=(1.-.45*asW)*(1.-.94*asP);
+    asR=mix(mix(asR,HOLR+.05*g*(1.-asP)+.05*max(0.,b.g-.5),asW),HOLR,asP);asN*=(1.-.72*asW)*(1.-.94*asP); // ho'l joyda roughness ~0.05: suv toshlar orasini to'ldiradi
   }
-  asR=clamp(asR+min(.25,px*1.2)*(1.-asP),.05,1.); // uzoqda mildiramasin
+  asR=clamp(asR+min(.25,px*1.2)*(1.-asW),.05,1.); // uzoqda mildiramasin
   return c;
 }
 `,

@@ -55,35 +55,37 @@ if(uSnow>0.){float q=sn1(vSW.xz*1.9+vSW.y*.7)*.6+sn1(vSW.xz*6.)*.4;q=smoothstep(
 
 // Ho'l yuzalar: ko'zgu tasviri ekran fazosida olinadi, ko'lmaklarda tiniq, asfaltda cho'zilgan
 const Wet = {
-  U: { tMir: { value: null }, uMir: { value: new T.Matrix4() }, uWet: { value: 0 }, uRain: { value: 0 }, uT: { value: 0 }, uNi: { value: 0 }, tMsk: { value: null }, uMs: { value: new T.Vector3(1e6, 1e6, 180) }, uHo: { value: 0 }, uIz: { value: new T.Vector4(0, 0, 0, 0) } }, cam: new T.PerspectiveCamera(), rt: null, k: 0, far: 420,
+  U: { tMir: { value: null }, uMir: { value: new T.Matrix4() }, uWet: { value: 0 }, uRain: { value: 0 }, uT: { value: 0 }, uNi: { value: 0 }, uGz: { value: 0 }, tMsk: { value: null }, uMs: { value: new T.Vector3(1e6, 1e6, 180) }, uHo: { value: 0 }, uIz: { value: new T.Vector4(0, 0, 0, 0) } }, cam: new T.PerspectiveCamera(), rt: null, k: 0, far: 420,
   patch(m, rough, asf) { // asf: protsedura asfalt
     m.onBeforeCompile = s => { Object.assign(s.uniforms, this.U, Snow.U, asf ? Asfalt.U : null);
       s.vertexShader = 'varying vec4 vMir;varying vec3 vW;uniform mat4 uMir;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wq=modelMatrix*vec4(transformed,1.);vW=wq.xyz;vMir=uMir*wq;');
-      s.fragmentShader = `varying vec4 vMir;varying vec3 vW;uniform sampler2D tMir;uniform sampler2D tMsk;uniform vec3 uMs;uniform vec4 uIz;uniform float uWet,uRain,uT,uNi,uSnow,uHo;
+      s.fragmentShader = `varying vec4 vMir;varying vec3 vW;uniform sampler2D tMir;uniform sampler2D tMsk;uniform vec3 uMs;uniform vec4 uIz;uniform float uGz,uWet,uRain,uT,uNi,uSnow,uHo;
 float wh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}
 float yerH(vec2 p,float D,float g){float h=wn(p*.13)*.5+wn(p*.47+9.)*.33+wn(p*1.9+3.)*.17;return D>.03?h+.17*exp(-pow((D-.45)/.5,2.))-.05*smoothstep(1.2,3.5,D)+.07*g:h;}
 vec2 ring(vec2 p,float o){vec2 c=floor(p),f=fract(p)-.5;float h=wh(c+o),t=fract(uT*1.15+h);vec2 q=f-(vec2(wh(c+3.1+o),wh(c+7.7+o))-.5)*.5;float d=length(q);return q/(d+1e-3)*sin((d-t*.45)*48.)*smoothstep(.09,0.,abs(d-t*.45))*(1.-t);}
-${asf ? '#define ASUZ ' + Asfalt.uz + '\n' + Asfalt.PARS : ''}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+${asf ? '#define ASUZ ' + Asfalt.uz + '\n#define HOLR ' + Asfalt.HOL.toFixed(3) + '\n' + Asfalt.PARS : ''}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 ${asf ? Asfalt.MAIN : ''}float sno=0.;if(uSnow>0.){float n=wn(vW.xz*.5)*.55+wn(vW.xz*2.1)*.45;
 sno=clamp(uSnow*2.1-1.15+n*1.1,0.,1.);
 diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.7,uSnow),vec3(.76,.82,.91)*(.86+.2*wn(vW.xz*7.)),sno*.95);}`).replace('#include <normal_fragment_maps>', asf ? Asfalt.NORM : '#include <normal_fragment_maps>').replace('#include <lights_phong_fragment>', asf ? Asfalt.ROUGH : '#include <lights_phong_fragment>').replace('#include <fog_fragment>', `#include <fog_fragment>
 if(uWet>0.){ vec3 vd=cameraPosition-vW;float ds=length(vd);vd/=ds;
   // ko'lmak maskasi: notekis yer + yo'l chetidagi ariqcha va g'ildirak o'yiqlari (tMsk), suv sathi uHo
   ${asf ? 'float ph=asH;' : 'vec2 mk=(vW.xz-uMs.xy)/uMs.z+.5;vec2 mt=mk.x>0.&&mk.x<1.&&mk.y>0.&&mk.y<1.?texture2D(tMsk,mk).rg:vec2(0.);float ph=yerH(vW.xz,mt.x*4.,mt.y);'}
-  float pT=mix(.9,.585,uHo),pud=smoothstep(pT,pT+.045,ph)*${(1 - rough * .5).toFixed(2)},dp=clamp((ph-pT)*6.,0.,1.),rim=smoothstep(pT-.09,pT,ph)*(1.-pud),nam=${asf ? 'asW' : 'smoothstep(0.,.1,ph-mix(.80,.24,uHo*uHo)+uRain*.06)'};
-  vec2 mic=vec2(wn(vW.xz*11.),wn(vW.xz*11.+40.))-.5;float ro=${asf ? 'clamp(asR*1.9,.05,1.)' : 'mix(1.,.05,pud)'};vec2 of=mic*.05*ro;${asf ? 'of+=asN*.05*ro;' : ''}
+  float pT=mix(.9,.585,uHo),pud=smoothstep(pT,pT+.045,ph)*${(1 - rough * .5).toFixed(2)},dp=clamp((ph-pT)*6.,0.,1.),rim=smoothstep(pT-.09,pT,ph)*(1.-pud),nam=${asf ? 'asW' : 'smoothstep(0.,.1,ph-mix(.80,.14,uHo*uHo)+uRain*.06)'};
+  vec2 mic=${asf ? '(texture2D(tNo,vW.xz/2.9+.17).rg-.5)*1.4' : 'vec2(wn(vW.xz*11.),wn(vW.xz*11.+40.))-.5'};float ro=${asf ? 'clamp(asR*1.9,.05,1.)' : 'mix(1.,.05,pud)'};vec2 of=mic*.05*ro;${asf ? 'of+=asN*.05*ro;' : ''}
   if(uRain>0.&&ds<45.)of+=(ring(vW.xz*1.7,0.)+ring(vW.xz*2.6+.5,5.))*.022*uRain*(.35+pud)*smoothstep(45.,12.,ds);
   if(uIz.w>.02&&pud>0.){vec2 q=vW.xz-uIz.xy;float l=length(q);of+=q/(l+.01)*sin(l*9.-uT*16.)*exp(-l*.55)*.05*uIz.w;}
   vec2 uv=vMir.xy/vMir.w+of/(1.+ds*.03);vec3 r=vec3(0.);
-  for(int i=0;i<5;i++){float k=float(i)-1.2;r+=texture2D(tMir,clamp(uv+vec2(mic.y*.006*k,k*.034*ro),.002,.998),ro*2.6).rgb*(i==1?.32:.17);}
-  r+=r*r*.35*uNi;r/=1.+max(0.,dot(r,vec3(.33))-.45)*.9; float fr=pow(1.-max(vd.y,0.),3.2),F=mix(${asf ? '(.24+fr*.72)*nam*clamp(1.3-asR,0.,1.)' : '(.1+fr*.62)*nam'},.2+.1*dp+fr*.7,pud)*uWet*(1.-sno);
+  for(int i=0;i<3;i++){float k=float(i)*1.9-1.5;r+=texture2D(tMir,clamp(uv+vec2(mic.y*.006*k,k*.034*ro),.002,.998),ro*3.).rgb*(i==1?.4:.3);}
+  // chiroq izi: yorqin nuqtalar ho'l yo'lda kameraga qarab cho'ziladi
+  if(uGz>0.){vec3 e=vec3(0.);for(int i=0;i<3;i++){float k=float(i)*1.4+.7+mic.x;vec3 q=texture2D(tMir,clamp(uv+vec2(mic.y*.012,-k*.03),.002,.998),3.2).rgb;e+=q*smoothstep(.5,1.,max(q.r,max(q.g,q.b)))*(1.3-k*.25);}r+=e*uGz;}
+  r+=r*r*.35*uNi;r/=1.+max(0.,dot(r,vec3(.33))-.45)*.9; float fr=pow(1.-max(vd.y,0.),3.2),F=mix(${asf ? '(.3+fr*.72)*nam*clamp(1.22-asR*1.4,0.,1.15)' : '(.1+fr*.62)*nam'},.2+.1*dp+fr*.7,pud)*uWet*(1.-sno)${!asf && rough < .5 ? '*.5' : ''}; // yo'l chiziqlari aks tagida ham ko'rinib turadi
   gl_FragColor.rgb=mix(gl_FragColor.rgb*mix(1.,mix(mix(1.,${asf ? '.56' : '.66'},nam)*(1.-.3*rim),.5-.12*dp,pud),uWet*(1.-sno)),r,clamp(F,0.,.88)); }`); };
     m.customProgramCacheKey = () => 'wet' + rough + !!asf; m.needsUpdate = true;
   },
   // suv sathi: yomg'irda ko'tariladi, to'xtagach yo'l avval quriydi, ko'lmaklar chetdan kichrayib oxirida yo'qoladi
-  ho: 0, baz: 0, MQ: { rain: 1, wet: .74, snow: .45, dry: 0 },
-  step(dt, wx) { const t = this.MQ[wx]; this.ho = t > this.ho ? Math.min(t, Math.max(this.ho, t * .6) + dt / 30) : Math.max(t, this.ho - dt / 55); this.U.uHo.value = this.ho; this.U.uWet.value = this.ho > .015 ? this.baz * Math.min(1, this.ho * 8) : 0; },
+  ho: 0, baz: 0, MQ: { rain: 1, wet: .9, snow: .45, dry: 0 },
+  step(dt, wx) { const t = this.MQ[wx]; this.ho = wx === 'wet' && t > this.ho ? t : t > this.ho ? Math.min(t, Math.max(this.ho, t * .6) + dt / 30) : Math.max(t, this.ho - dt / 55); this.U.uHo.value = this.ho; this.U.uWet.value = this.ho > .015 ? this.baz * Math.min(1, this.ho * 8) : 0; },
   // yo'l shakli xaritasi: R chetgacha masofa (4 m gacha), G g'ildirak o'yig'i, B bo'lak o'rtasi, A yamoq chetigacha masofa (-1..1 m); o'yinchi atrofidagi 180 m
   msk(R, A, touch) {
     const M = this.M || (this.M = (() => { const rt = new T.WebGLRenderTarget(touch ? 512 : 1024, touch ? 512 : 1024, { format: T.RGBAFormat, depthBuffer: false }), sc = new T.Scene(), c = new T.OrthographicCamera(-90, 90, -90, 90, 0, 10), g = new T.BufferGeometry(), m = new T.Mesh(g, new T.ShaderMaterial({ depthTest: false, depthWrite: false, side: T.DoubleSide, transparent: true, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, vertexShader: 'attribute vec4 l;attribute vec2 s;varying vec4 v;varying vec2 w;uniform vec3 o;void main(){v=l;w=s;gl_Position=vec4((position.xz-o.xy)/o.z*2.,0.,1.);}', fragmentShader: `varying vec4 v;varying vec2 w;float h(float n){vec3 p=fract(vec3(n,w.y,n)*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
