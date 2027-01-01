@@ -182,6 +182,7 @@ def rects(p):  # kontur ichini to'g'ri to'rtburchaklar bilan qoplash (tom uchun)
 def edges(p): return [Fr(p[i], p[(i + 1) % len(p)]) for i in range(len(p)) if math.dist(p[i], p[(i + 1) % len(p)]) > .05]
 def edge(b): p = b['p']; return Fr(p[b['fi']], p[(b['fi'] + 1) % len(p)])
 exec(open(__file__.replace('bino.py', 'bino_tur.py')).read())
+exec(open(__file__.replace('bino.py', 'bino_dokon.py')).read())
 exec(open(__file__.replace('bino.py', 'bino_joy.py')).read())
 JOY = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'joylar.json')))['qv' if len(json.load(open(SRC))) > 1000 else 'hd'].items()}
 # ---- soyalanish (ambient occlusion) va yozish ----
