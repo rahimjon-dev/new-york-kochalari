@@ -7,6 +7,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt
 OL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'olcham.json')))
 import korpus_r
+from yuz_r import YUZ, ORQ, HARF
 for _k, _r in korpus_r.R.items(): OL[_k].update({q: _r[q] for q in ('L', 'W', 'H', 'r', 'wf', 'wr')}, yangi=1)
 QORA, SHISHA = 0x0f1013, 0xe6ecf1
 nrm = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
@@ -74,7 +75,7 @@ def ofs(P, e):  # soat miliga teskari shaklni e ga kengaytiradi
     if m.any(): y = P[m, 1]; h = np.ptp(y); Q[m] = np.stack([P[m, 0], y + e * ((2 * (y - y.min()) / h - 1) if h > 1e-6 else 0)], 1)
     return Q
 def masofa(P, q):
-    A, B = P, np.roll(P, -1, 0); k = ~((A[:, 0] < .002) & (B[:, 0] < .002)); A, B = A[k], B[k]; u = B - A; t = np.clip(((q[..., None, :] - A) * u).sum(-1) / ((u * u).sum(-1) + 1e-12), 0, 1); return np.linalg.norm(q[..., None, :] - A - t[..., None] * u, axis=-1).min(-1)
+    A, B = P, np.roll(P, -1, 0); k = ~((A[:, 0] < .002) & (B[:, 0] < .002)) | (P[:, 0].min() < -.001); A, B = A[k], B[k]; u = B - A; t = np.clip(((q[..., None, :] - A) * u).sum(-1) / ((u * u).sum(-1) + 1e-12), 0, 1); return np.linalg.norm(q[..., None, :] - A - t[..., None] * u, axis=-1).min(-1)
 def sath(P, teshik=(), s=.03, chiz=()):  # shakl ichini uchburchaklar bilan to'ldiradi
     lo, hi = P.min(0), P.max(0); gx, gy = np.meshgrid(np.arange(lo[0] + s / 2, hi[0], s), np.arange(lo[1] + s / 2, hi[1], s)); gx[::2] += s / 4; G = np.stack([gx.ravel(), gy.ravel()], 1); L = [P, *teshik, *chiz]; ok = ich(P, G) if len(G) else np.zeros(0, bool)
     for q in teshik: ok &= ~ich(q, G)
@@ -91,6 +92,7 @@ def masofa_ch(P, m, q):  # faqat tanlangan nuqtali kesmalargacha masofa
 
 # ---------------------------------------------------------------- old/orqa yuza
 class Yuz:
+    yakka = False  # True - ko'zgusiz (faqat bitta tomonga)
     """old qism yuzasi: (d, y) -> 3D. orqa uchun mashina 180 gradus aylantirilgan holda ishlaydi"""
     def __init__(s, out, S, f, reg, prof):
         s.f, s.out, s.S = f, {k: [] for k in ('paint', 'trim', 'chrome', 'glass', 'glow')}, S; s.l = S['L'] / 2; s.zc = s.l - .95; s.R = np.array([f, 1, f]); sh = [l[2] * s.R for k in ('paint', 'trim', 'chrome', 'glass', 'glow') for l in out[k] if not l[1]]; tr = bvh(np.concatenate(sh)); tur = np.concatenate([np.full(len(l[2]), k) for k, p in enumerate(('paint', 'trim', 'chrome', 'glass', 'glow')) for l in out[p] if not l[1]])
@@ -122,7 +124,7 @@ class Yuz:
         e = .012; n = nrm(np.cross(P(d + e, y) - P(d - e, y), P(d, y + e) - P(d, y - e))); return P(d, y) + n * np.asarray(off, float)[..., None], n
     def qosh(s, part, c, P, N, mir=True):
         if not len(P): return
-        if mir: M = np.array([-1, 1, 1]); P, N = np.concatenate([P, (P * M)[:, ::-1]]), np.concatenate([N, (N * M)[:, ::-1]])
+        if mir and not s.yakka: M = np.array([-1, 1, 1]); P, N = np.concatenate([P, (P * M)[:, ::-1]]), np.concatenate([N, (N * M)[:, ::-1]])
         s.out[part].append((c, False, P * s.R, N * s.R))
     def tek(s, part, c, T, off=0, nf=None):  # (d,y) uchburchaklarini yuzaga qo'yadi; off son yoki f(q)
         o = off(T) if callable(off) else np.full(T.shape[:2], float(off)); P, N = s.at(T, o)
@@ -131,6 +133,8 @@ class Yuz:
         s.qosh(part, c, P, N)
     def tasma(s, part, c, A, oa, B, ob, tek=None):  # ikki yopiq chiziq orasidagi devor (A tashqi/oldin, B keyingi)
         a, b = s.at(A, np.full(len(A), oa))[0], s.at(B, np.full(len(B), ob))[0]; k = ~((A[:, 0] < .002) & (np.roll(A, -1, 0)[:, 0] < .002)); a1, b1 = np.roll(a, -1, 0), np.roll(b, -1, 0); P = np.concatenate([np.stack([a, a1, b1], 1)[k], np.stack([a, b1, b], 1)[k]]); fn = nrm(np.cross(a1 - a, b - a)); vn = nrm(fn + np.roll(fn, 1, 0)); w = np.where((fn * np.roll(fn, 1, 0)).sum(1, keepdims=True) > .7, vn, fn); w1 = np.roll(w, -1, 0); s.qosh(part, c, P, np.concatenate([np.stack([w, w1, w1], 1)[k], np.stack([w, w1, w], 1)[k]]))
+    def tasma_t(s, part, c, A, oa, B, ob):  # to'liq aylana devor (ko'zgusiz)
+        a, b = s.at(A, np.full(len(A), oa))[0], s.at(B, np.full(len(B), ob))[0]; a1, b1 = np.roll(a, -1, 0), np.roll(b, -1, 0); P = np.concatenate([np.stack([a, a1, b1], 1), np.stack([a, b1, b], 1)]); f = nrm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])); s.qosh(part, c, P, np.repeat(f[:, None], 3, 1))
     def chuqur(s, P, dep=.03, dev=QORA, tag=QORA, qp='trim', lab=True):  # teshik devori va tubi
         if lab: s.tasma('paint', 0xffffff, P, 0, ofs(P, -.004), -.005)
         I = ofs(P, -.004); s.tasma(qp, dev, I, -.005, ofs(P, -.006), -dep); s.tek(qp, tag, sath(ofs(P, -.006), s=.05), -dep)
@@ -198,6 +202,7 @@ def soddala(P, N, err=.0005):  # shaklni buzmasdan ortiqcha uchburchaklarni olib
 def tomon(out, S, f, reg, prof, fn):
     """bitta tomonni (f=1 old, -1 orqa) yangilaydi"""
     s = Yuz(out, S, f, reg, prof); th, ys = s.th, s.ys
+    if os.environ.get('YUZA'): np.savez(os.environ['YUZA'] + ('F' if f > 0 else 'R'), ds=s.ds, ys=s.ys, X=s.X, Z=s.Z)  # o'lchov uchun: suratni yuzaga yoyish
     def koor(P):  # nuqta -> (d, y, yuzadan chuqurlik)
         Q = P * s.R; x, y, z = np.abs(Q[..., 0]), Q[..., 1], Q[..., 2]; j = np.clip(((y - ys[0]) / .015).round().astype(int), 0, len(ys) - 1); t = np.arctan2(x, z - s.zc); r = np.hypot(x, z - s.zc); A, Rr = np.arctan2(s.X, s.Z - s.zc), np.hypot(s.X, s.Z - s.zc); d = np.empty(x.shape); R = np.empty(x.shape)
         for k in np.unique(j): m = j == k; a = np.maximum.accumulate(A[k] + np.arange(len(s.ds)) * 1e-7); d[m] = np.interp(t[m], a, s.ds, right=9); R[m] = np.interp(t[m], a, Rr[k])
@@ -219,7 +224,7 @@ def tomon(out, S, f, reg, prof, fn):
         out[k] = R
     s.ark = None; H = fn(s); T = sath(s.cheg, H, chiz=[s.ark[0]] if s.ark else ()); m = ich(s.ark[0], T.mean(1)) if s.ark else np.zeros(len(T), bool); s.tek('paint', 0xffffff, T[~m])
     if m.any(): s.tek('trim', s.ark[1], T[m])
-    s.tasma('paint', 0xffffff, s.cheg, 0, ofs(s.cheg, -.001), -.012); e = s.cheg[(s.cheg[:, 1] > reg['arch'] + .03)]; e = e[(e[:, 0] > .002) | (e[:, 1] >= e[e[:, 0] < .03][:, 1].max() - .001)]; s.chiziq(e, .0045, .0012); d = np.linspace(0, s.cheg[s.cheg[:, 1] < reg['bot'] + .02][:, 0].max() - .01, 30); A = np.stack([d, np.full(30, reg['bot'])], 1); a = s.at(A)[0]; b = a * [.88, 1, 1] + [0, .03, -.3]; T = np.concatenate([np.stack([a[:-1], b[:-1], b[1:]], 1), np.stack([a[:-1], b[1:], a[1:]], 1)]); s.qosh('trim', QORA, T, np.tile([0., -1, 0], (len(T), 3, 1)))
+    s.tasma('paint', 0xffffff, s.cheg, 0, ofs(s.cheg, -.001), -.012); e = s.cheg[(s.cheg[:, 1] > reg['arch'] + .03)]; e = e[(e[:, 0] > .002) | (e[:, 1] >= e[e[:, 0] < .03][:, 1].max() - .001)]; s.chiziq(e, .008, .0012, 0xffffff, 'paint') if S.get('silliq') else s.chiziq(e, .0045, .0012); d = np.linspace(0, s.cheg[s.cheg[:, 1] < reg['bot'] + .02][:, 0].max() - .01, 30); A = np.stack([d, np.full(30, reg['bot'])], 1); a = s.at(A)[0]; b = a * [.88, 1, 1] + [0, .03, -.3]; T = np.concatenate([np.stack([a[:-1], b[:-1], b[1:]], 1), np.stack([a[:-1], b[1:], a[1:]], 1)]); s.qosh('trim', QORA, T, np.tile([0., -1, 0], (len(T), 3, 1)))
     return s.out
 
 # ---------------------------------------------------------------- old tomon
@@ -255,6 +260,93 @@ def old(S, ex):
             if not any(ich(u, h.mean(0)[None])[0] for u in U): U.append(h)
         return U
     return fn
+
+# suratdan o'lchangan old qism (yuz_r.py)
+def old_r(V):
+    c0, D = V['s']
+    def fn(s):
+        H, N = [], {}; s.out['lens'] = []
+        def nq(d): return d if d <= 0 or d >= D else max(0., d - c0 * (1 - d / D))
+        def sh(q, r=.006):
+            a = np.array([(nq(d), y) for d, y in q], float); k = (a * np.roll(a[:, ::-1], -1, 0) * [1, -1]).sum(); return zich(yum(a if k > 0 else a[::-1], r), .018)
+        def gor(P, ds):  # har d da shaklning pasti va tepasi
+            lo, hi = [], []
+            for d in ds:
+                a, b = P, np.roll(P, -1, 0); k = (a[:, 0] - d) * (b[:, 0] - d) <= 0; k &= np.abs(a[:, 0] - b[:, 0]) > 1e-9; y = a[k, 1] + (b[k, 1] - a[k, 1]) * (d - a[k, 0]) / (b[k, 0] - a[k, 0]); lo.append(y.min() if len(y) else 0); hi.append(y.max() if len(y) else 0)
+            return np.array(lo), np.array(hi)
+        def tosiq(d, y, w, part, c):  # yotiq to'siq: oldinga bo'rtgan
+            R = [np.stack([d, y + o * w], 1) for o in (-.5, -.3, .3, .5)]; O = (-.03, -.007, -.004, -.028)
+            for i in range(3): A, _ = s.at(R[i], np.full(len(d), O[i])); B, _ = s.at(R[i + 1], np.full(len(d), O[i + 1])); T = np.concatenate([np.stack([A[:-1], A[1:], B[1:]], 1), np.stack([A[:-1], B[1:], B[:-1]], 1)]); f = nrm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])); s.qosh(part, c, T, np.repeat(f[:, None], 3, 1))
+        def kes_ch(P, a, b, w, off, c, part):  # to'g'ri chiziqning shakl ichidagi qismi
+            n = max(2, int(np.linalg.norm(b - a) / .008)); L = a + (b - a) * np.linspace(0, 1, n + 1)[:, None]; k = ich(P, L) & (L[:, 0] >= 0); i = 0
+            while i < n:
+                if not k[i]: i += 1; continue
+                j = i
+                while j < n and k[j + 1]: j += 1
+                if j > i: s.chiziq([L[i], L[j]], w, off, c, part)
+                i = j + 1
+        for t, *q in V['q']:
+            if t == 'C':
+                n, P, dep, c, *pt = q; P = sh(P, .012 if n == 'fara' else .006); N[n] = P; H.append(P); s.chuqur(P, dep, c if pt else mul_(c, .7), c, *pt)
+                if n == 'fara': s.tasma('trim', 0x131416, P, .0006, ofs(P, -.006), -.006)
+            elif t in ('P', 'P2'): P, off, c, part = q; P = sh(P); H.append(P) if t == 'P' else 0; I = ofs(P, -.004); s.tasma(part, c, P, -.003 if t == 'P' else -.02, I, off); s.tek(part, c, sath(I, s=.03), off)
+            elif t == 'R': P, w, c, part = q; s.hoshiya(sh(P), w, c, .008, part)
+            elif t == 'S': L, w, off, c, part = q; s.chiziq([(nq(d), y) for d, y in L], w, off + .0012, c, part)
+            elif t == 'F': P, off, c, part = q; P = sh(P, .008); G = lambda a: off - .012 * (1 - sm(0, .022, masofa(P, a))) ; s.tasma(part, mul_(c, .8), P, off - .012, ofs(P, -.0005), off - .03); s.tek(part, c, sath(P, s=.018), lambda a: off - .010 * sm(0, .05, masofa(P, a)))
+            elif t == 'B':
+                d, y, a, b, dep, n = q; d = nq(d); P = doira(0, 0, 1, 34) * [a, b] + [d, y]; z = -.014; f = lambda g: z - dep * np.sqrt(np.clip(1.02 - ((g - [d, y]) / [a, b] * 1.0).__pow__(2).sum(-1), 0, 1)); s.tasma('chrome', 0xe3e8ec, P, z, ofs(P, -.004), z - .002); s.tasma('chrome', 0xb4bbc1, P, z, ofs(P, .002), z - .02); s.tek('chrome', OQ_R if n else 0xbcc3c9, sath(ofs(P, -.004), s=.014 if a > .03 else .01), f)
+                r = min(a, b) * .3; s.aylana(d, y, [(r, z - dep * .75), (r * .9, z - dep * .25), (r * .5, z - dep * .05), (.0004, z)], 'chrome', 0xdfe5ea, 14)
+            elif t == 'O': d, y, r = q; d = nq(d); s.aylana(d, y, [(r * 1.22, -.034), (r * 1.2, -.012), (r * 1.06, -.008), (r, -.014)], 'chrome', 0xd9dee2); s.aylana(d, y, [(r, -.014), (r * .96, -.022)], 'trim', 0x1a1d20); s.aylana(d, y, [(r * .96, -.022), (r * .75, -.014), (r * .4, -.009), (.0005, -.007)], 'chrome', 0x8b98a4)
+            elif t == 'L': d, y, r = q; d = nq(d); s.aylana(d, y, [(r * 1.35, -.038), (r * 1.3, -.02), (r * 1.1, -.016)], 'trim', 0x2b2f33); s.aylana(d, y, [(r * 1.1, -.03), (r * 1.08, -.008), (r * .98, -.006), (r * .94, -.012)], 'chrome', 0xaeb5bb); s.aylana(d, y, [(r * .94, -.012), (r * .6, -.006), (.0005, -.003)], 'chrome', 0xd4dade)
+            elif t == 'Y':
+                n, K, w, c, *p = q; P = ofs(N[n], -.004); e = P[:, 0].max(); ds = np.append(np.arange(0, e - .004, .02), e - .003); lo, hi = gor(P, np.maximum(ds, 1e-4))
+                for k in K: y = lo + (hi - lo) * k; g = (hi - lo) > w * 1.4; tosiq(ds[g], y[g], w, p[0] if p else 'trim', c) if g.sum() > 1 else 0
+            elif t == 'Y2':
+                for a, b, d, e in q[0]: kes_ch(ofs(N['tum'], -.004), np.array([a, b]), np.array([d, e]), q[1], -.014, q[2], 'trim')
+            elif t == 'V':
+                n, m, w, c = q; P = N[n]; e = P[:, 0].max()
+                for i in range(m): x = (i + .5) / m * e; kes_ch(P, np.array([x, P[:, 1].min()]), np.array([x, P[:, 1].max()]), w, -.014, c, 'trim')
+            elif t == 'M':  # asalari katagi
+                n, a, b = q; P = ofs(N[n], -.002); x0, y0 = 0, P[:, 1].min()
+                for j in range(int(np.ptp(P[:, 1]) / (b * .75)) + 2):
+                    for i in range(int(P[:, 0].max() / a) + 2):
+                        x, y = x0 + (i + (j % 2) * .5) * a, y0 + j * b * .75; C = np.array([(x - a / 2, y + b * .25), (x, y + b * .5), (x + a / 2, y + b * .25), (x + a / 2, y - b * .25)])
+                        for u, v in zip(C[:-1], C[1:]):
+                            if ich(P, np.array([u, v])).all() and min(u[0], v[0]) >= -1e-6: s.chiziq([u, v], .0052, -.010, 0x3f444a, 'trim')
+            elif t == 'D':  # uzuq-uzuq xrom chiziqchalar
+                n, h, l = q; P = ofs(N[n], -.014)
+                for j, y in enumerate(np.arange(P[:, 1].max() - h * .6, P[:, 1].min(), -h)):
+                    for i in range(-1, 8): x = (i + (j * .37) % 1) * l * 1.75; kes_ch(P, np.array([max(x, 0), y]), np.array([x + l, y + l * .02]), .0045, -.008, 0xd3d8dc, 'chrome') if x + l > .01 else 0
+            elif t == 'K': b, y0, y1 = q; s.panel('trim', 0x17191c, sh([(0, y0), (b, y0), (b, y1), (0, y1)], .012), .002)
+            elif t == 'T': P = ofs(N[q[0]], -.0035); s.tek('lens', 0xffffff, sath(P, s=.03), lambda a, P=P: -.001 + .006 * sm(0, .06, masofa(P, a)))
+            elif t == 'E': belgi_r(s, *q)
+            elif t == 'X': d, y, r = q; s.aylana(d, y, [(r * .8, -.05), (r * .84, .03), (r, .034), (r * 1.02, .02), (r, -.05)], 'chrome', 0x9aa0a5); s.aylana(d, y, [(r * .84, -.01), (.0005, -.01)], 'trim', 0x08080a)
+            elif t == 'L2': d, y, r = q; s.aylana(nq(d), y, [(r, .0), (r * .9, .003), (.0005, .0035)], 'trim', 0x2a2d31, 12)
+            elif t == 'L3': d, y, r = q; d = nq(d); s.aylana(d, y, [(r * 1.06, -.008), (r * 1.03, .002), (r * .92, .003), (r * .86, -.003)], 'chrome', 0xd8392a); s.aylana(d, y, [(r * .86, -.003), (r * .5, .002), (.0005, .004)], 'glow', 0xb80f0c)
+            elif t in ('N', 'N2'):  # harflar
+                T_, x, y, h, *st = q; s.yakka = True; w = h * .78
+                for i, ch in enumerate(T_):
+                    for l in HARF[ch]: L = [(x + a * w, y + b * h) for a, b in l]; s.chiziq([(a, b) if t == 'N2' else (nq(a), b) for a, b in L], h * .2, .0045, 0xdfe3e6, 'chrome')
+                    x += st[0] if st else w * (1.42 if ch != ' ' else .8)
+                s.yakka = False
+        U = []
+        for h in sorted(H, key=lambda h: -np.prod(np.ptp(h, axis=0))): U.append(h)
+        return U
+    return fn
+OQ_R = 0xe8edf2
+mul_ = lambda c, k: sum(min(255, int((c >> b & 255) * k)) << b for b in (16, 8, 0))
+def belgi_r(s, tur, y, w, h):  # belgi: 1 xoch, 3 halqa va qanot, 4 gul, 5 yelkanli qayiq, 6 uch harf
+    if tur == 1:
+        P = np.array([(0, -h), (.36 * w, -h), (.36 * w, -.42 * h), (w, -.42 * h), (.82 * w, .42 * h), (.36 * w, .42 * h), (.36 * w, h), (0, h)]) + [0, y]; P = zich(P, .012); s.panel('chrome', 0xe3e7ea, ofs(P, .0055), .017); s.panel('chrome', 0xd09a2c, P, .021); return
+    el = lambda a, b, n=40: doira(0, 0, 1, n) * [a, b] + [0, y]; yo = lambda q: zich(np.array(q, float) * [w, h] + [0, y], .012); s.yakka = True
+    def bo(P, c, off, part='chrome'): k = (P * np.roll(P[:, ::-1], -1, 0) * [1, -1]).sum(); P = P if k > 0 else P[::-1]; s.tasma_t(part, c, P, off - .012, P, off); s.tek(part, c, sath(P, s=.02), off)
+    if tur == 3: bo(el(w, h), 0xdfe3e6, .016); bo(el(w * .8, h * .8), 0x16181b, .0175, 'trim'); bo(yo([(-1.3, -.05), (-.2, .28), (1.45, .42), (.5, .12), (.75, -.12), (-.1, -.1)]), 0xe6eaed, .022); bo(yo([(-.35, -.35), (.45, -.3), (.3, -.5), (-.2, -.52)]), 0xdfe3e6, .02)
+    elif tur == 4: bo(el(w, h), 0xaeb4ba, .016); bo(el(w * .92, h * .88), 0x1b2430, .0175, 'trim'); [bo(yo(q), 0xe3e7ea, .02) for q in ([(-.12, -.62), (.12, -.62), (.15, .3), (0, .5), (-.15, .3)], [(.18, -.6), (.42, -.35), (.66, .42), (.34, .34)], [(-.18, -.6), (-.34, .34), (-.66, .42), (-.42, -.35)])]
+    elif tur == 5: bo(el(w * 1.12, h * 1.14), 0x1b1e21, .012, 'trim'); bo(el(w, h), 0xe3e7ea, .018); bo(el(w * .84, h * .8), 0x1a1d20, .0195, 'trim'); bo(yo([(-.55, -.18), (-.1, -.52), (.45, -.42), (.55, .0), (.25, .52), (.18, .0), (-.05, -.2), (.0, .25), (-.3, .5), (-.42, .28), (-.2, .12), (-.3, -.1)]), 0xe3e7ea, .0225)
+    else:
+        for x, L in ((-.68, [[(-.26, -.8), (-.26, .8), (.18, .8), (.28, .55), (.18, .05), (-.26, 0), (.2, -.05), (.3, -.5), (.2, -.8), (-.26, -.8)]]), (0, [[(-.3, .8), (0, .05), (.3, .8)], [(0, .05), (0, -.8)]]), (.68, [[(-.28, -.8), (-.28, .8), (.1, .8), (.3, .4), (.3, -.4), (.1, -.8), (-.28, -.8)]])):
+            for l in L: s.chiziq([((x + a) * w, y + b * h) for a, b in l], .011, .017, 0x2a2e33, 'trim'); s.chiziq([((x + a) * w, y + b * h) for a, b in l], .007, .0185, 0xf0f3f5, 'chrome')
+    s.yakka = False
 
 # ---------------------------------------------------------------- orqa tomon: ch - chiroq bo'laklari [rang, shakl], q - bamper pastki qora qismi, yuk - yukxona choki
 Q3, SA, OQ = 0xb80f0c, 0xf07a10, 0xdfe3e6
@@ -345,19 +437,19 @@ ORQA = {
     pl=(.36, .62, .77), yuk=[[(0, .56), (.55, .56), (.66, .7), (.7, .88)]], q=dict(b=1.16, lo=.24, hi=[[0, .52], [.6, .52], [.74, .46], [1.16, .42]]), nur=[(.62, .9, .475, .505)], kum=(.46, .27, .33), tr=[], nom=(.89, .12, .02, 2), prof=[(.2, -.02), (.3, 0), (.42, .02), (.58, .03), (.64, .006), (.7, 0), (.96, .012), (1.03, .012), (1.07, 0), (1.4, 0)]),
 }
 TOP = {  # yangi old/orqa qism yuqori chegarasi (d, y) va yon chegarasi
- 'gentra': ([[0, .8], [.45, .81], [.7, .85], [1.25, .87]], 1.24, [[0, 1.02], [.6, 1.02], [1.2, 1.0]], 1.18), 'cobalt': ([[0, .86], [.4, .865], [.7, .925], [1.2, .95]], 1.2, [[0, 1.08], [.6, 1.09], [1.2, 1.06]], 1.16),
+ 'gentra': ([[0, .8], [.45, .81], [.7, .85], [1.25, .87]], 1.24, [[0, 1.035], [.55, 1.043], [1.2, 1.045]], 1.18), 'cobalt': ([[0, .86], [.4, .865], [.7, .935], [1.2, .965]], 1.2, [[0, 1.085], [.6, 1.1], [1.2, 1.1]], 1.16),
  'nexia': ([[0, .82], [.5, .825], [1.1, .83]], 1.13, [[0, .96], [1.1, .93]], 1.15), 'nexia3': ([[0, .88], [.4, .89], [.7, .935], [1.2, .965]], 1.17, [[0, 1.07], [.6, 1.08], [1.2, 1.05]], 1.14),
- 'granta': ([[0, .825], [.5, .835], [.8, .885], [1.2, .915]], 1.2, [[0, 1.05], [.6, 1.05], [1.2, 1.03]], 1.14), 'onix': ([[0, .83], [.5, .84], [.8, .865], [1.3, .92]], 1.26, [[0, 1.05], [.6, 1.03], [1.2, 1.01]], 1.2),
- 'spark': ([[0, .83], [.35, .84], [.7, .95], [1.25, .99]], 1.27, [[0, .98], [.45, 1.0], [.6, 1.1], [1.1, 1.09]], 1.08), 'matiz': ([[0, .83], [.5, .86], [1.0, .88]], .98, [[0, .96], [.45, .97], [.6, 1.04], [1.0, 1.04]], .95),
+ 'granta': ([[0, .825], [.5, .835], [.8, .885], [1.2, .915]], 1.2, [[0, 1.05], [.6, 1.05], [1.2, 1.03]], 1.14), 'onix': ([[0, .83], [.5, .84], [.8, .865], [1.3, .92]], 1.26, [[0, 1.055], [.6, 1.055], [1.2, 1.052]], 1.2),
+ 'spark': ([[0, .83], [.35, .84], [.7, .985], [1.25, 1.02]], 1.27, [[0, .98], [.42, 1.0], [.58, 1.112], [1.1, 1.115]], 1.08), 'matiz': ([[0, .83], [.5, .86], [1.0, .88]], .98, [[0, .96], [.45, .97], [.6, 1.04], [1.0, 1.04]], .95),
  'tracker': ([[0, .95], [.5, .96], [.8, .985], [1.25, 1.02]], 1.24, [[0, 1.07], [.6, 1.08], [1.2, 1.09]], 1.21), 'captiva': ([[0, .965], [.4, .975], [.7, 1.0], [1.2, 1.045]], 1.24, [[0, 1.11], [.5, 1.12], [.62, 1.2], [1.2, 1.21]], 1.21),
- 'byd': ([[0, .93], [.6, .935], [1.35, .985]], 1.34, [[0, 1.08], [1.2, 1.09]], 1.23),
+ 'byd': ([[0, .94], [.4, .945], [.6, .985], [1.35, 1.05]], 1.34, [[0, 1.1], [1.2, 1.105]], 1.23),
 }
 YER = {'captiva': (dict(bot=.24), dict(bot=.285)), 'byd': (dict(bot=.23), dict(bot=.24))}  # bamper pastki cheti
-GIL = {'gentra': 'ten', 'cobalt': 'ten', 'nexia': 'ten', 'nexia3': 'disk', 'granta': 'yetti', 'onix': 'olti', 'spark': 'ten', 'matiz': 'disk', 'tracker': 'besh', 'captiva': 'olti', 'byd': 'besh'}
+GIL = {'gentra': 'yetti', 'cobalt': 'disk', 'nexia': 'ten', 'nexia3': 'ten', 'granta': 'yetti', 'onix': 'ten', 'spark': 'disk', 'matiz': 'disk', 'tracker': 'besh', 'captiva': 'olti', 'byd': 'besh'}
 def yasa(ID, out, wf, wr, rad, xf, xr, asos, W0=None):
     S = OL[ID]; q = mos(out, S, wf, wr, rad, xf, xr, asos, W0)
-    import korpus; K = korpus.RR[ID]; new = korpus.yasa(ID, S, {k: [l for l in v if l[1]] for k, v in out.items() if k != 'wheel'}); out.update(new); return K['wf'], K['wr'], K['r'], K['W'] / 2 - .115, K['W'] / 2 - .115
+    import korpus; K = korpus.RR[ID]; new = korpus.yasa(ID, S, {k: [l for l in v if l[1]] for k, v in out.items() if k != 'wheel'}); out.update(new); x = K.get('iz') or K['W'] / 2 - .115; return K['wf'], K['wr'], K['r'], x, x
 def yuzlar(ID, out):
-    S = OL[ID]; a, da, b, db = TOP[ID]; new = [tomon(out, S, 1, _reg(S, a, da, **YER.get(ID, [{}, {}])[0]), S['yuz'].get('prof', PR), old(S, {})), tomon(out, dict(S, tr1=ID == 'nexia'), -1, _regb(S, b, db, **YER.get(ID, [{}, {}])[1]), ORQA[ID].get('prof', [(.2, -.02), (.3, 0), (1.3, 0)]), orqa(S, ORQA[ID]))]
+    S = OL[ID]; a, da, b, db = TOP[ID]; S = dict(S, silliq=ID in YUZ); new = [tomon(out, S, 1, _reg(S, a, da, **YER.get(ID, [{}, {}])[0]), S['yuz'].get('prof', PR), old_r(YUZ[ID]) if ID in YUZ else old(S, {})), tomon(out, dict(S, tr1=ID == 'nexia'), -1, _regb(S, b, db, **YER.get(ID, [{}, {}])[1]), ORQA[ID].get('prof', [(.2, -.02), (.3, 0), (1.3, 0)]), old_r(ORQ[ID]) if ID in ORQ else orqa(S, ORQA[ID]))]
     out['wheel'] = gildirak(S['r'], .2 if S['r'] < .33 else .225, GIL[ID], .7 if S['r'] > .34 else .68, {'byd': 0x24262a, 'onix': 0x3a3e43, 'tracker': 0x24262a}.get(ID))
     return new

@@ -203,7 +203,7 @@ for k in ('paint', 'trim', 'chrome', 'glow'): out[k] = [(c, i, *(orient(P, N, tr
 W1 = [l for l in out['wheel'] if len(l[2])]; WP = np.concatenate([l[2] for l in W1]); wt = BVHTree.FromPolygons([tuple(v) for v in WP.reshape(-1, 3).tolist()], [(i, i + 1, i + 2) for i in range(0, len(WP) * 3, 3)]); out['wheel'] = [(c, i, *orient(P, N, wt)) for c, i, P, N in W1]; print('teskari', flips)
 if kuzov:
     for N1 in kuzov.yuzlar(ID, out):
-        for k, v in N1.items(): out[k] += v
+        for k, v in N1.items(): out.setdefault(k, []).extend(v)
     if ID in YANGI:  # ortiqcha mayda uchburchaklar birlashtiriladi (xato 0.5 mm dan kam)
         for k in ('paint', 'trim', 'chrome', 'glass'):
             R = []

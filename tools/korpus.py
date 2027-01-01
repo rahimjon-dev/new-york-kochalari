@@ -87,6 +87,8 @@ def ell(c, r, n=(2.6, 2.6), res=(20, 14), kes=None):  # yumaloq quti
     P = np.stack([p(np.cos(b), n[1]) * p(np.sin(a), n[0]), p(np.sin(b), n[1]), p(np.cos(b), n[1]) * p(np.cos(a), n[0])], -1); N = np.stack([np.sign(P[..., i]) * np.abs(P[..., i]) ** (n[0] - 1) / r[i] for i in range(3)], -1); P = P * r + c; N = nrm(N); A, B, C, D = [(P[i:len(P) - 1 + i, j:P.shape[1] - 1 + j].reshape(-1, 3), N[i:len(P) - 1 + i, j:P.shape[1] - 1 + j].reshape(-1, 3)) for i, j in ((0, 0), (1, 0), (1, 1), (0, 1))]
     T = np.concatenate([np.stack([A[0], B[0], C[0]], 1), np.stack([A[0], C[0], D[0]], 1)]); M = np.concatenate([np.stack([A[1], B[1], C[1]], 1), np.stack([A[1], C[1], D[1]], 1)]); fn = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); k = np.linalg.norm(fn, axis=1) > 1e-9; T, M, fn = T[k], M[k], fn[k]; g = (fn * M.mean(1)).sum(1) < 0; T[g] = T[g][:, ::-1]; M[g] = M[g][:, ::-1]; return T, M
 
+def kozgu(c, r):  # yon ko'zgu qutisi: burchaklari yumaloq to'rtburchak, tashqi uchi torayib orqaga ketadi
+    T, M = ell(np.zeros(3), (1, 1, 1), (3.3, 3.3), (28, 18)); u, v, w = T[..., 0], T[..., 1], T[..., 2]; T = np.stack([u * r[0], (v * (1 - .2 * u) - .06 * u * (v < 0)) * r[1] + .05 * r[1] * u, w * r[2] * np.where(w > 0, 1 - .22 * u, 1) - .16 * r[2] * u], -1) + c; return T, nrm(M / r)
 def yasa(ID, S, ichki):
     K = RR[ID]; k = Korpus(K); P, N = k.tor(); out = {q: [] for q in ('paint', 'trim', 'chrome', 'glass', 'glow')}; Y, O, Q, U = [Yamoq(k, t) for t in ('yon', 'old', 'orqa', 'ust')]; W, L = k.W, k.L
     d10 = lambda q: np.stack([10 - np.array(q, float)[:, 0], np.array(q, float)[:, 1]], 1)
@@ -98,7 +100,10 @@ def yasa(ID, S, ichki):
         for y in np.linspace(y0, y1, 9):
             zz = np.linspace(-L, L, 900); m = k.gh(zz, np.full(900, y)) < 0; z = zz[m].max() if sg > 0 else zz[m].min(); h = y - k.belt(z); xs = k.xb - k.tum * h - k.bow * max(h, 0) ** 2 - K.get('ptap', .035) * ((z - K.get('zm', -.2)) / 1.2) ** 2; o.append((xs - lerp(kn[0], kn[1], (y - y0) / (y1 - y0)), y))
         t = np.linspace(0, 1, 9)[1:-1]; a, b = o[0], o[-1]; lo = [(a[0] * u, a[1] - eg[0] * (1 - u * u)) for u in np.linspace(0, 1, 9)[:-1]]; hi = [(b[0] * u, b[1] + eg[1] * (1 - u * u)) for u in np.linspace(1, 0, 9)[1:]]; return zich(yum(np.array(lo + o + hi), rr), .025)
-    ol, oq = oy(*K['ow'][:2], 1, *K['ow'][2:]), oy(*K['oq'][:2], -1, *K['oq'][2:])
+    qz = k.tor()[0]; qz = qz.reshape(-1, 3); gz = [q for q in K['gh'] if q[0] < 0]; y0q, kq = K['oq'][0], K['oq'][3][0]
+    for _ in range(3): zb = np.interp(y0q - kq, *zip(*sorted((q[1], q[0]) for q in gz if q[1] > .97 * K['belt'][0][1]))); m = (qz[:, 2] < zb - .12) & (np.abs(qz[:, 0]) < .5); y0q = max(y0q, qz[m, 1].max() + kq + .03) if m.any() else y0q  # oyna bagaj qopqog'idan yuqorida boshlansin
+    print('  orqa oyna', K['oq'][0], '->', round(float(y0q), 3))
+    ol, oq = oy(*K['ow'][:2], 1, *K['ow'][2:]), oy(y0q, K['oq'][1], -1, *K['oq'][2:])
     in_y = lambda A, p: ich(A, np.stack([10 - p[..., 2], p[..., 1]], -1)) & (p[..., 0] > .3) & (p[..., 1] > .8)
     def bad(p):
         d, zt = np.stack([np.abs(p[..., 0]), p[..., 1]], -1), K.get('zt', -.3); b = ich(ofs(ol, -.002), d) & (p[..., 2] > zt) | ich(ofs(oq, -.002), d) & (p[..., 2] < zt)
@@ -125,13 +130,18 @@ def yasa(ID, S, ichki):
     for q, w in K.get('ust', []): U.chiziq([(a, 10 - z) for a, z in q], w, .0014)
     for q in K.get('kapot', []): U.chiziq([(a, 10 - z) for a, z in q], .0065, .0012)
     if K.get('kov'): z0, z1, x1, e = K['kov']; a = np.linspace(0, 1, 9); U.panel('trim', KR, tek_yon(zich(np.array([(x1 * u, 10 - z1 + e * u * u) for u in a] + [(x1 * u, 10 - z0 + (e + .02) * u * u) for u in a[::-1]]), .03)), .003)
+    for zc in (k.wf, k.wr):  # kamar labi: silliq halqa
+        a = np.radians(np.linspace(-14, 194, 76)); z, y = zc + np.cos(a) * k.R, k.r + np.sin(a) * k.R; a = a[y > yt + .012]; ca, sa = np.cos(a), np.sin(a); q = lambda r, o: Y.at(np.stack([10 - zc - ca * r, k.r + sa * r], 1), np.full(len(a), o))[0]
+        A, B = q(k.R + .032, .0006), q(k.R + .012, .0036); C = B.copy(); C[:, 1:] = np.stack([k.r + sa * (k.R + .001), zc + ca * (k.R + .001)], 1); E = C - [.05, 0, 0]; cl = ('trim', 0x232528) if Z else ('paint', 0xffffff)
+        for (p, c), U0, U1, no in ((cl, A, B, None), (cl, B, C, None), (('trim', 0x17181a), C, E, 1)):
+            T = np.concatenate([np.stack([U0[:-1], U0[1:], U1[1:]], 1), np.stack([U0[:-1], U1[1:], U1[:-1]], 1)]); rd = np.stack([np.zeros(len(a) - 1), -(sa[1:] + sa[:-1]), -(ca[1:] + ca[:-1])], 1); w = nrm(rd) if no else np.tile([1., 0, 0], (len(a) - 1, 1)); w = np.concatenate([w, w]); f = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); g = (f * w).sum(1) < 0; T[g] = T[g][:, ::-1]; iki(p, c, T, np.repeat(nrm(np.where(g[:, None], -f, f))[:, None], 3, 1))
     # artgichlar
     yb = K['ow'][0]
     for a, b in (((.52, yb + .02), (-.02, yb + .055)), ((-.06, yb + .015), (-.58, yb + .035))):
         L_ = np.array([(lerp(a[0], b[0], t), lerp(a[1], b[1], t) + .03 * np.sin(np.pi * t) * .6) for t in np.linspace(0, 1, 14)]); sgn = 1; s = Yamoq(k, 'old'); s.qosh = lambda part, c, P, N, mir=True, s=s: s.out[part].append((c, False, P, N)); s.chiziq(L_, .016, .012, 0x0e0f11); out['trim'] += s.out['trim']
     juft = lambda part, c, T, M, i=False: out[part].append((c, i, np.concatenate([T, (T * m)[:, ::-1]]), np.concatenate([M, (M * m)[:, ::-1]])))
     # yon ko'zgu
-    kz, ky, kr, kc = K['koz']; x0 = Y.at(np.array([[10 - kz, ky - .03]]))[0][0, 0]; c = np.array([x0 + kr[0] + .055, ky + .02, kz]); T, M = ell(c, kr); f = T[..., 2].mean(1) < kz - kr[2] * .55; juft('paint' if kc is None else 'trim', kc or 0xffffff, T[~f], M[~f]); juft('trim', KR, T[f], M[f]); T, M = ell(c - [0, 0, kr[2] * .62], np.array(kr) * [.86, .8, .42]); juft('chrome', 0xaeb3b8, T, M); T, M = ell(np.array([x0 + .035, ky - .045, kz + .015]), (.075, .022, .045)); juft('trim', KR, T, M)
+    kz, ky, kr, kc = K['koz']; x0 = Y.at(np.array([[10 - kz, ky - .03]]))[0][0, 0]; c = np.array([x0 + kr[0] + .055, ky + .02, kz]); kr = np.array(kr) * [1.06, 1.16, .9]; T, M = kozgu(c, kr); f = T[..., 2].mean(1) < kz - kr[2] * .55; juft('paint' if kc is None else 'trim', kc or 0xffffff, T[~f], M[~f]); juft('trim', KR, T[f], M[f]); T, M = kozgu(c - [0, 0, kr[2] * .66], np.array(kr) * [.88, .82, .42]); juft('chrome', 0xaeb3b8, T, M); T, M = ell(np.array([x0 + .035, ky - .045, kz + .015]), (.075, .022, .045)); juft('trim', KR, T, M)
     # eshik tutqichlari
     for z, y in K['tut']:
         x0 = Y.at(np.array([[10 - z, y]]))[0][0, 0]; tr = K.get('tutq'); p = doira(0, 0, 1, 22) * [.078, .024] + [10 - z, y - .004]; Y.panel('trim', 0x24262a, p, .0006); T, M = ell(np.array([x0 + .013, y + .004, z]), (.015, .0125, .092), (3, 3), (12, 8)); juft('trim' if tr else 'chrome' if K.get('tutx') else 'paint', tr or (0xc9ced3 if K.get('tutx') else 0xffffff), T, M)

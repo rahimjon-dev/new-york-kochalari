@@ -83,6 +83,10 @@ Gentra, Cobalt, Nexia 2, Nexia 3, Onix, Granta, Spark, Matiz, Tracker, Captiva v
 
 Asosdan haqiqiy mashinaga o‘tkazish `tools/kuzov.py` da: `tools/olcham.json` dagi o‘lchamlarga cho‘zadi, old va orqa tomonini (fara, panjara, bamper, chiroq) va g‘ildiraklarni yangidan yasaydi. Yengil nusxa uchun `meshoptimizer` kerak.
 
+Gentra, Cobalt, Nexia 2, Nexia 3, Spark, Onix, Granta va BYD Song Plus ning old va orqa tomonidagi shakllar (fara, panjara, belgi, yozuv) `tools/yuz_r.py` da: ochiq suratlar o‘lchov uchun ishlatilgan, suratlarning o‘zi loyihada yo‘q.
+
+Do‘kon peshtaxtalari, bannerlari va mollari `tools/dokon_3d.py`, `tools/dokon.py` va `tools/bino_dokon.py` da yasalgan. Ular o‘ylab topilgan umumiy ko‘rinish, aniq do‘konning nusxasi emas.
+
 `<id>.bin` o‘yinchi mashinasi, `<id>-l.bin` trafik va soya uchun yengil nusxa. Fayl yuklanmasa, kod bilan chizilgan mashina qoladi (`Model`, `cars.js`).
 
 ## Odam modellari
