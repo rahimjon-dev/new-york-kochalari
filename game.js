@@ -9,6 +9,7 @@ function boot() {
   if (!T) return fail('3D kutubxona yuklanmadi. Internetni tekshirib, sahifani yangilang.');
   let R; const cv = $('view'); try { R = new T.WebGLRenderer({ canvas: cv, antialias: !window.WebGL2RenderingContext, powerPreference: 'high-performance' }); } catch { return fail('Brauzeringizda WebGL o‘chirilgan. Chrome yoki Edge’da apparat tezlatishni yoqing.'); }
   cv.addEventListener('webglcontextrestored', () => location.reload()); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+  if (!store.get('iz', '')) { store.set('iz', '1'); if (!calm) store.set('blur', '1'); } // yangi harakat izi bir marta hammaga yoqiladi
   Soya.init(R); FX.init(R, calm); FX.blur = FX.on && store.get('blur', calm ? '0' : '1') === '1';
   // sifat darajalari: avval bezaklar kamayadi, tasvir o'lchami oxirgi navbatda
   const QL = [{ so: 14, ao: 16, cap: 1.5, ms: 4, sh: 2, mk: .5, me: 2, v: 3, bl: 8, det: 130, far: 420, cull: 1 }, { so: 12, ao: 14, cap: 1.25, ms: 4, sh: 2, mk: .45, me: 2, v: 3, bl: 8, det: 100, far: 360, cull: .9 }, { so: 10, ao: 10, cap: 1.2, ms: 2, sh: 3, mk: .4, me: 2, v: 4, bl: 6, det: 70, far: 300, cull: .8 }, { so: 8, ao: 8, cap: 1.1, ms: 2, sh: 4, mk: .33, me: 2, v: 4, bl: 5, det: 45, far: 240, cull: .7 }, { so: 7, ao: 6, cap: 1, ms: 2, sh: 6, mk: .3, me: 3, v: 5, bl: 4, det: 25, far: 180, cull: .6 }, { so: 6, ao: 0, cap: .9, ms: 2, sh: 9, mk: .25, me: 3, v: 5, bl: 4, det: 0, far: 140, cull: .5 }];

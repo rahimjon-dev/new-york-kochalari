@@ -55,6 +55,7 @@ class Bag {
     const g = new T.BufferGeometry(), f = (a, n) => new T.Float32BufferAttribute(a, n);
     if (small) { const A = (b, n, q) => { const t = new T.BufferAttribute(b.done(), n, q); b.a = null; t.onUpload(function () { this.array = null; }); return t; }; g.setAttribute('position', A(this.p, 3)); g.computeBoundingSphere(); g.setAttribute('normal', A(this.n, 4, true)); g.setAttribute('uv', A(this.u, 2)); g.setAttribute('color', A(this.c, 4, true)); this.p = this.n = this.u = this.c = null; return g; }
     g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('uv', f(this.u, 2)); g.setAttribute('color', f(this.c, 3));
+    if (this.wh) { const L = new Float32Array(this.p.length / 3 * 2); for (const [r, z, i, j] of this.wh) for (let k = i; k < j; k++) { L[k * 2] = r; L[k * 2 + 1] = z; } g.setAttribute('gl', new T.BufferAttribute(L, 2)); g.wh = this.wh; } // aylanadigan g'ildirak nuqtalari: radius va markaz
     this.p = this.n = this.u = this.c = null; return g;
   }
 }

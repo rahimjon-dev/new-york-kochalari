@@ -65,8 +65,12 @@ const FACE = {
 const K = { glass: col(0x141c24), tyre: col(0x26262a), rim: col(0xd3d8dd), trim: col(0x1b1c1f), chrome: col(0xc9ced3), head: col(0xfff4d8), tail: col(0xd3120c), amber: col(0xff8a00), white: col(0xf4f4f2), plate: col(0xf0b429) };
 
 function wheelBag(b, r, w, x, z, lite) {
+  const v0 = b.p.length / 3; if (lite) (b.wh || (b.wh = [])).push([r, z, v0, 0]);
   const rot = new T.Matrix4().makeRotationZ(Math.PI / 2), at = (g, k, dx = 0) => { const m = new T.Matrix4().makeTranslation(x + dx, r, z).multiply(rot); b.geo(g, k, m); };
-  at(new T.CylinderGeometry(r, r, w, lite ? 12 : 22), K.tyre); at(new T.CylinderGeometry(r * .7, r * .7, w + .012, lite ? 10 : 18), lite ? K.rim : col(0x6d7278)); if (lite) return at(new T.CylinderGeometry(r * .3, r * .3, w + .03, 6), K.trim);
+  at(new T.CylinderGeometry(r, r, w, lite ? 12 : 22), K.tyre); at(new T.CylinderGeometry(r * .7, r * .7, w + .012, lite ? 10 : 18), lite ? K.rim : col(0x6d7278)); if (lite) { // beshta qora oraliq: g'ildirak aylangani shundan bilinadi
+    for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const X = x + s * (w / 2 + .009), p = (q, d) => { const a = i / 5 * Math.PI * 2 + d; return [X, r + Math.cos(a) * r * q, z + Math.sin(a) * r * q]; }, A = p(.3, -.2), B = p(.62, -.33), C = p(.62, .33), D = p(.3, .2); if (s > 0) b.quad(A, B, C, D, K.trim); else b.quad(D, C, B, A, K.trim); }
+    at(new T.CylinderGeometry(r * .2, r * .2, w + .03, 6), K.trim); b.wh[b.wh.length - 1][3] = b.p.length / 3; return;
+  }
   for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; for (const s of [-1, 1]) b.bar([x + s * (w / 2 + .012), r + Math.cos(a) * r * .1, z + Math.sin(a) * r * .1], [x + s * (w / 2 + .012), r + Math.cos(a) * r * .66, z + Math.sin(a) * r * .68], .02, .1, K.rim); }
   at(new T.CylinderGeometry(r * .17, r * .17, w + .05, 8), K.rim);
 }
@@ -227,8 +231,8 @@ function carParts(s, o = {}) {
 }
 // kuzov yuzasiga yopishgan yozuv (taksi, politsiya)
 function sideDecal(s, z0, z1, y0, y1, tex, mir) {
-  const F = carSurface(s), g = new T.PlaneGeometry(1, 1, 48, 8), G = []; for (const q of [1, -1]) { const h = g.clone(), P = h.attributes.position; for (let i = 0; i < P.count; i++) { const u = P.getX(i) + .5, v = P.getY(i) + .5, z = q > 0 ? lerp(z1, z0, u) : lerp(z0, z1, u), y = lerp(y0, y1, v); P.setXYZ(i, q * (F.side(z, y) + .005), y, z); if (mir && q < 0) h.attributes.uv.setX(i, 1 - u); } h.computeVertexNormals(); G.push(h); }
-  const m = new T.MeshStandardMaterial({ map: tex, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -2 }); return G.map(h => new T.Mesh(h, m));
+  const F = carSurface(s), g = new T.PlaneGeometry(1, 1, 48, 8), G = []; for (const q of [1, -1]) { const h = g.clone(), P = h.attributes.position; for (let i = 0; i < P.count; i++) { const u = P.getX(i) + .5, v = P.getY(i) + .5, z = q > 0 ? lerp(z1, z0, u) : lerp(z0, z1, u), y = lerp(y0, y1, v); P.setXYZ(i, q * (F.side(z, y) + .014), y, z); if (mir && q < 0) h.attributes.uv.setX(i, 1 - u); } h.computeVertexNormals(); G.push(h); }
+  const m = new T.MeshStandardMaterial({ map: tex, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); return G.map(h => new T.Mesh(h, m));
 }
 function busParts() {
   const paint = new Bag(), trim = new Bag(), glass = new Bag(), glow = new Bag(), W = 1.28, L = 5.6, w = col(0xffffff), blue = col(0x1f7a4a);
