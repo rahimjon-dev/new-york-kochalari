@@ -22,9 +22,9 @@ c+=uC[i]*2.1*k/6.*(tb-ta)/max(h,.6);}
 c=sqrt(clamp(c*dens,0.,1.))+(j-.5)/255.;gl_FragColor=vec4(c,sqrt(min(L/160.,1.)));}`);
     this.B = { t: { value: null }, vp: { value: new T.Vector2() } };
     this.soft = mk(this.B, `varying vec2 u;uniform sampler2D t;uniform vec2 vp;void main(){vec4 m=texture2D(t,u);vec3 s=vec3(0.);float n=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec4 q=texture2D(t,u+vec2(x,y)*vp);float g=exp(-abs(q.a-m.a)*26.);s+=q.rgb*q.rgb*g;n+=g;}gl_FragColor=vec4(sqrt(s/n),m.a);}`);
-    this.C = { tC: { value: null }, tD: { value: null }, tV: { value: null }, iVP: M4(), pVP: M4(), toCar: M4(), pCar: M4(), cb: { value: new T.Vector3(1, 1, 2) }, px: { value: new T.Vector2() }, vp: { value: new T.Vector2() }, k: { value: 0 }, vk: { value: 1 }, hit: { value: 0 }, uB: { value: 8 }, sh: { value: .35 } };
+    this.C = { tC: { value: null }, tD: { value: null }, tV: { value: null }, iVP: M4(), pVP: M4(), toCar: M4(), pCar: M4(), cb: { value: new T.Vector3(1, 1, 2) }, px: { value: new T.Vector2() }, vp: { value: new T.Vector2() }, k: { value: 0 }, vk: { value: 1 }, hit: { value: 0 }, sek: { value: 0 }, ol: { value: 0 }, qs: { value: new T.Vector4() }, qc: { value: new T.Color() }, uB: { value: 8 }, sh: { value: .35 } };
     // harakat izi: har piksel oldingi kadrdagi joyiga proyeksiyalanadi, o'yinchi mashinasi alohida
-    this.comp = mk(this.C, `varying vec2 u;uniform sampler2D tC,tD,tV;uniform mat4 iVP,pVP,toCar,pCar;uniform vec3 cb;uniform vec2 px,vp;uniform float k,vk,hit,sh;uniform int uB;
+    this.comp = mk(this.C, `varying vec2 u;uniform sampler2D tC,tD,tV;uniform mat4 iVP,pVP,toCar,pCar;uniform vec3 cb;uniform vec2 px,vp;uniform float k,vk,hit,sh,sek,ol;uniform vec4 qs;uniform vec3 qc;uniform int uB;
 ${ign}bool inCar(vec3 p){vec3 q=(toCar*vec4(p,1.)).xyz;return abs(q.x)<cb.x&&abs(q.z)<cb.z&&q.y>.07&&q.y<cb.y;}
 vec3 wp(vec2 q,float z){vec4 w=iVP*vec4(vec3(q,z)*2.-1.,1.);return w.xyz/w.w;}
 void main(){float z=texture2D(tD,u).x;vec3 w=wp(u,z);vec3 c=texture2D(tC,u).rgb;
@@ -32,7 +32,11 @@ bool mv=false;if(k>0.){bool ic=inCar(w);vec4 p=pVP*(ic?pCar*vec4(w,1.):vec4(w,1.
 if(p.w>0.&&length(v/px)>1.2){mv=true;float j=ign(gl_FragCoord.xy),n=1.;vec3 s=c*c;for(int i=0;i<10;i++){if(i>=uB)break;vec2 q=u+v*((float(i)+j)/float(uB)-.5);if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)continue;if(inCar(wp(q,texture2D(tD,q).x))!=ic)continue;vec3 e=texture2D(tC,q).rgb;s+=e*e;n+=1.;}c=sqrt(s/n);}}
 if(!mv&&sh>0.){vec3 n=texture2D(tC,u+vec2(0.,px.y)).rgb,s=texture2D(tC,u-vec2(0.,px.y)).rgb,e=texture2D(tC,u+vec2(px.x,0.)).rgb,o=texture2D(tC,u-vec2(px.x,0.)).rgb;vec3 lo=min(c,min(min(n,s),min(e,o))),hi=max(c,max(max(n,s),max(e,o)));c=clamp(c+(c-(n+s+e+o)*.25)*sh,lo*.9,hi*1.08+.01);}
 if(vk>0.){float a=sqrt(min(length(w-wp(u,0.))/160.,1.));vec3 s=vec3(0.);float n=1e-3;for(int i=0;i<5;i++){vec2 o=i==0?vec2(0.):i==1?vec2(1.2,.5):i==2?vec2(-.5,1.2):i==3?vec2(-1.2,-.5):vec2(.5,-1.2);vec4 t=texture2D(tV,u+o*vp);float g=exp(-abs(t.a-a)*30.)+1e-3;s+=t.rgb*t.rgb*g;n+=g;}s=s/n*vk;c+=sqrt(s)*(1.-c);}
-vec2 e=u-.5;float r=dot(e,e);c*=1.-r*.42;c=mix(c,vec3(.75,.05,.03),hit*smoothstep(.12,.5,r));gl_FragColor=vec4(c,1.);}`);
+vec2 e=u-.5;float r=dot(e,e);
+if(qs.z>0.){float oc=0.;for(int i=0;i<5;i++){vec2 o=i==0?vec2(0.):vec2(i<3?float(i*2-3):0.,i<3?0.:float(i*2-7))*7.;oc+=step(.99999,texture2D(tD,qs.xy+o*px).x)*.2;}vec2 d=(u-qs.xy)*vec2(px.y/px.x,1.);float l=length(d);c+=qc*(qs.z*oc*(.34*exp(-l*4.2)+.3*exp(-l*l*70.)+.13*exp(-abs(d.y)*70.)*exp(-abs(d.x)*2.6)))*(1.-c*.8);}
+if(ol>0.){float L=dot(c,vec3(.3,.55,.15));c=mix(c,c*mix(vec3(.95,.97,1.07),vec3(1.07,1.01,.9),smoothstep(.12,.62,L)),ol);}
+if(sek>.01){vec2 o=e*r*.05*sek;c.r=mix(c.r,texture2D(tC,u-o).r,sek*.8);c.b=mix(c.b,texture2D(tC,u+o).b,sek*.8);float L=dot(c,vec3(.3,.55,.15));c=mix(c,mix(vec3(L),c,.72)*vec3(.95,1.01,1.05),sek);c*=1.-r*.7*sek;}
+c*=1.-r*.42;c=mix(c,vec3(.75,.05,.03),hit*smoothstep(.12,.5,r));gl_FragColor=vec4(c,1.);}`);
     this.vp = new T.Matrix4(); this.car = new T.Matrix4();
   },
   size(w, h, q, touch, soft) {
@@ -47,6 +51,7 @@ vec2 e=u-.5;float r=dot(e,e);c*=1.-r*.42;c=mix(c,vec3(.75,.05,.03),hit*smoothste
     V.iVP.value.copy(m).invert(); C.iVP.value.copy(V.iVP.value); V.cp.value.setFromMatrixPosition(cam.matrixWorld); V.tS.value = sun.shadow.map ? sun.shadow.map.texture : null; V.sM.value.copy(sun.shadow.matrix);
     if (this.cut) { this.vp.copy(m); this.car.copy(cm); this.cut = false; }
     C.pVP.value.copy(this.vp); C.toCar.value.copy(cm).invert(); C.pCar.value.multiplyMatrices(this.car, C.toCar.value); C.cb.value.set(car.s.W / 2 + .2, car.s.H + .42, car.s.L / 2 + .2); C.k.value = this.blur ? clamp(.0075 / dt, .15, .8) : 0;
+    { const q = this._s || (this._s = new T.Vector3()), w = this.kuch || 0; q.copy(V.sd.value).multiplyScalar(4000).add(V.cp.value).applyMatrix4(cam.matrixWorldInverse); const o = q.z < 0; q.applyMatrix4(cam.projectionMatrix); const e = Math.max(Math.abs(q.x), Math.abs(q.y)); C.qs.value.set(q.x * .5 + .5, q.y * .5 + .5, o && w ? w * clamp((1.06 - e) * 9, 0, 1) : 0, 0); }
     if (C.vk.value > 0) { R.setRenderTarget(this.vt); R.render(this.vol, this.cam); R.setRenderTarget(this.v2); R.render(this.soft, this.cam); } R.setRenderTarget(null); R.render(this.comp, this.cam); this.vp.copy(m); this.car.copy(cm);
   },
   // eng yaqin chiroqlar; ro'yxat chetidagilari so'nib boradi, shuning uchun almashish sezilmaydi

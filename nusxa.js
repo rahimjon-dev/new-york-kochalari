@@ -46,6 +46,8 @@ else if(vK.x>2.5&&vK.x<3.5){diffuseColor.rgb=mix(diffuseColor.rgb,uGl,.16+.3*vK.
     if (im.n >= im.cap) return; const n = im.n++, A = im.instanceMatrix.array, o = n * 16, c = s.c[i], q = s.s[i], l = s.d[i * 3], h = s.d[i * 3 + 1], w = s.d[i * 3 + 2]; A[o] = c * l; A[o + 1] = 0; A[o + 2] = q * l; A[o + 3] = 0; A[o + 4] = 0; A[o + 5] = h; A[o + 6] = 0; A[o + 7] = 0; A[o + 8] = -q * w; A[o + 9] = 0; A[o + 10] = c * w; A[o + 11] = 0; A[o + 12] = s.x[i]; A[o + 13] = s.y[i]; A[o + 14] = s.z[i]; A[o + 15] = 1;
     const B = im.instanceColor.array, D = im.rk.array; B[n * 3] = s.w[i * 3]; B[n * 3 + 1] = s.w[i * 3 + 1]; B[n * 3 + 2] = s.w[i * 3 + 2]; D[n * 4] = s.r[i * 4]; D[n * 4 + 1] = s.r[i * 4 + 1]; D[n * 4 + 2] = s.r[i * 4 + 2]; D[n * 4 + 3] = s.r[i * 4 + 3];
   },
+  // shu nuqta ustida daraxt bormi
+  soya(x, z) { const G = this.G, k = Math.floor(x / G) * 4096 + Math.floor(z / G); for (const s of this.D) { const c = s.C.get(k); if (c) for (let i = c[0]; i < c[1]; i++) if (Math.hypot(s.x[i] - x, s.z[i] - z) < 2.8) return true; } return false; },
   // daraxtlar: t[i] - {hi: [meshlar], lo: [meshlar]}; ma'lumot: x, z, bo'y, kenglik, rang
   tree(i, hi, lo) { this.T = this.T || []; this.T[i] = { hi, lo }; },
   wood(L) { const C = this.G, n = L.length, s = { n, x: new Float32Array(n), z: new Float32Array(n), y: new Float32Array(n), c: new Float32Array(n), s: new Float32Array(n), h: new Float32Array(n), k: new Uint8Array(n), w: new Float32Array(n * 3), C: new Map() }; const o = L.map((q, i) => [Math.floor(q[1] / C), Math.floor(q[2] / C), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); s.b = this.chet(o);

@@ -6,7 +6,7 @@ O‘ynash: https://new-york-kochalari.vercel.app
 
 O‘rnatish yoki yig‘ish kerak emas, bu oddiy statik sayt (Three.js r128). Vercelda **Framework Preset: Other** bilan ishlaydi.
 
-Boshqaruv: WASD yoki strelkalar, F tushish va o‘tirish, Shift yugurish, Space drift va sakrash, Y telefon, J faoliyat, I ta’mirlash, M xarita, K garaj, C kamera, X orqaga qarash, H signal, R yo‘lga qaytish, T kun vaqti, V ob-havo, N ovoz, L kadr tezligi, Esc menyu.
+Boshqaruv: WASD yoki strelkalar, F tushish va o‘tirish, Shift yugurish, Space drift va sakrash, Y telefon, J faoliyat, I ta’mirlash, M xarita, K garaj, C kamera, G sekin kadr, X orqaga qarash, H signal, R yo‘lga qaytish, T kun vaqti, V ob-havo, N ovoz, L kadr tezligi, Esc menyu.
 
 O‘yin boshida nik so‘raladi, keyin qahramon yaratiladi: erkak yoki ayol, 18 ta yuz, yosh, teri, yuz shakli (14 ta sozlama), soch, soqol, bosh kiyim va kiyimlar. Nik va qahramon shu brauzerda saqlanadi, keyin telefondagi Sozlama bo‘limida yoki menyudagi Qahramon tugmasi bilan o‘zgaradi.
 
@@ -27,6 +27,16 @@ J tugmasi panelni ochadi: taksi, poyga, piyoda yurish, har kuni uchta topshiriq,
 - **Raqam**: boshida yo‘q, garajdan olinadi (`Nomer`). Raqamsiz mashinani radar jarimaga tortadi.
 - **Ob-havo**: [Open-Meteo](https://open-meteo.com/) dan Quvasoyning hozirgi holati olinadi (CC BY 4.0). Javob kelmasa, oxirgi ob-havo qoladi.
 - **GPS ovozi**: `gps.mp3` va `ovoz.js`, sun’iy ovoz. [Gapiring by Gapi](https://gapi.uz), [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts) asosida, CC BY 4.0. Matnlari `tools/ovoz-matn.json` da, yozish `tools/ovoz.mjs`, yig‘ish `tools/ovoz-yig.py`.
+
+## Harakat va ko‘rinish tizimlari
+
+- `zarra.js`: zarrachalar (tutun, uchqun, shisha siniqlari, suv, chang, barg, olov). Bitta chizuvda, hisobi videokartada.
+- `avariya.js`: avariya tizimi. Bamper, kapot va oynaklar osilib qoladi yoki uziladi, chiroq o‘chadi, oyna darz ketadi, boshqa mashinalar ham eziladi. Ta’mirlash hammasini joyiga qaytaradi. Sekin kadr (G) ham shu faylda, qattiq urilishda o‘zi yoqiladi.
+- `olomon.js`: olomon. Odamlar bozor, skver va eshiklar oldida to‘planadi, guruh bo‘lib yuradi, zebradan o‘tadi, avariyaga qaraydi, tez mashinadan qochadi.
+- `traffic.js`: mashinalar bo‘lak almashtiradi, turgan mashinani aylanib o‘tadi, taksi va avtobus chetga to‘xtaydi, burilish va to‘xtash chiroqlari ishlaydi.
+- `wet.js`: ko‘lmak maskasi. Yomg‘irda yo‘l cheti va chuqurlarda suv yig‘iladi, keyin asta quriydi.
+- `cars.js`: lak qatlami (clearcoat), yomg‘ir tomchilari va tirnalish. `city.js` va `fx.js`: “Oltin soat” kun vaqti.
+- `qism.js`: 20 ta tayyor qism (konditsioner, tarelka, panjara, suv baki, quyosh paneli, bekat, o‘rindiq va boshqalar). Ularning joyi hisoblab qo‘yiladi, haqiqiy joylashuv emas.
 
 ## Xarita manbasi
 

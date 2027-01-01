@@ -264,3 +264,5 @@ h1{margin:0;font-weight:900;font-size:clamp(34px,5vw,64px);line-height:1;text-wr
 @media(max-height:480px) and (max-width:640px) and (orientation:landscape){#nav{padding:6px 12px 3px 8px}#navx{display:none!important}#nav b{font-size:14px;line-height:1.15}.hastouch #bTamir,#hud:has(#tl:not([hidden]))~#bTamir{bottom:112px}body:has(#bTamir:not([hidden])) #bReset{display:none}}
 @media(max-width:700px) and (orientation:landscape){body:has(#nav:not([hidden])) #bCarT{top:134px}.hastouch #toast{top:188px}}
 @media(max-height:360px) and (orientation:landscape){.hastouch #bTamir,#hud:has(#tl:not([hidden]))~#bTamir{bottom:112px}body:has(#bTamir:not([hidden])) #bReset{display:none}}
+
+#bSek i{position:absolute;left:8px;right:8px;bottom:5px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--yellow) var(--e,100%),#ffffff38 var(--e,100%))}#bSek{padding-bottom:12px!important}#bSek.on{background:var(--yellow);color:var(--ink)}#bSek.on i{background:linear-gradient(90deg,var(--ink) var(--e,100%),#0003 var(--e,100%))}
