@@ -1,4 +1,4 @@
-// Kadr effektlari: hajmli nur, harakat izi, yomg'ir zarralari
+// Kadr effektlari: burchak soyasi (ambient occlusion), hajmli nur, harakat izi, yomg'ir zarralari
 const NL = 18; // bir vaqtda hisoblanadigan chiroqlar
 const LU = { uL: { value: Array.from({ length: NL }, () => new T.Vector4(0, -99, 0, 1)) }, uD: { value: Array.from({ length: NL }, () => new T.Vector4(0, -1, 0, -1)) }, uC: { value: Array.from({ length: NL }, () => new T.Vector3()) }, uN: { value: 0 } };
 
@@ -20,17 +20,34 @@ for(int i=0;i<${NL};i++){if(i>=uN)break;vec3 d=uL[i].xyz-cp;float Rr=uL[i].w,tc=
 for(int n=0;n<6;n++){float tt=h*tan(mix(ta,tb,(float(n)+j)/6.));vec3 v=rd*(tc+tt)-d;float r2=dot(v,v),f=1.-r2/(Rr*Rr);if(f<=0.)continue;float co=uD[i].w;k+=f*f*(co<-.9?1.:smoothstep(co,mix(co,1.,.55),dot(v,uD[i].xyz)/sqrt(r2+1e-4)));}
 c+=uC[i]*2.1*k/6.*(tb-ta)/max(h,.6);}
 c=sqrt(clamp(c*dens,0.,1.))+(j-.5)/255.;gl_FragColor=vec4(c,sqrt(min(L/160.,1.)));}`);
+    // Ambient occlusion: chuqurlikdan yuza qiyaligi tiklanadi, atrofdagi namunalar yuzadan qancha ko'tarilsa, nuqta shuncha qorayadi.
+    // Ikki doira: 1.3 m (mashina tagi, devor oldi) va 0.32 m (bordyur, tirqishlar)
+    const LZ = 'uniform sampler2D tD;uniform vec3 nf;uniform vec4 pj;float lz(vec2 q){return nf.x/(nf.y-texture2D(tD,q).x*nf.z);}\n';
+    this.O = { tD: { value: null }, nf: { value: new T.Vector3() }, pj: { value: new T.Vector4() }, px: { value: new T.Vector2() }, uN: { value: 14 } };
+    this.ao = mk(this.O, `varying vec2 u;uniform vec2 px;uniform int uN;${LZ}
+vec3 vp(vec2 q){float L=lz(q);return vec3((q*2.-1.+pj.zw)*pj.xy*L,-L);}
+void main(){vec2 q=(floor(u/px)+.5)*px;vec3 C=vp(q);float L=-C.z;vec2 g=vec2(floor(min(L/160.,.999)*255.)/255.,fract(min(L/160.,.999)*255.));if(L>95.){gl_FragColor=vec4(1.,g,1.);return;}
+vec3 a=vp(q+vec2(px.x,0.))-C,b=C-vp(q-vec2(px.x,0.)),c=vp(q+vec2(0.,px.y))-C,d=C-vp(q-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
+vec2 f=mod(floor(gl_FragCoord.xy),4.);float j=mod((f.x*4.+f.y)*7.,16.)/16.,A=0.,B=0.,N=float(uN);vec2 rs=.5/(pj.xy*L);rs*=min(1.,.22/rs.y);
+for(int i=0;i<18;i++){if(i>=uN)break;bool k=i-(i/2)*2==1;float R=k?.32:1.3,t=(float(i)+j)/N,w=float(i)*2.39996+j*6.28318;vec2 o=vec2(cos(w),sin(w))*rs*R*(k?.25+.75*t:t);vec2 s=q+o;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.)continue;
+vec3 v=vp(s)-C;float vv=dot(v,v),h=max(R*R-vv,0.)/(R*R),e=max(dot(v,n)-.012-.0016*L,0.)/sqrt(vv+1e-4);e*=h;if(k)B+=e;else A+=e;}
+gl_FragColor=vec4(max(.28,clamp(1.-A*2./N*4.2,0.,1.)*clamp(1.-B*2./N*3.,0.,1.)),g,1.);}`);
+    this.W = { t: { value: null }, vp: { value: new T.Vector2() } };
+    this.aoS = mk(this.W, `varying vec2 u;uniform sampler2D t;uniform vec2 vp;float D(vec2 g){return (g.x+g.y/255.)*160.;}void main(){vec4 m=texture2D(t,u);float L=D(m.gb),s=0.,n=0.;vec2 X=vec2(vp.x,0.),Y=vec2(0.,vp.y);float a=D(texture2D(t,u+X).gb)-L,b=L-D(texture2D(t,u-X).gb),c=D(texture2D(t,u+Y).gb)-L,d=L-D(texture2D(t,u-Y).gb);vec2 g2=vec2(abs(a)<abs(b)?a:b,abs(c)<abs(d)?c:d);for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){vec4 q=texture2D(t,u+vec2(x,y)*vp);float g=clamp(2.-abs(D(q.gb)-L-dot(g2,vec2(x,y)))/(.015+.006*L),0.,1.);s+=q.r*g;n+=g;}gl_FragColor=vec4(n>0.?s/n:m.r,m.gb,1.);}`);
     this.B = { t: { value: null }, vp: { value: new T.Vector2() } };
     this.soft = mk(this.B, `varying vec2 u;uniform sampler2D t;uniform vec2 vp;void main(){vec4 m=texture2D(t,u);vec3 s=vec3(0.);float n=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec4 q=texture2D(t,u+vec2(x,y)*vp);float g=exp(-abs(q.a-m.a)*26.);s+=q.rgb*q.rgb*g;n+=g;}gl_FragColor=vec4(sqrt(s/n),m.a);}`);
-    this.C = { tC: { value: null }, tD: { value: null }, tV: { value: null }, iVP: M4(), pVP: M4(), toCar: M4(), pCar: M4(), cb: { value: new T.Vector3(1, 1, 2) }, px: { value: new T.Vector2() }, vp: { value: new T.Vector2() }, k: { value: 0 }, vk: { value: 1 }, hit: { value: 0 }, sek: { value: 0 }, ol: { value: 0 }, qs: { value: new T.Vector4() }, qc: { value: new T.Color() }, uB: { value: 8 }, sh: { value: .35 } };
+    this.C = { tC: { value: null }, tD: { value: null }, tV: { value: null }, iVP: M4(), pVP: M4(), toCar: M4(), pCar: M4(), cb: { value: new T.Vector3(1, 1, 2) }, px: { value: new T.Vector2() }, vp: { value: new T.Vector2() }, k: { value: 0 }, vk: { value: 1 }, hit: { value: 0 }, sek: { value: 0 }, ol: { value: 0 }, qs: { value: new T.Vector4() }, qc: { value: new T.Color() }, tA: { value: null }, pA: { value: new T.Vector2() }, ak: { value: 0 }, nf: this.O.nf, uB: { value: 8 }, sh: { value: .35 } };
     // harakat izi: har piksel oldingi kadrdagi joyiga proyeksiyalanadi, o'yinchi mashinasi alohida
-    this.comp = mk(this.C, `varying vec2 u;uniform sampler2D tC,tD,tV;uniform mat4 iVP,pVP,toCar,pCar;uniform vec3 cb;uniform vec2 px,vp;uniform float k,vk,hit,sh,sek,ol;uniform vec4 qs;uniform vec3 qc;uniform int uB;
+    this.comp = mk(this.C, `varying vec2 u;uniform sampler2D tC,tD,tV,tA;uniform vec2 pA;uniform vec3 nf;uniform float ak;uniform mat4 iVP,pVP,toCar,pCar;uniform vec3 cb;uniform vec2 px,vp;uniform float k,vk,hit,sh,sek,ol;uniform vec4 qs;uniform vec3 qc;uniform int uB;
 ${ign}bool inCar(vec3 p){vec3 q=(toCar*vec4(p,1.)).xyz;return abs(q.x)<cb.x&&abs(q.z)<cb.z&&q.y>.07&&q.y<cb.y;}
 vec3 wp(vec2 q,float z){vec4 w=iVP*vec4(vec3(q,z)*2.-1.,1.);return w.xyz/w.w;}
 void main(){float z=texture2D(tD,u).x;vec3 w=wp(u,z);vec3 c=texture2D(tC,u).rgb;
 bool mv=false;if(k>0.){bool ic=inCar(w);vec4 p=pVP*(ic?pCar*vec4(w,1.):vec4(w,1.));vec2 v=(u-(p.xy/p.w*.5+.5))*k;float l=length(v*vec2(px.y/px.x,1.));v*=min(1.,.045/max(l,1e-5));
 if(p.w>0.&&length(v/px)>1.2){mv=true;float j=ign(gl_FragCoord.xy),n=1.;vec3 s=c*c;for(int i=0;i<10;i++){if(i>=uB)break;vec2 q=u+v*((float(i)+j)/float(uB)-.5);if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)continue;if(inCar(wp(q,texture2D(tD,q).x))!=ic)continue;vec3 e=texture2D(tC,q).rgb;s+=e*e;n+=1.;}c=sqrt(s/n);}}
 if(!mv&&sh>0.){vec3 n=texture2D(tC,u+vec2(0.,px.y)).rgb,s=texture2D(tC,u-vec2(0.,px.y)).rgb,e=texture2D(tC,u+vec2(px.x,0.)).rgb,o=texture2D(tC,u-vec2(px.x,0.)).rgb;vec3 lo=min(c,min(min(n,s),min(e,o))),hi=max(c,max(max(n,s),max(e,o)));c=clamp(c+(c-(n+s+e+o)*.25)*sh,lo*.9,hi*1.08+.01);}
+if(ak>0.&&z<.99999){float L=nf.x/(nf.y-z*nf.z);if(L<95.){float s=0.,n=0.;for(int i=0;i<4;i++){vec3 t=texture2D(tA,u+(vec2(i-(i/2)*2,i/2)-.5)*pA).rgb;float g=exp(-abs((t.y+t.z/255.)*160.-L)/(.015+.006*L))+1e-5;s+=t.x*g;n+=g;}
+float a=mix(1.,s/n,ak*smoothstep(95.,45.,L));vec3 q=(toCar*vec4(w,1.)).xyz;if(abs(q.y)<.3)a*=1.-.62*ak*exp(-3.4*length(max(abs(q.xz)-cb.xz+.3,0.))); // mashina tagi: kuzov izi bo'yicha zich soya
+c*=mix(a,1.,.3*smoothstep(.7,1.,dot(c,vec3(.3,.55,.15))));}} // yorug' tushgan joyda soya kuchsizroq
 if(vk>0.){float a=sqrt(min(length(w-wp(u,0.))/160.,1.));vec3 s=vec3(0.);float n=1e-3;for(int i=0;i<5;i++){vec2 o=i==0?vec2(0.):i==1?vec2(1.2,.5):i==2?vec2(-.5,1.2):i==3?vec2(-1.2,-.5):vec2(.5,-1.2);vec4 t=texture2D(tV,u+o*vp);float g=exp(-abs(t.a-a)*30.)+1e-3;s+=t.rgb*t.rgb*g;n+=g;}s=s/n*vk;c+=sqrt(s)*(1.-c);}
 vec2 e=u-.5;float r=dot(e,e);
 if(qs.z>0.){float oc=0.;for(int i=0;i<5;i++){vec2 o=i==0?vec2(0.):vec2(i<3?float(i*2-3):0.,i<3?0.:float(i*2-7))*7.;oc+=step(.99999,texture2D(tD,qs.xy+o*px).x)*.2;}vec2 d=(u-qs.xy)*vec2(px.y/px.x,1.);float l=length(d);c+=qc*(qs.z*oc*(.34*exp(-l*4.2)+.3*exp(-l*l*70.)+.13*exp(-abs(d.y)*70.)*exp(-abs(d.x)*2.6)))*(1.-c*.8);}
@@ -41,9 +58,9 @@ c*=1.-r*.42;c=mix(c,vec3(.75,.05,.03),hit*smoothstep(.12,.5,r));gl_FragColor=vec
   },
   size(w, h, q, touch, soft) {
     if (!this.on) return; w = Math.max(2, Math.floor(w)); h = Math.max(2, Math.floor(h)); const s = touch ? 4 : q.v, a = Math.ceil(w / s), b = Math.ceil(h / s);
-    if (!this.rt) { this.rt = new T.WebGLMultisampleRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, encoding: T.sRGBEncoding }); this.rt.samples = touch ? 2 : q.ms; const d = this.rt.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); d.minFilter = d.magFilter = T.NearestFilter; const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, depthBuffer: false }; this.vt = new T.WebGLRenderTarget(a, b, o); this.v2 = new T.WebGLRenderTarget(a, b, o); this.B.t.value = this.vt.texture; this.V.tD.value = this.C.tD.value = d; this.C.tC.value = this.rt.texture; this.C.tV.value = this.v2.texture; }
+    if (!this.rt) { this.rt = new T.WebGLMultisampleRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, encoding: T.sRGBEncoding }); this.rt.samples = touch ? 2 : q.ms; const d = this.rt.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); d.minFilter = d.magFilter = T.NearestFilter; const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, depthBuffer: false }; this.vt = new T.WebGLRenderTarget(a, b, o); this.v2 = new T.WebGLRenderTarget(a, b, o); this.B.t.value = this.vt.texture; this.V.tD.value = this.C.tD.value = d; const p = { minFilter: T.NearestFilter, magFilter: T.NearestFilter, format: T.RGBAFormat, depthBuffer: false }; this.a1 = new T.WebGLRenderTarget(a, b, p); this.a2 = new T.WebGLRenderTarget(a, b, p); this.W.t.value = this.a1.texture; this.C.tA.value = this.a2.texture; this.O.tD.value = d; this.C.tC.value = this.rt.texture; this.C.tV.value = this.v2.texture; }
     else { const n = touch ? 2 : q.ms; if (this.rt.samples !== n) { this.rt.samples = n; this.rt.dispose(); } this.rt.setSize(w, h); this.vt.setSize(a, b); this.v2.setSize(a, b); }
-    this.C.px.value.set(1 / w, 1 / h); this.C.vp.value.set(1 / a, 1 / b); this.B.vp.value.set(1 / a, 1 / b); this.C.uB.value = q.bl; this.C.sh.value = soft ? .75 : .35; this.V.uSS.value = q.v > 3 || touch ? 9 : 14; this.cut = true;
+    this.C.px.value.set(1 / w, 1 / h); this.C.vp.value.set(1 / a, 1 / b); this.B.vp.value.set(1 / a, 1 / b); this.C.uB.value = q.bl; this.C.sh.value = soft ? .75 : .35; { const k = touch ? 3 : 2, x = Math.ceil(w / k), y = Math.ceil(h / k); this.a1.setSize(x, y); this.a2.setSize(x, y); this.O.px.value.set(1 / w, 1 / h); this.W.vp.value.set(1 / x, 1 / y); this.C.pA.value.set(1 / x, 1 / y); const n = touch ? Math.min(8, q.ao) : q.ao; this.O.uN.value = n; this.C.ak.value = n ? 1 : 0; } this.V.uSS.value = q.v > 3 || touch ? 9 : 14; this.cut = true;
   },
   render(R, scene, cam, sun, car, dt) {
     if (!this.on) { R.render(scene, cam); return; }
@@ -52,6 +69,7 @@ c*=1.-r*.42;c=mix(c,vec3(.75,.05,.03),hit*smoothstep(.12,.5,r));gl_FragColor=vec
     if (this.cut) { this.vp.copy(m); this.car.copy(cm); this.cut = false; }
     C.pVP.value.copy(this.vp); C.toCar.value.copy(cm).invert(); C.pCar.value.multiplyMatrices(this.car, C.toCar.value); C.cb.value.set(car.s.W / 2 + .2, car.s.H + .42, car.s.L / 2 + .2); C.k.value = this.blur ? clamp(.0075 / dt, .15, .8) : 0;
     { const q = this._s || (this._s = new T.Vector3()), w = this.kuch || 0; q.copy(V.sd.value).multiplyScalar(4000).add(V.cp.value).applyMatrix4(cam.matrixWorldInverse); const o = q.z < 0; q.applyMatrix4(cam.projectionMatrix); const e = Math.max(Math.abs(q.x), Math.abs(q.y)); C.qs.value.set(q.x * .5 + .5, q.y * .5 + .5, o && w ? w * clamp((1.06 - e) * 9, 0, 1) : 0, 0); }
+    if (C.ak.value > 0) { const e = cam.projectionMatrix.elements, n = cam.near, f = cam.far; this.O.nf.value.set(n * f, f, f - n); this.O.pj.value.set(1 / e[0], 1 / e[5], e[8], e[9]); R.setRenderTarget(this.a1); R.render(this.ao, this.cam); R.setRenderTarget(this.a2); R.render(this.aoS, this.cam); }
     if (C.vk.value > 0) { R.setRenderTarget(this.vt); R.render(this.vol, this.cam); R.setRenderTarget(this.v2); R.render(this.soft, this.cam); } R.setRenderTarget(null); R.render(this.comp, this.cam); this.vp.copy(m); this.car.copy(cm);
   },
   // eng yaqin chiroqlar; ro'yxat chetidagilari so'nib boradi, shuning uchun almashish sezilmaydi
