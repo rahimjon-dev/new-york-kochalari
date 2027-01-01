@@ -14,16 +14,16 @@ const Nusxa = {
   vs(s, depth) {
     s.vertexShader = 'attribute vec4 tt;attribute float kd;\n#ifndef DP\nattribute vec4 rk;varying vec4 vK;varying vec4 vL;\n#endif\n' + s.vertexShader.replace('#include <begin_vertex>', `vec3 nS=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
 float hp=mod(floor(kd/8.),8.)-1.;vec3 qq=tt.xyz*nS+position+vec3(hp*nS.z,tt.w*nS.z,0.);vec3 transformed=qq/nS;`);
-    if (depth) return; s.uniforms.uWin = this.U.uWin; s.uniforms.uGl = this.U.uGl;
+    if (depth) return; s.uniforms.uWin = this.U.uWin; s.uniforms.uGl = this.U.uGl; s.uniforms.uDt = Glow.U.t;
     s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 nS0=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vec3 objectNormal=normal*nS0;')
       .replace('#include <color_vertex>', `float sl=mod(kd,8.);vec3 cc=pow(color.rgb,vec3(2.2));vec3 fc=rk.w<.55?vec3(.86):rk.w<.75?vec3(.05,.2,.36):rk.w<.9?vec3(.2,.075,.03):vec3(.04,.22,.12);
 vColor.rgb=sl<.5?cc:sl<1.5?cc*instanceColor:sl<2.5?cc*rk.rgb:sl<3.5?cc:cc*fc;float gi=floor(kd/64.);float rn=fract(sin(gi*12.9898+rk.w*478.233)*43758.5453);vK=vec4(sl,rn,rk.w,0.);`)
       .replace('#include <project_vertex>', '#include <project_vertex>\nvL=vec4(abs(normal.x)>abs(normal.z)?qq.z:qq.x,qq.y,normal.y,-mvPosition.z);');
-    s.fragmentShader = 'varying vec4 vK;varying vec4 vL;uniform float uWin;uniform vec3 uGl;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = 'varying vec4 vK;varying vec4 vL;uniform float uWin;uniform vec3 uGl;\n' + Deraza.GL() + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 if(vK.x>1.5&&vK.x<2.5&&vL.z>.3){float w=smoothstep(70.,12.,vL.w);float a=sin(vL.x*42.),b=smoothstep(.04,.0,abs(fract(vL.y*1.25)-.5)-.46);diffuseColor.rgb*=1.+w*(.13*a-.16*b);}
 else if(vK.x>.5&&vK.x<1.5){float w=smoothstep(45.,8.,vL.w);float q=fract(sin(dot(floor(vL.xy*vec2(9.,11.)),vec2(12.9,78.2))+vK.z*9.)*43758.5);diffuseColor.rgb*=1.+w*(q-.5)*.1;}
 else if(vK.x>2.5&&vK.x<3.5){diffuseColor.rgb=mix(diffuseColor.rgb,uGl,.16+.3*vK.y*(1.-uWin));}`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vK.x>2.5&&vK.x<3.5&&vK.y<.46)totalEmissiveRadiance+=uWin*mix(vec3(1.,.62,.26),vec3(.85,.9,1.),step(.4,vK.y))*(.55+vK.y);');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vK.x>2.5&&vK.x<3.5)totalEmissiveRadiance+=uWin*1.1*dzYon(vK.y)*dzRang(vK.y)*(.84+.16*sin(vL.x*7.+vK.y*40.));');
   },
   init(scene) {
     this.scene = scene; this.K = {}; this.last = null; if (!this.m) return;

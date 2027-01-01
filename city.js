@@ -14,7 +14,7 @@ City.textures = function () {
     const map = canvasTex(N, N, g => { g.fillStyle = wall; g.fillRect(0, 0, N, N); speck(g, N, N, 2400, .045); if (deco) deco(g, 0);
       const win = (x, y, w, h, frame = '#e9e6de', cur) => { lit.push([x, y, w, h]); g.fillStyle = rgb(0, 0, 0, .28); g.fillRect(x - 3, y - 3, w + 6, h + 7); g.fillStyle = frame; g.fillRect(x - 2, y - 2, w + 4, h + 4); const q = rr(.7, 1.2), t = g.createLinearGradient(x, y, x, y + h); t.addColorStop(0, rgb(110 * q, 134 * q, 154 * q)); t.addColorStop(1, rgb(38 * q, 48 * q, 60 * q)); g.fillStyle = t; g.fillRect(x, y, w, h); if (cur || rnd() < .35) { g.fillStyle = pick(['#d9c7a5', '#c9d2d6', '#d8b7a6']); g.globalAlpha = .55; g.fillRect(x, y, w * rr(.2, .5), h); g.globalAlpha = 1; } g.fillStyle = frame; g.fillRect(x + w / 2 - 1, y, 2, h); if (h > 24) g.fillRect(x, y + h * .3, w, 2); };
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) cell(g, c * C, r * C, c, r, win); if (deco) deco(g, 1); }, { repeat: true, aniso: 8 });
-    const em = canvasTex(N, N, g => { g.fillStyle = '#000'; g.fillRect(0, 0, N, N); for (const [x, y, w, h] of lit) if (rnd() < night) { const k = rr(.45, 1), warm = rnd() < .8; g.fillStyle = warm ? rgb(255 * k, 196 * k, 112 * k) : rgb(190 * k, 215 * k, 255 * k); g.fillRect(x, y, w, h); g.fillStyle = rgb(0, 0, 0, .5); g.fillRect(x + w / 2 - 1, y, 2, h); } }, { repeat: true });
+    const em = canvasTex(N, N, g => { g.fillStyle = '#000'; g.fillRect(0, 0, N, N); for (const q of lit) Deraza.niqob(g, ...q); for (const _ of lit) if (rnd() < night) { rnd(); rnd(); } /* shahar tasodifi ketma-ketligi joyida qolsin */ }, { repeat: true });
     fac.push({ map, em }); };
   const seams = (g, k) => { if (k) return; g.fillStyle = rgb(70, 62, 52, .4); for (let i = 0; i < 8; i++) { g.fillRect(0, i * C, N, 2); g.fillRect(i * C, 0, 2, N); } };
   // ko'chma ayvon (balkon): panel uylarga xos
@@ -72,7 +72,7 @@ const CH = 300;
 City.build = function (world) {
   _seed = 20261; const tx = this.tx = this.tx || this.textures(); const scene = this.root = new T.Group(); world.add(scene); Hash.m.clear(); Cull.L = [];
   const M = this.mats, L = o => new T.MeshLambertMaterial(Object.assign({ vertexColors: true }, o));
-  M.env = null; const fac = M.fac = tx.fac.map(f => L({ map: f.map, emissiveMap: f.em, emissive: 0xffffff, emissiveIntensity: 0 }));
+  M.env = null; const fac = M.fac = tx.fac.map(f => L({ map: f.map, emissiveMap: f.em, emissive: 0xffffff, emissiveIntensity: 0 })); fac.forEach(m => Deraza.patch(m));
   M.shop = L({ map: tx.shop, emissiveMap: tx.shopE, emissive: 0xffffff }); M.walk = L({ map: tx.walk }); M.maydon = L({ map: tx.maydon }); M.plain = L({}); M.glow = new T.MeshBasicMaterial({ vertexColors: true }); M.ad = new T.MeshBasicMaterial({ map: adAtlas(), vertexColors: true });
   M.trim = new T.MeshPhongMaterial({ vertexColors: true, shininess: 30, specular: 0x222222 }); M.glass = new T.MeshPhongMaterial({ vertexColors: true, shininess: 100, specular: 0x444444, reflectivity: .24, combine: T.MixOperation });
   for (const k of ['glow', 'trim', 'glass']) M[k + 'I'] = M[k].clone(); M.plainI = L({}); M.plainC = L({}); M.leaf = L({ map: tx.leaf, alphaTest: .45 });
