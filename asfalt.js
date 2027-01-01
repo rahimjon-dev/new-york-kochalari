@@ -6,7 +6,8 @@ const Asfalt = {
     [[0, '#2e2e33'], [.24, '#3c3d42'], [.44, '#4a4a4d'], [.58, '#555452'], [.76, '#64605b'], [1, '#7a746a']],
     [[0, '#ffffff'], [.25, '#d6d6d8'], [.6, '#8a8a8e'], [1, '#55555a']], // chok: bitum surtilgan qora chiziq
     [[0, '#ffffff'], [.74, '#ffffff'], [.82, '#e2dfdc'], [.92, '#c0bcb9'], [1, '#9c9895']], // moy va suv dog'lari
-    [[0, '#fff6e6'], [.16, '#fffaf0'], [.30, '#ffffff'], [1, '#ffffff']] // och chang dog'lari
+    [[0, '#fff6e6'], [.16, '#fffaf0'], [.30, '#ffffff'], [1, '#ffffff']], // och chang dog'lari
+    [[0, '#8c8c8c'], [.3, '#b4b4b4'], [.5, '#d2d2d2'], [.72, '#ebebeb'], [1, '#fafafa']] // Roughness: qora silliq (yaltiraydi), oq g'adir-budur (xira)
   ],
   // takrorlanadigan shovqin: R yirik-mayda bulut, G boshqa bulut, B tosh donachalari, A darzlar
   shovqin(N) {
@@ -26,8 +27,9 @@ const Asfalt = {
     const H = this.RAMP.length, D = new Uint8Array(256 * H * 4), hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); this.RAMP.forEach((S, y) => { for (let x = 0; x < 256; x++) { const v = x / 255; let i = 1; while (i < S.length - 1 && S[i][0] < v) i++; const [a, p] = S[i - 1], [b, q] = S[i], k = Math.min(1, Math.max(0, (v - a) / (b - a))), A = hx(p), B = hx(q); for (let c = 0; c < 3; c++) D[(y * 256 + x) * 4 + c] = Math.round(A[c] + (B[c] - A[c]) * k); D[(y * 256 + x) * 4 + 3] = 255; } });
     const q = new T.DataTexture(D, 256, H, T.RGBAFormat); q.magFilter = q.minFilter = T.LinearFilter; q.needsUpdate = true; this.U.tRa.value = q;
   },
-  PARS: `uniform sampler2D tSh,tRa,tNo;vec2 asN;
-vec3 ramp(float y,float t){return sRGBToLinear(texture2D(tRa,vec2(clamp(t,0.,1.)*.996+.002,(y+.5)/4.))).rgb;}
+  PARS: `uniform sampler2D tSh,tRa,tNo;vec2 asN;float asR,asW,asP,asH; // qiyalik, g'adir-budurlik, ho'llik (0..1), ko'lmak, yer balandligi
+vec4 rmp(float y,float t){return texture2D(tRa,vec2(clamp(t,0.,1.)*.996+.002,(y+.5)/5.));}
+vec3 ramp(float y,float t){return sRGBToLinear(rmp(y,t)).rgb;}
 // p joy (m), dp/dq uning ekran hosilalari, m: [chetgacha masofa, g'ildirak izi, moy chizig'i, yamoq chetigacha masofa], f maska kuchi
 vec3 asfalt(vec2 p,vec2 dp,vec2 dq,vec4 m,float f,float uz){
   mat2 M=mat2(.8,.6,-.6,.8);vec2 q=M*p; vec4 a=texture2D(tSh,p/47.),b=texture2D(tSh,q/9.7+.31),d=texture2D(tSh,p.yx/2.3+.6); float e=texture2D(tSh,q/263.+.17).r,g=texture2D(tSh,p/1.35).b;
@@ -55,12 +57,26 @@ vec3 asfalt(vec2 p,vec2 dp,vec2 dq,vec4 m,float f,float uz){
     vec2 gs=s1>s2?GR(s1):GR(s2);float lg=length(gs);gs*=min(1.,1.4/max(lg,1e-4))*exp(-sd*sd/(w*w))*(.5+1.5*sd/w)*k1; h+=gs*.75;
     vec2 gj=GR(j);gj*=min(1.,1.4/max(length(gj),1e-4))*jo*j/wj*1.1;h+=gj;
     asN=clamp(h*uz,-1.1,1.1);}
+  // Roughness: Noise -> ramp; moy, bitum va g'ildirak izi silliqroq, chang xiraroq
+  asR=rmp(4.,.5+(b.r-.5)*.8+(d.g-.5)*.5+(g-.5)*.5).r;
+  asR-=.26*smoothstep(.76,.95,d.g+(b.g-.5)*.35+m.b*.13)+.16*chok+.07*yam+.1*m.g;
+  // ho'l joylar: past yerlar avval ho'llanadi, oxirida quriydi; chegarasini Noise notekis qiladi
+  asW=0.;asP=0.;
+  if(uWet>0.){
+    float yr=mix(.80,.24,uHo*uHo)-uRain*.06,hn=asH+(b.r-.5)*.16+(d.r-.5)*.09-(g-.5)*.025,pT=mix(.9,.585,uHo);
+    asW=smoothstep(yr,yr+.075,hn)*min(1.,uWet*1.6);asP=smoothstep(pT,pT+.045,asH)*asW;
+    asR=mix(mix(asR,.16+.14*g+.14*(b.g-.5),asW),.05,asP);asN*=(1.-.45*asW)*(1.-.94*asP);
+  }
+  asR=clamp(asR+min(.25,px*1.2)*(1.-asP),.05,1.); // uzoqda mildiramasin
   return c;
 }
 `,
   // maska o'yinchidan uzoqda so'nadi; bo'rtma ham uzoqda o'chadi (u yerda baribir ko'rinmaydi)
-  MAIN: `{vec2 k=(vW.xz-uMs.xy)/uMs.z;float f=smoothstep(.49,.34,max(abs(k.x),abs(k.y)));vec4 m=vec4(0.,0.,0.,-1.);if(f>0.){m=texture2D(tMsk,k+.5);m=vec4(m.r*4.,m.g*f,m.b*f,mix(-1.,m.a*2.-1.,f));}
+  MAIN: `{vec2 asPM=vec2(0.);vec2 k=(vW.xz-uMs.xy)/uMs.z;float f=smoothstep(.49,.34,max(abs(k.x),abs(k.y)));vec4 m=vec4(0.,0.,0.,-1.);if(f>0.){m=texture2D(tMsk,k+.5);asPM=m.rg;m=vec4(m.r*4.,m.g*f,m.b*f,mix(-1.,m.a*2.-1.,f));}
+asH=0.;if(uWet>0.)asH=yerH(vW.xz,asPM.r*4.,asPM.g);
 vec3 v=(vec4(-vViewPosition,0.)*viewMatrix).xyz;diffuseColor.rgb*=asfalt(vW.xz,dFdx(v).xz,dFdy(v).xz,m,f,smoothstep(ASUZ,ASUZ*.45,length(v)));}
 `,
+  // Phong kuchi roughness'dan: silliq joyda tor va yorqin yaltirash, g'adir-budurda deyarli yo'q
+  ROUGH: '#include <lights_phong_fragment>\n{float r=mix(asR,1.,sno),a=r*r;material.specularShininess=clamp(2./(a*a)-2.,1.,1400.);material.specularStrength=mix(1.,.34,smoothstep(.1,.85,r));}\n',
   NORM: 'normal=normalize(normal-mat3(viewMatrix)*vec3(asN.x,0.,asN.y));\n'
 };

@@ -62,23 +62,23 @@ const Wet = {
       s.fragmentShader = `varying vec4 vMir;varying vec3 vW;uniform sampler2D tMir;uniform sampler2D tMsk;uniform vec3 uMs;uniform vec4 uIz;uniform float uWet,uRain,uT,uNi,uSnow,uHo;
 float wh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}
+float yerH(vec2 p,float D,float g){float h=wn(p*.13)*.5+wn(p*.47+9.)*.33+wn(p*1.9+3.)*.17;return D>.03?h+.17*exp(-pow((D-.45)/.5,2.))-.05*smoothstep(1.2,3.5,D)+.07*g:h;}
 vec2 ring(vec2 p,float o){vec2 c=floor(p),f=fract(p)-.5;float h=wh(c+o),t=fract(uT*1.15+h);vec2 q=f-(vec2(wh(c+3.1+o),wh(c+7.7+o))-.5)*.5;float d=length(q);return q/(d+1e-3)*sin((d-t*.45)*48.)*smoothstep(.09,0.,abs(d-t*.45))*(1.-t);}
 ${asf ? '#define ASUZ ' + Asfalt.uz + '\n' + Asfalt.PARS : ''}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 ${asf ? Asfalt.MAIN : ''}float sno=0.;if(uSnow>0.){float n=wn(vW.xz*.5)*.55+wn(vW.xz*2.1)*.45;
 sno=clamp(uSnow*2.1-1.15+n*1.1,0.,1.);
-diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.7,uSnow),vec3(.76,.82,.91)*(.86+.2*wn(vW.xz*7.)),sno*.95);}`).replace('#include <normal_fragment_maps>', asf ? Asfalt.NORM : '#include <normal_fragment_maps>').replace('#include <fog_fragment>', `#include <fog_fragment>
+diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.7,uSnow),vec3(.76,.82,.91)*(.86+.2*wn(vW.xz*7.)),sno*.95);}`).replace('#include <normal_fragment_maps>', asf ? Asfalt.NORM : '#include <normal_fragment_maps>').replace('#include <lights_phong_fragment>', asf ? Asfalt.ROUGH : '#include <lights_phong_fragment>').replace('#include <fog_fragment>', `#include <fog_fragment>
 if(uWet>0.){ vec3 vd=cameraPosition-vW;float ds=length(vd);vd/=ds;
   // ko'lmak maskasi: notekis yer + yo'l chetidagi ariqcha va g'ildirak o'yiqlari (tMsk), suv sathi uHo
-  vec2 mk=(vW.xz-uMs.xy)/uMs.z+.5;vec2 mt=mk.x>0.&&mk.x<1.&&mk.y>0.&&mk.y<1.?texture2D(tMsk,mk).rg:vec2(0.);float D=mt.x*4.,ph=wn(vW.xz*.13)*.5+wn(vW.xz*.47+9.)*.33+wn(vW.xz*1.9+3.)*.17;
-  if(D>.03)ph+=.17*exp(-pow((D-.45)/.5,2.))-.05*smoothstep(1.2,3.5,D)+.07*mt.y;
-  float pT=mix(.9,.585,uHo),pud=smoothstep(pT,pT+.045,ph)*${(1 - rough * .5).toFixed(2)},dp=clamp((ph-pT)*6.,0.,1.),rim=smoothstep(pT-.09,pT,ph)*(1.-pud),nam=smoothstep(.12,.6,uHo);
-  vec2 mic=vec2(wn(vW.xz*11.),wn(vW.xz*11.+40.))-.5;float ro=mix(1.,.05,pud);vec2 of=mic*.05*ro;${asf ? 'of+=asN*.05*ro;' : ''}
+  ${asf ? 'float ph=asH;' : 'vec2 mk=(vW.xz-uMs.xy)/uMs.z+.5;vec2 mt=mk.x>0.&&mk.x<1.&&mk.y>0.&&mk.y<1.?texture2D(tMsk,mk).rg:vec2(0.);float ph=yerH(vW.xz,mt.x*4.,mt.y);'}
+  float pT=mix(.9,.585,uHo),pud=smoothstep(pT,pT+.045,ph)*${(1 - rough * .5).toFixed(2)},dp=clamp((ph-pT)*6.,0.,1.),rim=smoothstep(pT-.09,pT,ph)*(1.-pud),nam=${asf ? 'asW' : 'smoothstep(0.,.1,ph-mix(.80,.24,uHo*uHo)+uRain*.06)'};
+  vec2 mic=vec2(wn(vW.xz*11.),wn(vW.xz*11.+40.))-.5;float ro=${asf ? 'clamp(asR*1.9,.05,1.)' : 'mix(1.,.05,pud)'};vec2 of=mic*.05*ro;${asf ? 'of+=asN*.05*ro;' : ''}
   if(uRain>0.&&ds<45.)of+=(ring(vW.xz*1.7,0.)+ring(vW.xz*2.6+.5,5.))*.022*uRain*(.35+pud)*smoothstep(45.,12.,ds);
   if(uIz.w>.02&&pud>0.){vec2 q=vW.xz-uIz.xy;float l=length(q);of+=q/(l+.01)*sin(l*9.-uT*16.)*exp(-l*.55)*.05*uIz.w;}
   vec2 uv=vMir.xy/vMir.w+of/(1.+ds*.03);vec3 r=vec3(0.);
   for(int i=0;i<5;i++){float k=float(i)-1.2;r+=texture2D(tMir,clamp(uv+vec2(mic.y*.006*k,k*.034*ro),.002,.998),ro*2.6).rgb*(i==1?.32:.17);}
-  r+=r*r*.35*uNi;r/=1.+max(0.,dot(r,vec3(.33))-.45)*.9; float fr=pow(1.-max(vd.y,0.),3.2),F=mix((.1+fr*.62)*nam,.2+.1*dp+fr*.7,pud)*uWet*(1.-sno);
-  gl_FragColor.rgb=mix(gl_FragColor.rgb*mix(1.,mix(mix(1.,.66,nam)*(1.-.3*rim),.5-.12*dp,pud),uWet*(1.-sno)),r,clamp(F,0.,.88)); }`); };
+  r+=r*r*.35*uNi;r/=1.+max(0.,dot(r,vec3(.33))-.45)*.9; float fr=pow(1.-max(vd.y,0.),3.2),F=mix(${asf ? '(.24+fr*.72)*nam*clamp(1.3-asR,0.,1.)' : '(.1+fr*.62)*nam'},.2+.1*dp+fr*.7,pud)*uWet*(1.-sno);
+  gl_FragColor.rgb=mix(gl_FragColor.rgb*mix(1.,mix(mix(1.,${asf ? '.56' : '.66'},nam)*(1.-.3*rim),.5-.12*dp,pud),uWet*(1.-sno)),r,clamp(F,0.,.88)); }`); };
     m.customProgramCacheKey = () => 'wet' + rough + !!asf; m.needsUpdate = true;
   },
   // suv sathi: yomg'irda ko'tariladi, to'xtagach yo'l avval quriydi, ko'lmaklar chetdan kichrayib oxirida yo'qoladi
