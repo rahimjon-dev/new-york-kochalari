@@ -36,13 +36,13 @@ gl_FragColor=vec4(max(.28,clamp(1.-A*2./N*4.2,0.,1.)*clamp(1.-B*2./N*3.,0.,1.)),
     this.aoS = mk(this.W, `varying vec2 u;uniform sampler2D t;uniform vec2 vp;float D(vec2 g){return (g.x+g.y/255.)*160.;}void main(){vec4 m=texture2D(t,u);float L=D(m.gb),s=0.,n=0.;vec2 X=vec2(vp.x,0.),Y=vec2(0.,vp.y);float a=D(texture2D(t,u+X).gb)-L,b=L-D(texture2D(t,u-X).gb),c=D(texture2D(t,u+Y).gb)-L,d=L-D(texture2D(t,u-Y).gb);vec2 g2=vec2(abs(a)<abs(b)?a:b,abs(c)<abs(d)?c:d);for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){vec4 q=texture2D(t,u+vec2(x,y)*vp);float g=clamp(2.-abs(D(q.gb)-L-dot(g2,vec2(x,y)))/(.015+.006*L),0.,1.);s+=q.r*g;n+=g;}gl_FragColor=vec4(n>0.?s/n:m.r,m.gb,1.);}`);
     this.B = { t: { value: null }, vp: { value: new T.Vector2() } };
     this.soft = mk(this.B, `varying vec2 u;uniform sampler2D t;uniform vec2 vp;void main(){vec4 m=texture2D(t,u);vec3 s=vec3(0.);float n=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec4 q=texture2D(t,u+vec2(x,y)*vp);float g=exp(-abs(q.a-m.a)*26.);s+=q.rgb*q.rgb*g;n+=g;}gl_FragColor=vec4(sqrt(s/n),m.a);}`);
-    this.C = { tC: { value: null }, tD: { value: null }, tV: { value: null }, iVP: M4(), pVP: M4(), toCar: M4(), pCar: M4(), cb: { value: new T.Vector3(1, 1, 2) }, px: { value: new T.Vector2() }, vp: { value: new T.Vector2() }, k: { value: 0 }, vk: { value: 1 }, hit: { value: 0 }, sek: { value: 0 }, ol: { value: 0 }, qs: { value: new T.Vector4() }, qc: { value: new T.Color() }, tG: { value: null }, gp: { value: new T.Vector2() }, gk: { value: 0 }, tA: { value: null }, pA: { value: new T.Vector2() }, ak: { value: 0 }, nf: this.O.nf, uB: { value: 8 }, sh: { value: .35 }, ...LU, uH: Hajm.U.uH, ...Iz.U };
+    this.C = { tC: { value: null }, tD: { value: null }, tV: { value: null }, iVP: M4(), pVP: M4(), toCar: M4(), pCar: M4(), cb: { value: new T.Vector3(1, 1, 2) }, px: { value: new T.Vector2() }, vp: { value: new T.Vector2() }, k: { value: 0 }, vk: { value: 1 }, hit: { value: 0 }, sek: { value: 0 }, qs: { value: new T.Vector4() }, qc: { value: new T.Color() }, tG: { value: null }, gp: { value: new T.Vector2() }, gk: { value: 0 }, tA: { value: null }, pA: { value: new T.Vector2() }, ak: { value: 0 }, nf: this.O.nf, uB: { value: 8 }, sh: { value: .35 }, ...LU, uH: Hajm.U.uH, ...Iz.U, ...Rang.U };
     // harakat izi: har piksel oldingi kadrdagi joyiga proyeksiyalanadi, o'yinchi mashinasi alohida
     // bloom: yorqin nuqtalar (deraza, chiroq, fara) chorak o'lchamda ajratiladi, mipmap orqali yoyiladi
     this.G = { t: { value: null }, px: { value: new T.Vector2() } };
     this.glow = mk(this.G, `varying vec2 u;uniform sampler2D t;uniform vec2 px;void main(){vec3 s=vec3(0.);for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec3 c=texture2D(t,u+(vec2(x,y)-.5)*2.*px).rgb;float m=max(c.r,max(c.g,c.b));s+=c*smoothstep(.62,1.,m)*mix(.35,1.,smoothstep(.04,.3,m-min(c.r,min(c.g,c.b))));}gl_FragColor=vec4(s*.25,1.);}`);
     this.comp = mk(this.C, `varying vec2 u;uniform sampler2D tG;uniform vec2 gp;uniform float gk;vec3 yoy(vec2 q,float l){vec2 o=gp*exp2(l)*.75;return(texture2DLodEXT(tG,q+o,l).rgb+texture2DLodEXT(tG,q-o,l).rgb+texture2DLodEXT(tG,q+vec2(o.x,-o.y),l).rgb+texture2DLodEXT(tG,q+vec2(-o.x,o.y),l).rgb)*.25;}
-uniform sampler2D tC,tD,tV,tA;uniform vec2 pA;uniform vec3 nf;uniform float ak;uniform mat4 iVP,pVP,toCar,pCar;uniform vec3 cb;uniform vec2 px,vp;uniform float k,vk,hit,sh,sek,ol;uniform vec4 qs;uniform vec3 qc;uniform int uB;
+uniform sampler2D tC,tD,tV,tA;uniform vec2 pA;uniform vec3 nf;uniform float ak;uniform mat4 iVP,pVP,toCar,pCar;uniform vec3 cb;uniform vec2 px,vp;uniform float k,vk,hit,sh,sek;uniform vec2 rk;uniform vec4 qs;uniform vec3 qc;uniform int uB;
 ${ign}${Hajm.SPOT(NL)}bool inCar(vec3 p){vec3 q=(toCar*vec4(p,1.)).xyz;return abs(q.x)<cb.x&&abs(q.z)<cb.z&&q.y>.07&&q.y<cb.y;}
 vec3 wp(vec2 q,float z){vec4 w=iVP*vec4(vec3(q,z)*2.-1.,1.);return w.xyz/w.w;}
 ${Iz.GLSL()}void main(){float z=texture2D(tD,u).x;vec3 w=wp(u,z);vec3 c=texture2D(tC,u).rgb;
@@ -56,9 +56,9 @@ if(vk>0.){float a=sqrt(min(length(w-wp(u,0.))/160.,1.));vec3 s=vec3(0.);float n=
 if(gk>0.){vec3 b=texture2DLodEXT(tG,u,1.).rgb*.5+yoy(u,2.5)*.8+yoy(u,4.)*1.1;c=sqrt(c*c+b*b*gk*(1.-.6*c));}
 vec2 e=u-.5;float r=dot(e,e);
 if(qs.z>0.){float oc=0.;for(int i=0;i<5;i++){vec2 o=i==0?vec2(0.):vec2(i<3?float(i*2-3):0.,i<3?0.:float(i*2-7))*7.;oc+=step(.99999,texture2D(tD,qs.xy+o*px).x)*.2;}vec2 d=(u-qs.xy)*vec2(px.y/px.x,1.);float l=length(d);c+=qc*(qs.z*oc*(.34*exp(-l*4.2)+.3*exp(-l*l*70.)+.13*exp(-abs(d.y)*70.)*exp(-abs(d.x)*2.6)))*(1.-c*.8);}
-if(ol>0.){float L=dot(c,vec3(.3,.55,.15));c=mix(c,c*mix(vec3(.95,.97,1.07),vec3(1.07,1.01,.9),smoothstep(.12,.62,L)),ol);}
+${Rang.MAIN()}
 if(sek>.01){vec2 o=e*r*.05*sek;c.r=mix(c.r,texture2D(tC,u-o).r,sek*.8);c.b=mix(c.b,texture2D(tC,u+o).b,sek*.8);float L=dot(c,vec3(.3,.55,.15));c=mix(c,mix(vec3(L),c,.72)*vec3(.95,1.01,1.05),sek);c*=1.-r*.7*sek;}
-c*=1.-r*.42;c=mix(c,vec3(.75,.05,.03),hit*smoothstep(.12,.5,r));gl_FragColor=vec4(c,1.);}`);
+${Rang.VINYET()}c=mix(c,vec3(.75,.05,.03),hit*smoothstep(.12,.5,r));gl_FragColor=vec4(c,1.);}`);
     this.vp = new T.Matrix4(); this.car = new T.Matrix4();
   },
   size(w, h, q, touch, soft) {
