@@ -14,5 +14,21 @@
   "1-IDUM maktabi": "birinchi maktab", "Navruz bog‘chasi": "Navro'z bog'chasi", "Yoshlar bog‘i": "Yoshlar bog'i", "2-IDUM maktabi": "ikkinchi maktab", "Quvasoysement zavodi": "Quvasoy sement zavodi", "Shahar kasalxonasi": "shahar kasalxonasi", "1-maktab": "birinchi maktab", "90-maktab-internat": "to'qsoninchi maktab internat", "Sport maktabi": "sport maktabi", "29-maktab": "yigirma to'qqizinchi maktab", "4-maktab": "to'rtinchi maktab", "Kvars zavodi": "Kvars zavodi", "Texnikum": "texnikum", "24-maktab": "yigirma to'rtinchi maktab", "Temir yo‘l vokzali": "temir yo'l vokzali", "Wildberries punkti": "Vaylderbiz punkti", "Medikova stadioni": "Medikova stadioni", "Islom jome masjidi": "Islom jome masjidi", "Madaniyat markazi": "madaniyat markazi", "Shahar hokimligi": "shahar hokimligi"
  },
  "kocha": ["Alisher Navoiy ko‘chasi", "Mustaqillik ko‘chasi", "A. Azizov ko‘chasi", "Farg‘ona yo‘li", "Abdurahmon Jomiy ko‘chasi", "Abay ko‘chasi", "Sharof Rashidov ko‘chasi", "Ma’rifat ko‘chasi", "Akbarali Azizov ko‘chasi", "Bunyodkor ko‘chasi", "Al-Farg‘oniy ko‘chasi", "Abdulla Qodiriy ko‘chasi"],
- "yolovchi": { "salom1": "Assalomu alaykum! Qani, ketdik.", "salom2": "Salom, yaxshimisiz? Boraylik.", "salom3": "Assalomu alaykum! Tezroq boraylik, iltimos.", "rahmat": "Katta rahmat! Yaxshi boring." }
+ "yolovchi": { "salom1": "Assalomu alaykum! Qani, ketdik.", "salom2": "Salom, yaxshimisiz? Boraylik.", "salom3": "Assalomu alaykum! Tezroq boraylik, iltimos.", "rahmat": "Katta rahmat! Yaxshi boring." },
+ "hayot": {
+  "tez1": ["Assalomu alaykum! Yaxshimisiz? Tuzukmisiz?", "f1", "worried"],
+  "tez2": ["Boshingiz aylanmayaptimi? Qayeringiz og'riyapti?", "f1", "worried"],
+  "tez3": ["Bugun haftaning qaysi kuni? Eslaysizmi?", "f1", "curious"],
+  "tez4": ["Xavotir olmang, hozir shifoxonaga olib boramiz.", "f1", "friendly"],
+  "tez5": ["Xudoga shukur, tuzalib ketdingiz. Ehtiyot bo'lib yuring!", "f1", "friendly"],
+  "ypx1": ["Mashinani o'ng tomonga to'xtating!", "m1", "hurried"],
+  "ypx2": ["Assalomu alaykum! Yo'l patrul xizmati. Hujjatlaringizni ko'rsating.", "m1", "calm"],
+  "ypx3": ["Qoidani buzdingiz. Bayonnoma yozildi, jarimani keyin to'laysiz.", "m1", "calm"],
+  "ypx4": ["Oq yo'l! Ehtiyot bo'lib haydang.", "m1", "friendly"],
+  "ypx5": ["Nima bo'ldi, aka? Hech kimga zarar yetmadimi?", "m1", "worried"],
+  "gaz1": ["Gaz tugayapti. Metan shoxobchasiga boring.", "f1", ""],
+  "gaz2": ["Gaz tugadi.", "f1", ""],
+  "gaz3": ["Assalomu alaykum! To'ldirib beraymi?", "m1", "friendly"],
+  "gaz4": ["Gaz quyildi. Oq yo'l!", "m1", "friendly"]
+ }
 }

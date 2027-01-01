@@ -1,6 +1,6 @@
 // Ko'chadagi odamlar: tayyor modellar, suyak harakati videokartada hisoblanadi (Microsoft Rocketbox, MIT)
 const Piyoda = {
-  N: 16, on: false, V: [], st: [], fr: 0, AYOL: 10, // 10 dan boshlab ayollar
+  N: 16, XIZ: [16, 17, 18], on: false, V: [], st: [], fr: 0, AYOL: 10, // 10 dan boshlab ayollar
   R: { idle: [0, 64], walk: [64, 40], run: [104, 24] }, B: 52,
   async load(scene) {
     const [M, F] = await Promise.all([Odam.rig('m'), Odam.rig('f')]), W = this.B * 3, H = 256, D = new Float32Array(W * H * 4); [M, F].forEach((r, g) => this.bake(r, D, W, g * 128));
@@ -16,7 +16,9 @@ const Piyoda = {
     };
     // bittadan qo'shiladi, internet sekin bo'lsa ham o'yin to'xtab qolmaydi
     for (let i = 0; i < this.N; i += 4) (await Promise.all([0, 1, 2, 3].map(j => one(i + j)))).forEach((v, j) => this.V[i + j] = v); this.on = true;
+    for (const i of this.XIZ) this.V[i] = await one(i); // shifokorlar va YPX inspektori
   },
+  ayol(id) { return id >= this.AYOL && id < this.N || id === 17; },
   // har qadam uchun suyak matritsalari (3 ta qator) teksturaga
   bake(r, D, W, y0) {
     const n = r.n, m = [], L = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), p = new T.Vector3(), one = new T.Vector3(1, 1, 1), S = new T.Matrix4(); for (let i = 0; i < n; i++) m.push(new T.Matrix4());
@@ -36,11 +38,11 @@ mat4 skM(){vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int i=0;i<3;i++){float w=sW
   set(k, mt, id, v, ph) { const s = this.st[k] || (this.st[k] = { m: new T.Matrix4() }); s.m.copy(mt); s.id = id; s.v = v; s.ph = ph; s.on = true; },
   hide(k) { if (this.st[k]) this.st[k].on = false; },
   flush(cam, low) {
-    if (!this.on) return; for (const v of this.V) for (const m of v) m.count = 0; const c = cam.position, near = low ? 11 : 17;
+    if (!this.on) return; for (const v of this.V) if (v) for (const m of v) m.count = 0; const c = cam.position, near = low ? 11 : 17;
     for (const s of this.st) {
-      if (!s || !s.on) continue; const e = s.m.elements, dx = e[12] - c.x, dz = e[14] - c.z, D = Math.hypot(dx, dz); if (D > (low ? 95 : 140) || (D > 14 && !Cull.see(e[12], e[14], 2))) continue; const V = this.V[s.id]; let m = V[D < near ? 0 : 1]; if (m.count >= m.instanceMatrix.count) m = V[1]; if (m.count >= m.instanceMatrix.count) continue;
-      const g = s.id >= this.AYOL ? 128 : 0, k = s.v < .15 ? 'idle' : s.v < 2.6 ? 'walk' : 'run', [o, n] = this.R[k], t = ((s.ph % 1) + 1) % 1 * n, a = Math.floor(t) % n, i = m.count++; m.instanceMatrix.array.set(e, i * 16); m.geometry.attributes.iA.setXYZ(i, g + o + a, g + o + (a + 1) % n, t - Math.floor(t));
+      if (!s || !s.on) continue; const e = s.m.elements, dx = e[12] - c.x, dz = e[14] - c.z, D = Math.hypot(dx, dz); if (D > (low ? 95 : 140) || (D > 14 && !Cull.see(e[12], e[14], 2))) continue; const V = this.V[s.id]; if (!V) continue; let m = V[D < near ? 0 : 1]; if (m.count >= m.instanceMatrix.count) m = V[1]; if (m.count >= m.instanceMatrix.count) continue;
+      const g = this.ayol(s.id) ? 128 : 0, k = s.v < .15 ? 'idle' : s.v < 2.6 ? 'walk' : 'run', [o, n] = this.R[k], t = ((s.ph % 1) + 1) % 1 * n, a = Math.floor(t) % n, i = m.count++; m.instanceMatrix.array.set(e, i * 16); m.geometry.attributes.iA.setXYZ(i, g + o + a, g + o + (a + 1) % n, t - Math.floor(t));
     }
-    for (const v of this.V) for (const m of v) { m.visible = m.count > 0; if (m.visible) { m.instanceMatrix.needsUpdate = true; m.geometry.attributes.iA.needsUpdate = true; } }
+    for (const v of this.V) if (v) for (const m of v) { m.visible = m.count > 0; if (m.visible) { m.instanceMatrix.needsUpdate = true; m.geometry.attributes.iA.needsUpdate = true; } }
   }
 };

@@ -1,6 +1,6 @@
 // Telefonda o'yin doim yonboshlab ochiladi: tik ushlansa, oyna 90 daraja buriladi
 {
-  const FAYL = ['three.min', 'util', 'cars', 'zarra', 'avariya', 'asfalt', 'wet', 'osmon', 'soya', 'qor', 'hajm', 'iz', 'rang', 'fx', 'hud', 'odam', 'piyoda', 'man', 'life', 'ovoz', 'faoliyat', 'quvasoy', 'hudud', 'yer', 'land', 'net', 'deraza', 'nusxa', 'bolak', 'bino', 'qism', 'city', 'traffic', 'olomon', 'mintaqa', 'game'], touch = matchMedia('(pointer:coarse)').matches;
+  const FAYL = ['three.min', 'util', 'cars', 'zarra', 'avariya', 'asfalt', 'wet', 'osmon', 'soya', 'qor', 'hajm', 'iz', 'rang', 'fx', 'hud', 'odam', 'piyoda', 'man', 'life', 'ovoz', 'faoliyat', 'soat', 'quvasoy', 'hudud', 'yer', 'land', 'net', 'deraza', 'nusxa', 'bolak', 'bino', 'qism', 'city', 'traffic', 'olomon', 'mintaqa', 'xizmat', 'gaz', 'velo', 'game'], touch = matchMedia('(pointer:coarse)').matches;
   let ichki = false; try { ichki = parent !== window && !!parent.yonbosh; } catch { }
   if (touch && !ichki) {
     document.body.className = 'qobiq'; const D = document.documentElement;

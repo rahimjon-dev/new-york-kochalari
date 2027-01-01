@@ -1,12 +1,12 @@
 # Quvasoy ko‘chalari
 
-Brauzerda ishlaydigan 3D shahar o‘yini: Farg‘ona viloyati, Quvasoy shahrining haqiqiy ko‘chalari, adirlari va joylari. Mashinadan tushib piyoda yurish, 18 ta ochiq mashina, taksi ishi, poyga, yo‘l qoidalari va jarimalar, o‘zbekcha gapiradigan GPS, ta’mirlash, davlat raqami, kunlik topshiriqlar, telefon va katta xarita bor.
+Brauzerda ishlaydigan 3D shahar o‘yini: Farg‘ona viloyati, Quvasoy shahrining haqiqiy ko‘chalari, adirlari va joylari. Mashinadan tushib piyoda yurish, 18 ta ochiq mashina, taksi ishi, poyga, yo‘l qoidalari va jarimalar, tez yordam, YPX, metan, velosiped, o‘zbekcha gapiradigan GPS, ta’mirlash, davlat raqami, kunlik topshiriqlar, telefon va katta xarita bor.
 
 O‘ynash: https://new-york-kochalari.vercel.app
 
 O‘rnatish yoki yig‘ish kerak emas, bu oddiy statik sayt (Three.js r128). Vercelda **Framework Preset: Other** bilan ishlaydi.
 
-Boshqaruv: WASD yoki strelkalar, F tushish va o‘tirish, Shift yugurish, Space drift va sakrash, Y telefon, J faoliyat, I ta’mirlash, M xarita, K garaj, C kamera, G sekin kadr, X orqaga qarash, H signal, R yo‘lga qaytish, T kun vaqti, V ob-havo, N ovoz, L kadr tezligi, Esc menyu.
+Boshqaruv: WASD yoki strelkalar, F tushish va o‘tirish, Shift yugurish, Space drift va sakrash, Y telefon, J faoliyat, I ta’mirlash, M xarita, K garaj, C kamera, G sekin kadr, E gaz quyish va velosiped, 1–4 suhbatda javob, X orqaga qarash, H signal, R yo‘lga qaytish, T kun vaqti, V ob-havo, N ovoz, L kadr tezligi, Esc menyu.
 
 O‘yin boshida nik so‘raladi, keyin qahramon yaratiladi: erkak yoki ayol, 18 ta yuz, yosh, teri, yuz shakli (14 ta sozlama), soch, soqol, bosh kiyim va kiyimlar. Nik va qahramon shu brauzerda saqlanadi, keyin telefondagi Sozlama bo‘limida yoki menyudagi Qahramon tugmasi bilan o‘zgaradi.
 
@@ -27,6 +27,16 @@ J tugmasi panelni ochadi: taksi, poyga, piyoda yurish, har kuni uchta topshiriq,
 - **Raqam**: boshida yo‘q, garajdan olinadi (`Nomer`). Raqamsiz mashinani radar jarimaga tortadi.
 - **Ob-havo**: [Open-Meteo](https://open-meteo.com/) dan Quvasoyning hozirgi holati olinadi (CC BY 4.0). Javob kelmasa, oxirgi ob-havo qoladi.
 - **GPS ovozi**: `gps.mp3` va `ovoz.js`, sun’iy ovoz. [Gapiring by Gapi](https://gapi.uz), [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts) asosida, CC BY 4.0. Matnlari `tools/ovoz-matn.json` da, yozish `tools/ovoz.mjs`, yig‘ish `tools/ovoz-yig.py`.
+
+## Real hayot
+
+- `soat.js`: Quvasoyning haqiqiy vaqti (UTC+5), hafta kuni va harorati, o‘ng tepada. O‘yindagi kun vaqti ham shunga qarab o‘zgaradi («Haqiqiy vaqt»), menyu yoki telefondan boshqasini tanlasa bo‘ladi. Harorat Open-Meteo’dan, javob kelmasa oyning o‘rtacha qiymati «≈» belgisi bilan chiqadi.
+- **Jarima**: pul avtomatik yechilmaydi, faqat yozib qo‘yiladi. O‘yinchi telefondagi Jarimalar bo‘limida yoki inspektor oldida o‘zi to‘laydi. Kamerasiz joyda ham ruxsatdan 20 km/soat oshsa, jarima yoziladi.
+- `xizmat.js`: tez yordam (103) va YPX. Qattiq avariyada (`zarba`, 13 m/s dan) tez yordam keladi, shifokorlar savol beradi, rozi bo‘lsa shifoxonaga olib boradi. YPX qoidabuzarni quvib to‘xtatadi, bayonnoma yozadi, yo‘l chetidagi postda boshqa mashinalarni ham tekshiradi. Qochgan uchun alohida jarima. Kiyimlar `odam/p16–p18`, `tools/xizmat.py` tayyorlaydi.
+- `gaz.js`: metan. Har mashinaning o‘z baki bor (`HAJM` 12 m³, `UZ` 12 km), zapravkada E bilan quyiladi. Tugasa, mashina to‘xtaydi, biroz gaz yetkazib berishni chaqirsa bo‘ladi. Narxlar o‘yin uchun.
+- `velo.js`: velosiped. Turgan joyida E bilan minadi yoki telefondagi Garaj bo‘limidan chaqiradi.
+- Telefonda piyoda yurish uchun chap tomonda joystik (`#joy`).
+- Kirish suratlari `rasm/*.webp`: o‘yinning o‘zidan olingan Quvasoy joylari, `rasm/atlas.svg` — atlas naqshi.
 
 ## Harakat va ko‘rinish tizimlari
 

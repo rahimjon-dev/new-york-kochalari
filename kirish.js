@@ -1,4 +1,11 @@
 // Kirish: nik, qahramon yaratish oynasi va studiya
+// Kirish va yuklanish paytidagi suratlar: o'yindagi Quvasoy joylari navbat bilan almashadi
+const Surat = {
+  L: [['masjid', 'Islom jome masjidi'], ['hokimlik', 'Shahar hokimligi'], ['bozor', 'Katta bozor'], ['vokzal', 'Temir yo‘l vokzali'], ['kichkina', 'Kichkina bozor'], ['pakana', 'Pakana jome masjidi']],
+  i: 0, k: 0, url: n => 'rasm/' + n + '.webp',
+  bosh() { const b = document.getElementById('rasm'); if (!b) return; this.el = b; this.i = Math.floor(Date.now() / 6e4) % this.L.length; this.qoy(); this.t = setInterval(() => { if (+document.getElementById('view').style.opacity === 1) { clearInterval(this.t); b.remove(); return; } if (!document.hidden) { this.i = (this.i + 1) % this.L.length; this.qoy(); } }, 5200); },
+  qoy() { const [n, t] = this.L[this.i], g = new Image(), k = this.k ^= 1; g.onload = () => { const I = this.el.querySelectorAll('i'); I[k].style.backgroundImage = `url(${g.src})`; I[k].className = 'on'; I[k ^ 1].className = ''; this.el.lastElementChild.textContent = t; }; g.src = this.url(n); }
+};
 const Nik = {
   mem: '', get() { try { return localStorage.getItem('nyk-nik') || ''; } catch { return this.mem || (parent !== window && parent.Nik ? parent.Nik.mem : ''); } }, set(v) { this.mem = v; try { localStorage.setItem('nyk-nik', v); } catch { } },
   ok: v => v.replace(/\s+/g, ' ').trim(), why(v) { return v.length < 3 ? 'Kamida 3 ta belgi yozing.' : v.length > 16 ? 'Ko‘pi bilan 16 ta belgi.' : /^[\p{L}\p{N}_ .'ʻʼ‘’-]+$/u.test(v) ? '' : 'Faqat harf, raqam va _ belgisi mumkin.'; },
@@ -40,3 +47,4 @@ const Kirish = {
   }
 };
 window.Nik = Nik;
+Surat.bosh();

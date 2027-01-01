@@ -2,10 +2,11 @@
 const HUD = {
   dial: null, rpm: 0,
   gear(P) { const s = P.sp, g = s < 9 ? 0 : s < 18 ? 1 : s < 29 ? 2 : s < 42 ? 3 : 4, lo = [0, 7, 15, 25, 37][g], hi = [10, 19, 30, 43, 66][g]; return { g, r: clamp((s - lo) / (hi - lo), 0, 1) }; },
-  build() { this.ar = document.getElementById('rpmb'); this.sp = document.getElementById('speed'); this.tl = document.getElementById('tl'); this.li = document.getElementById('lim'); },
+  build() { this.gz = document.getElementById('gaz'); this.gu = document.getElementById('gazb'); this.ar = document.getElementById('rpmb'); this.sp = document.getElementById('speed'); this.tl = document.getElementById('tl'); this.li = document.getElementById('lim'); },
   draw(P, key, dt, o, R) {
     const q = this.gear(P), tg = P.sp < .6 && !key.up ? .9 : P.vf < -.5 ? 1 + Math.min(4, P.sp * .35) : 1 + q.r * 5.7 + (key.up ? .45 : 0); this.rpm += (tg - this.rpm) * (1 - Math.exp(-dt * 9)); this.ar.style.transform = `scaleX(${(1 - clamp(this.rpm / 8, 0, 1)).toFixed(3)})`;
     const v = Math.round(P.sp * 3.6); o.set('kmh', '' + v); o.set('gear', P.vf < -.5 ? 'R' : P.sp < .6 && !key.up ? 'N' : '' + (q.g + 1)); for (const [id, v] of [['tHand', key.hand], ['tSlip', P.slide && P.sp > 3], ['tLamp', o.night]]) if (this[id] !== !!v) { this[id] = !!v; document.getElementById(id).classList.toggle('on', !!v); }
+    if (R.gaz !== undefined) { const g = Math.round(R.gaz * 100); if (this.gv !== g) { this.gv = g; this.gu.style.transform = `scaleX(${g / 100})`; this.gz.classList.toggle('kam', g <= 15); this.gz.setAttribute('aria-label', 'Gaz ' + g + '%'); } }
     const L = R.lim; if (this.lv !== L) { this.lv = L; this.li.hidden = !L; if (L) this.li.textContent = L; } const ov = !!L && v > L + 5; if (this.ov !== ov) { this.ov = ov; this.sp.classList.toggle('over', ov); } const w = R.warn || 0; if (this.wn !== w) { this.wn = w; this.tl.hidden = !w; this.tl.className = 'c' + w; }
   },
   // yo'nalish bo'yicha keyingi burilish

@@ -332,7 +332,7 @@ const Model = {
     tracker: { pl: [0.575, 0.805], o: [0.37, 1.22, 0.04, 1.00, 0.64] },
     captiva: { pl: [0.47, 0.895], o: [0.37, 1.33, 0.12, 1.08, 0.72] },
     sport: { pl: [.42, .5], o: [.36, .86, -.12, .74, .42] }, byd: { pl: [0.545, 0.6], o: [0.37, 1.26, 0.06, 1.03, 0.66] } }, w: {},
-  TX: { nexia1: [['taxi1', 1]], gentra: [['taxi', 1], ['dan', 2]], matiz: [['taxim', 1]] }, // taksi va DAN nusxalari
+  TX: { nexia1: [['taxi1', 1]], gentra: [['taxi', 1], ['dan', 2]], matiz: [['taxim', 1]], damas: [['tez', 3]] }, // taksi va DAN nusxalari
   parse(buf) {
     const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), K = h.k.map(col), G = {}; let o = 4 + n;
     for (const k in h.p) { const [nv, ni] = h.p[k], g = new T.BufferGeometry(), P = new Int16Array(buf, o, nv * 3), F = new Float32Array(nv * 3), C = new Float32Array(nv * 3); o += nv * 6; const big = nv > 65535, ib = buf.slice(o, o += ni * (big ? 4 : 2)), N = new Int8Array(buf, o, nv * 3), Q = new Float32Array(nv * 3); o += nv * 3; const c = new Uint8Array(buf, o, nv); o += nv; o += -(o - 4 - n) & 3;
@@ -354,8 +354,11 @@ const Model = {
   // trafikdagi va o'yinchi soyasidagi oddiy mashinani yengil model bilan almashtiradi
   swap(id) { const m = this.M[id]; return m.sw || (m.sw = Promise.all([this.lite(id), ...(this.TX[id] || []).map(q => this.lite(id, q[1]))]).then(L => { [[id, L[0]], ...(this.TX[id] || []).map((q, i) => [q[0], L[i + 1]])].forEach(([k, g]) => { if (!g) return; LITE[k] = g; const t = Traffic.im[k]; if (t) Traffic.geo(k, g); }); if (this.LP[id]) Object.assign(SPEC[id].lp, this.LP[id]); SPEC[id].lp.t = this.TL[id]; }).catch(e => { m.sw = null; throw e; })); },
   // yengil nusxa: trafik, soya va aks uchun; g'ildiraklari oddiy
+  // tez yordam: qizil chiziq, ko'k-qizil chiroq, tomda xoch
+  tez(s, t, b) { const Q = col(0xd4141c), S = carSurface(s), n = 14; for (const q of [1, -1]) for (let i = 0; i < n; i++) { const a = lerp(-1.55, 1.2, i / n), e = lerp(-1.55, 1.2, (i + 1) / n), p = z => q * (S.side(z, .58) + .01), v = [[p(a), .54, a], [p(e), .54, e], [p(e), .63, e], [p(a), .63, a]]; q > 0 ? t.quad(v[1], v[0], v[3], v[2], Q) : t.quad(v[0], v[1], v[2], v[3], Q); } t.cbox(0, s.H + .005, .55, 1, .05, .26, col(0x22252a)); b.cbox(.28, s.H + .055, .55, .38, .11, .2, col(0x1040ff)); b.cbox(-.28, s.H + .055, .55, .38, .11, .2, col(0xff1410)); t.cbox(0, s.H + .005, -.9, .5, .03, .16, Q); t.cbox(0, s.H + .005, -.9, .16, .032, .5, Q); },
+  // taxi: 1 taksi, 2 YPX, 3 tez yordam
   async lite(id, taxi) { const { h, G } = await this.load(id, 1), s = SPEC[id], b = new Bag(), t = new Bag(), W = col(0xffffff), P = G.trim, cat = (B, g) => { const q = g.toNonIndexed(), a = q.attributes; for (const [k, l] of [['position', 'p'], ['normal', 'n'], ['uv', 'u'], ['color', 'c']]) { const r = a[k].array; for (let i = 0; i < r.length; i++) B[l].push(r[i]); } };
-    cat(t, P); for (const [z, x] of [[h.wf, h.xf], [h.wr, h.xr]]) for (const q of [-1, 1]) wheelBag(t, h.r, .2, q * x, z, 1); if (G.glow) cat(b, G.glow); if (taxi === 1) b.cbox(0, s.H, -.4, .5, .17, .2, col(0xffb52a)); else if (taxi) { t.cbox(0, s.H + .01, -.38, 1.06, .05, .22, col(0x22252a)); b.cbox(.32, s.H + .06, -.38, .4, .1, .18, col(0x1040ff)); b.cbox(-.32, s.H + .06, -.38, .4, .1, .18, col(0xff1410)); } if (!b.p.length) b.cbox(0, .5, 0, .01, .01, .01, W); return { paint: G.paint, trim: t.build(), glass: G.glass, glow: b.build() }; }
+    cat(t, P); for (const [z, x] of [[h.wf, h.xf], [h.wr, h.xr]]) for (const q of [-1, 1]) wheelBag(t, h.r, .2, q * x, z, 1); if (G.glow) cat(b, G.glow); if (taxi === 1) b.cbox(0, s.H, -.4, .5, .17, .2, col(0xffb52a)); else if (taxi === 3) this.tez(s, t, b); else if (taxi) { t.cbox(0, s.H + .01, -.38, 1.06, .05, .22, col(0x22252a)); b.cbox(.32, s.H + .06, -.38, .4, .1, .18, col(0x1040ff)); b.cbox(-.32, s.H + .06, -.38, .4, .1, .18, col(0xff1410)); } if (!b.p.length) b.cbox(0, .5, 0, .01, .01, .01, W); return { paint: G.paint, trim: t.build(), glass: G.glass, glow: b.build() }; }
 };
 function buildPlayerCar(c, mats) {
   const s = SPEC[c.spec], g = new T.Group(), body = new T.Group(), p = HI[c.spec] || (HI[c.spec] = { ...carParts(s, { hi: 1 }), wheel: wheelGeo(s.r, s.wh), cal: caliper(s.r) }), md = p.m && Model.M[c.spec];

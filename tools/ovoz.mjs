@@ -9,6 +9,7 @@ for (const [k, t] of Object.entries(M.poyga)) A.push([k, t, { voice: 'f1', role:
 for (const [k, t] of Object.entries(M.manzil)) A.push(['m:' + k, 'Manzil, ' + t + '.', G]);
 for (const k of M.kocha) A.push(['k:' + k, k.replace('A. ', '').replace(/[‘’]/g, "'") + '.', G]);
 for (const [k, t] of Object.entries(M.yolovchi)) for (const [p, v] of [['a', 'f1'], ['e', 'm1']]) A.push([p + k, t, { voice: v, role: 'emotional', manner: k === 'rahmat' ? 'grateful' : 'friendly' }]);
+for (const [k, [t, v, m]] of Object.entries(M.hayot)) A.push([k, t, m ? { voice: v, role: 'emotional', manner: m } : G]);
 // har ibora bir necha marta aytiladi, eng yaxshisi keyin tanlanadi (ovoz-yig.py)
 const ONLY = process.env.ONLY && process.env.ONLY.split(',').map(Number), R = []; for (const seed of (process.env.SEEDS || '1,2,3').split(',')) A.forEach(([id, text, o], i) => (!ONLY || ONLY.includes(i)) && R.push([id, i, text, { ...o, seed: +seed }]));
 if (+P === 0) fs.writeFileSync(path.join(OUT, 'royxat.json'), JSON.stringify(A.map(([id, t], i) => ({ i, id, t })), null, 1));

@@ -19,6 +19,7 @@
 </head>
 <body class="menu">
 <canvas id="view" aria-label="O‘yin maydoni"></canvas>
+<div id="rasm" aria-hidden="true"><i></i><i></i><p></p></div>
 
 <section id="hud" aria-hidden="true">
   <div id="signs"><b id="st1">Mustaqillik ko‘chasi</b><b id="st2">Quvasoy</b></div>
@@ -28,7 +29,7 @@
     <div id="cash"><p id="nk" hidden></p><div id="total"><b id="money">0</b><span>so‘m</span></div><p id="stars"></p><div id="fares" hidden><div><span>Narx</span><b id="fare">0</b></div><div><span>Choychaqa</span><b id="tip">0</b></div></div></div>
     <div id="job" hidden><div id="jobtop"><span id="jobname"></span><b id="clock"></b></div><p id="jobtext"></p><i><u id="bar"></u></i></div>
   </div>
-  <div id="speed"><div id="digits"><b id="kmh">0</b><span>km/soat</span></div><b id="gear">N</b><b id="lim" hidden></b><div id="tl" hidden><i></i><i></i><i></i></div><div id="rpm"><u id="rpmb"></u></div>
+  <div id="speed"><div id="digits"><b id="kmh">0</b><span>km/soat</span></div><b id="gear">N</b><b id="lim" hidden></b><div id="tl" hidden><i></i><i></i><i></i></div><div id="rpm"><u id="rpmb"></u></div><div id="gaz" role="img"><svg viewBox="0 0 24 24"><path d="M5 21V4h9v17M3 21h13M7.500 7.500h4M14 10h2.500v7a1.700 1.700 0 0 0 3.400 0V9L17 6"/></svg><i><u id="gazb"></u></i></div>
     <div id="lamps"><svg id="tLamp" viewBox="0 0 24 24"><path d="M13 5c5 0 8 3 8 7s-3 7-8 7c-1.5-4-1.5-10 0-14zM9 7 3 8M8.5 12H2M9 17l-6-1"/></svg><svg id="tHand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8v5M12 15.5v.5M3.5 6a10.5 10.5 0 0 0 0 12M20.500 6a10.5 10.5 0 0 1 0 12"/></svg><svg id="tSlip" viewBox="0 0 24 24"><path d="M6 10l1.5-5h9L18 10v4H6zM8 17c-3 1 2 3-1 5M16 17c-3 1 2 3-1 5"/></svg></div></div>
   <div id="way" hidden><b id="wayd"></b><svg viewBox="0 0 24 14"><path d="M2 1h20L12 13z"/></svg></div>
   <div id="fps" hidden></div>
@@ -36,6 +37,7 @@
   <div id="toast" role="status"></div>
 </section>
 
+<div id="soat" aria-label="Soat va havo"><b id="soatv">--:--</b><span id="soatk"></span><em id="soatg"></em></div>
 <nav id="acts" aria-label="O‘yin tugmalari">
   <button id="bExit"><svg viewBox="0 0 24 24"><path d="M13 4.5h.1M12 9l-2 5 4 3v4M10 14l-2 6M12 9l4 3M12 9 8 11"/></svg><span id="exitT">Tushish</span><kbd>F</kbd></button>
   <button id="bCam"><svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/></svg><span>Kamera</span><kbd>C</kbd></button>
@@ -48,6 +50,9 @@
 </nav>
 <button id="bReset">Yo‘lga qaytish <kbd>R</kbd></button>
 <button id="bTamir" hidden><span id="tamirt"></span> <kbd>I</kbd></button>
+<button id="bAmal" hidden><span id="amalt"></span> <kbd>E</kbd></button>
+<section id="savol" aria-live="polite" hidden><p id="svk"></p><p id="svt"></p><div id="svb"></div></section>
+<div id="parda" aria-hidden="true"><p id="pardat"></p></div>
 <button id="sms" hidden><b id="smst"></b><span id="smsv"></span></button>
 
 <aside id="phone" aria-label="Telefon" hidden>
@@ -98,6 +103,7 @@
   <div><button data-k="left" aria-label="Chapga"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="O‘ngga"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
   <div><button data-k="hand" class="sm">Drift</button><button data-k="down">Tormoz</button><button data-k="up" class="go">Gaz</button></div>
 </div>
+<div id="joy" aria-label="Yurish"><i></i></div>
 <button id="bCarT" hidden></button>
 
 <main id="menu">
@@ -106,7 +112,7 @@
     <div id="cars" role="radiogroup" aria-label="Mashina tanlash"></div>
     <div id="shop"><div id="sw" role="radiogroup" aria-label="Bo‘yoq rangi"><label id="ownl" title="O‘z rangingiz"><input type="color" id="own" aria-label="O‘z rangingiz"></label></div><div id="fin" role="radiogroup" aria-label="Lak turi"></div><button id="bNom">Nomer olish</button></div>
     <div id="go"><button id="bTaxi" class="main" disabled>Yuklanmoqda…</button><button id="bFree" disabled>Erkin sayr</button></div>
-    <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> yurish <kbd>F</kbd> tushish, o‘tirish <kbd>Shift</kbd> yugurish <kbd>Space</kbd> drift, sakrash <kbd>Y</kbd> telefon <kbd>M</kbd> xarita <kbd>J</kbd> faoliyat <kbd>I</kbd> ta’mirlash <kbd>K</kbd> garaj <kbd>C</kbd> kamera <kbd>H</kbd> signal <kbd>G</kbd> sekin kadr <kbd>R</kbd> yo‘lga qaytish</p>
+    <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> yurish <kbd>F</kbd> tushish, o‘tirish <kbd>Shift</kbd> yugurish <kbd>Space</kbd> drift, sakrash <kbd>Y</kbd> telefon <kbd>M</kbd> xarita <kbd>J</kbd> faoliyat <kbd>I</kbd> ta’mirlash <kbd>K</kbd> garaj <kbd>E</kbd> gaz quyish, velosiped <kbd>C</kbd> kamera <kbd>H</kbd> signal <kbd>G</kbd> sekin kadr <kbd>R</kbd> yo‘lga qaytish</p>
     <p id="src">Xarita: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ishtirokchilari, Overture Maps, Microsoft. Ob-havo: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Yer rangi: Copernicus Sentinel ma’lumotlari asosida (2025–2026). Relyef: Mapzen, AWS Terrain Tiles. Daraxtlar: Meta va World Resources Institute (CC BY 4.0). Odamlar: Microsoft Rocketbox. Mashina modellari (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, o‘zgartirilgan): Malibu <a href="https://sketchfab.com/3d-models/55aa80115ee04aa79c802f3baf454326" target="_blank" rel="noopener">Type_S</a>, Damas <a href="https://sketchfab.com/3d-models/70f8556e4b3840e7b975f0e000b54757" target="_blank" rel="noopener">own.guest</a>, Nexia 1 <a href="https://sketchfab.com/3d-models/90006f59fd594d2b95f1469f651491f1" target="_blank" rel="noopener">SevKa</a>, Jiguli <a href="https://sketchfab.com/3d-models/91270dab9d1a47c7ba7ffaaf8c8b0beb" target="_blank" rel="noopener">prephonat</a>, boshqalari <a href="https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6" target="_blank" rel="noopener">DanielZhabotinsky</a> (<a href="https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd" target="_blank" rel="noopener">2</a>), <a href="https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589" target="_blank" rel="noopener">razor24</a>, <a href="https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786" target="_blank" rel="noopener">ollitei</a> asosida. GPS ovozi: <a href="https://gapi.uz" target="_blank" rel="noopener">Gapiring</a>, Kyutai</p>
   </div>
 </main>
@@ -124,6 +130,7 @@
 
 <section id="nik" hidden>
   <form id="nikf" autocomplete="off" novalidate>
+    <p id="salom">Assalomu alaykum! Xush kelibsiz</p>
     <h2>Quvasoy ko‘chalari</h2>
     <label for="niki">O‘yindagi ismingiz (nik)</label>
     <input id="niki" name="nik" maxlength="16" placeholder="Masalan: Sardor_07" autocapitalize="words" spellcheck="false" enterkeyhint="go">
