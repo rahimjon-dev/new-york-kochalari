@@ -19,7 +19,19 @@ def yozuv(t,w=512,h=256):
     return np.asarray(im)/255
 def tga(s,k):
     f=[x for x in glob.glob(f'{s.d}/Textures/*_{k}_color*.tga')];return Image.open(f[0]) if f else None
-def one(i,n,g,vest,text,tc):
+# askar: begona bayroq, unvon va ism yozuvlari yopiladi, kiyim yashilroq qilinadi, yengga O'zbekiston bayrog'i
+def askar(at,chp):
+    k=768/620;B=lambda *b:tuple(int(v*k) for v in b)
+    def yop(im,d,a): w,h=d[2]-d[0],d[3]-d[1];im.paste(im.crop((a[0],a[1],a[0]+w,a[1]+h)),d[:2])
+    for d,a in chp: yop(at,B(*d),B(*a))
+    H=at.crop((768,0,1280,512));yop(H,(430,294,492,314),(330,322));at.paste(H,(768,0))
+    q=np.asarray(at).astype('f4').copy();c=q[...,:3];mx,mn=c.max(-1),c.min(-1);st=(mx-mn)/(mx+1);m=((st<.2)&(mx>18)).astype('f4');
+    for a,b,e,h in((15,292,192,357),(576,292,752,357),(186,540,330,768),(440,540,590,768)): z=gaussian_filter(((c[b:h,a:e,0]-c[b:h,a:e,2])>15).astype('f4'),3);z=np.clip(z*2.2-.3,0,1);m[b:h,a:e]*=1-z;q[b:h,a:e,:3]*=(1-.64*z)[...,None] # etik qoraroq
+    c=q[...,:3]
+    l=c@np.array([.3,.59,.11],'f4');g=np.stack([l*.80,l*.86,l*.56],-1)*1.0;m=gaussian_filter(m,.7)[...,None];q[...,:3]=c*(1-m)+g*m;at=Image.fromarray(q.clip(0,255).astype('u1'));d=ImageDraw.Draw(at);x0,y0=B(93,328)
+    for j,c in enumerate([(0,153,181)]*4+[(206,17,38)]+[(255,255,255)]*4+[(206,17,38)]+[(30,181,58)]*4): d.rectangle((x0,y0+j*1.7,x0+38,y0+j*1.7+1.7),fill=c)
+    return at
+def one(i,n,g,vest,text,tc,chp=None):
     s=X.Av(n);BN=rig(g);ix=[]
     for b in s.bones:
         k=b.replace('Bip01 ','');
@@ -31,15 +43,16 @@ def one(i,n,g,vest,text,tc):
     if vest:
         r=T&(y>.99)&(y<1.5)&~((z>.06)&(np.abs(x)<.018+np.clip(y-1.3,0,1)*.35));l=body@np.array([.3,.59,.11]);sh=np.clip(l/np.median(l[r]),.45,1.5)[...,None];c=np.array([196,232,36.])*sh;st=r&(((y>1.06)&(y<1.11))|((y>1.19)&(y<1.24))|((np.abs(np.abs(x)-.105)<.022)&(y>1.24)));c=np.where(st[...,None],np.array([214,218,220.])*np.sqrt(sh),c);w=gaussian_filter(r.astype('f4'),1)[...,None];body=body*(1-w)+c*w
     im=yozuv(text);h,w=im.shape;y0,y1=(1.27,1.39) if vest else (1.2,1.32);X0=.11
-    bk=T&(z<-.03)&(y>y0)&(y<y1)&(np.abs(x)<X0);u=((X0-x)/(2*X0)*(w-1)).clip(0,w-1).astype(int) if False else ((x+X0)/(2*X0)*(w-1)).clip(0,w-1).astype(int);u=w-1-u;v=((y1-y)/(y1-y0)*(h-1)).clip(0,h-1).astype(int);q=np.where(bk,im[v,u],0);q=gaussian_filter(q,.8)[...,None];body=body*(1-q)+np.array(tc)*q
+    bk=T&(z<-.03)&(y>y0)&(y<y1)&(np.abs(x)<X0);u=((X0-x)/(2*X0)*(w-1)).clip(0,w-1).astype(int) if False else ((x+X0)/(2*X0)*(w-1)).clip(0,w-1).astype(int);u=w-1-u;v=((y1-y)/(y1-y0)*(h-1)).clip(0,h-1).astype(int);q=np.where(bk,im[v,u],0);q=gaussian_filter(q,.8)[...,None]*(0 if chp else 1);body=body*(1-q)+np.array(tc)*q
     at=Image.new('RGBA',(1280,768),(128,128,128,255));at.paste(Image.fromarray(body.clip(0,255).astype('u1')).resize((768,768),Image.LANCZOS),(0,0));at.paste(tga(s,'head').convert('RGB').resize((512,512),Image.LANCZOS),(768,0));o=tga(s,'opacity')
     if o is not None: at.paste(o.convert('RGBA').resize((256,256),Image.LANCZOS),(768,512))
+    if chp: at=askar(at,chp)
     d=ImageDraw.Draw(at)
     if vest: # yengdagi begona bayroq va nishon o'rniga O'zbekiston bayrog'i va ko'k nishon
         d.rectangle((84,384,140,420),fill=(74,96,118));d.ellipse((632,382,676,426),fill=(74,96,118))
         for j,c in enumerate([(0,153,181)]*3+[(206,17,38)]+[(255,255,255)]*3+[(206,17,38)]+[(30,181,58)]*3): d.rectangle((92,389+j*2.4,134,389+j*2.4+2.4),fill=c)
         d.ellipse((640,390,668,418),fill=(20,40,100),outline=(226,190,90),width=3)
-    else: # orqadagi yozuv
+    elif not chp: # orqadagi yozuv
         q=Image.new('RGB',(168,40),(232,234,236));ImageDraw.Draw(q).text((84,21),'TEZ YORDAM',font=F(23),fill=(20,24,40),anchor='mm');at.paste(q.rotate(180),(298,216))
     at.save(OUT+f'/p{i}.webp',quality=82,alpha_quality=60,method=5)
     box={'body':(0,0,.6,1),'head':(.6,0,.4,2/3),'opacity':(.6,2/3,.2,1/3)};Ps=[];Fs=[];Us=[];Ws=[];hd=[];n0=0;nb=len(BN)
@@ -72,6 +85,9 @@ def one(i,n,g,vest,text,tc):
         for b in bs: bd+=b'\0'*(-len(bd)%4);r['o'].append(len(bd));bd+=b
         hdr['l'].append(r)
     h=json.dumps(hdr).encode();h+=b' '*(-(len(h)+4)%4);open(OUT+f'/p{i}.bin','wb').write(struct.pack('<I',len(h))+h+bd);print(i,n,len(Fc),[(a,b//3) for a,b,_ in res],len(bd)//1024,'KB')
-one(16,'Medical_Male_02','m',0,'103',(255,255,255))
-one(17,'Medical_Female_03','f',0,'103',(255,255,255))
-one(18,'Police_Male_01','m',1,'YPX',(20,40,90))
+Y=[(84,312,132,352),(84,350,128,392),(496,326,540,352),(496,350,540,392)],[(40,400),(40,440),(545,400),(480,440)]
+Y2=[(298,362,326,388),(246,336,290,350),(330,336,392,350)],[(330,420),(330,450),(250,450)]
+CH=list(zip(Y[0]+Y2[0][:1],Y[1]+Y2[1][:1]))
+L=[(16,'Medical_Male_02','m',0,'103',(255,255,255)),(17,'Medical_Female_03','f',0,'103',(255,255,255)),(18,'Police_Male_01','m',1,'YPX',(20,40,90)),(19,'Military_Male_02','m',0,'',(0,0,0),CH),(20,'Military_Male_05','m',0,'',(0,0,0),list(zip(Y[0]+Y2[0],Y[1]+Y2[1])))]
+for a in L:
+    if len(A0)<4 or str(a[0]) in A0[3].split(','): one(*a)

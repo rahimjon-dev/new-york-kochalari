@@ -341,3 +341,6 @@ html.buril :is(#cars,#sw,#fin,#pbody,#yb,#fbody,.oyn,.oyn>*,#mint,#phone,#panel)
 @media(max-width:700px) and (orientation:portrait){#bosh{bottom:100px}}
 .fayl{display:grid;place-content:center;min-height:46px;border-radius:10px;font-weight:800;font-size:15px;padding-top:3px}
 @media(max-height:480px){#phone #pclock{margin:0;padding:0 0 6px}#phone #pclock b{font-size:30px}#apps{grid-template-columns:repeat(5,1fr);gap:8px 0}#apps i{width:44px;height:44px}#apps svg{width:24px}#apps button{font-size:11px;gap:3px;min-height:0}#pbody{padding-inline:12px}}
+/* ishlar va do'kon oynalari */
+#pbody .tort{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#pbody.in .tort button{padding-inline:2px;font-size:14px}
+#pbody .rang{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#pbody.in .rang button{font-size:13px;display:flex;align-items:center;gap:6px;padding-inline:7px}#pbody .rang i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #ffffff80}

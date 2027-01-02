@@ -1,60 +1,454 @@
 {
  "gps": {
-  "chap": "Chapga buriling.", "ong": "O'ngga buriling.", "orqa": "Orqaga buriling.", "togri": "To'g'ri yuring.",
-  "chap500": "Besh yuz metrdan keyin chapga buriling.", "chap300": "Uch yuz metrdan keyin chapga buriling.", "chap200": "Ikki yuz metrdan keyin chapga buriling.", "chap100": "Yuz metrdan keyin chapga buriling.",
-  "ong500": "Besh yuz metrdan keyin o'ngga buriling.", "ong300": "Uch yuz metrdan keyin o'ngga buriling.", "ong200": "Ikki yuz metrdan keyin o'ngga buriling.", "ong100": "Yuz metrdan keyin o'ngga buriling.",
-  "man300": "Manzilgacha uch yuz metr qoldi.", "man200": "Manzilgacha ikki yuz metr qoldi.", "man100": "Manzilgacha yuz metr qoldi.",
-  "keldik": "Manzilga yetib keldingiz.", "yol": "Yo'l chizildi, yo'lga chiqing.", "yangi": "Yangi buyurtma keldi. Yo'lovchini olib keting.",
-  "radar": "Oldinda radar bor, tezlikni pasaytiring.", "jarima": "Diqqat, sizga jarima yozildi.", "ketdi": "Yo'lovchi kuta olmadi, buyurtma bekor bo'ldi."
+  "chap": "Chapga buriling.",
+  "ong": "O'ngga buriling.",
+  "orqa": "Orqaga buriling.",
+  "togri": "To'g'ri yuring.",
+  "chap500": "Besh yuz metrdan keyin chapga buriling.",
+  "chap300": "Uch yuz metrdan keyin chapga buriling.",
+  "chap200": "Ikki yuz metrdan keyin chapga buriling.",
+  "chap100": "Yuz metrdan keyin chapga buriling.",
+  "ong500": "Besh yuz metrdan keyin o'ngga buriling.",
+  "ong300": "Uch yuz metrdan keyin o'ngga buriling.",
+  "ong200": "Ikki yuz metrdan keyin o'ngga buriling.",
+  "ong100": "Yuz metrdan keyin o'ngga buriling.",
+  "man300": "Manzilgacha uch yuz metr qoldi.",
+  "man200": "Manzilgacha ikki yuz metr qoldi.",
+  "man100": "Manzilgacha yuz metr qoldi.",
+  "keldik": "Manzilga yetib keldingiz.",
+  "yol": "Yo'l chizildi, yo'lga chiqing.",
+  "yangi": "Yangi buyurtma keldi. Yo'lovchini olib keting.",
+  "radar": "Oldinda radar bor, tezlikni pasaytiring.",
+  "jarima": "Diqqat, sizga jarima yozildi.",
+  "ketdi": "Yo'lovchi kuta olmadi, buyurtma bekor bo'ldi."
  },
  "poyga": {
-  "r3": "Uch!", "r2": "Ikki!", "r1": "Bir!", "ketdik": "Ketdik!", "orin1": "Tabriklayman! Siz birinchi o'rinni oldingiz!", "orin2": "Zo'r! Siz ikkinchi o'rinni oldingiz!", "orin3": "Yaxshi! Siz uchinchi o'rinni oldingiz!", "orin4": "Bu safar to'rtinchi o'rin. Yana urinib ko'ring!"
+  "r3": "Uch!",
+  "r2": "Ikki!",
+  "r1": "Bir!",
+  "ketdik": "Ketdik!",
+  "orin1": "Tabriklayman! Siz birinchi o'rinni oldingiz!",
+  "orin2": "Zo'r! Siz ikkinchi o'rinni oldingiz!",
+  "orin3": "Yaxshi! Siz uchinchi o'rinni oldingiz!",
+  "orin4": "Bu safar to'rtinchi o'rin. Yana urinib ko'ring!"
  },
  "manzil": {
-  "1-IDUM maktabi": "birinchi maktab", "Navruz bog‘chasi": "Navro'z bog'chasi", "Yoshlar bog‘i": "Yoshlar bog'i", "2-IDUM maktabi": "ikkinchi maktab", "Quvasoysement zavodi": "Quvasoy sement zavodi", "Shahar kasalxonasi": "shahar kasalxonasi", "1-maktab": "birinchi maktab", "90-maktab-internat": "to'qsoninchi maktab internat", "Sport maktabi": "sport maktabi", "29-maktab": "yigirma to'qqizinchi maktab", "4-maktab": "to'rtinchi maktab", "Kvars zavodi": "Kvars zavodi", "Texnikum": "texnikum", "24-maktab": "yigirma to'rtinchi maktab", "Temir yo‘l vokzali": "temir yo'l vokzali", "Wildberries punkti": "Vaylderbiz punkti", "Medikova stadioni": "Medikova stadioni", "Islom jome masjidi": "Islom jome masjidi", "Madaniyat markazi": "madaniyat markazi", "Shahar hokimligi": "shahar hokimligi"
+  "1-IDUM maktabi": "birinchi maktab",
+  "Navruz bog‘chasi": "Navro'z bog'chasi",
+  "Yoshlar bog‘i": "Yoshlar bog'i",
+  "2-IDUM maktabi": "ikkinchi maktab",
+  "Quvasoysement zavodi": "Quvasoy sement zavodi",
+  "Shahar kasalxonasi": "shahar kasalxonasi",
+  "1-maktab": "birinchi maktab",
+  "90-maktab-internat": "to'qsoninchi maktab internat",
+  "Sport maktabi": "sport maktabi",
+  "29-maktab": "yigirma to'qqizinchi maktab",
+  "4-maktab": "to'rtinchi maktab",
+  "Kvars zavodi": "Kvars zavodi",
+  "Texnikum": "texnikum",
+  "24-maktab": "yigirma to'rtinchi maktab",
+  "Temir yo‘l vokzali": "temir yo'l vokzali",
+  "Wildberries punkti": "Vaylderbiz punkti",
+  "Medikova stadioni": "Medikova stadioni",
+  "Islom jome masjidi": "Islom jome masjidi",
+  "Madaniyat markazi": "madaniyat markazi",
+  "Shahar hokimligi": "shahar hokimligi"
  },
- "kocha": ["Alisher Navoiy ko‘chasi", "Mustaqillik ko‘chasi", "A. Azizov ko‘chasi", "Farg‘ona yo‘li", "Abdurahmon Jomiy ko‘chasi", "Abay ko‘chasi", "Sharof Rashidov ko‘chasi", "Ma’rifat ko‘chasi", "Akbarali Azizov ko‘chasi", "Bunyodkor ko‘chasi", "Al-Farg‘oniy ko‘chasi", "Abdulla Qodiriy ko‘chasi"],
- "yolovchi": { "salom1": "Assalomu alaykum! Qani, ketdik.", "salom2": "Salom, yaxshimisiz? Boraylik.", "salom3": "Assalomu alaykum! Tezroq boraylik, iltimos.", "rahmat": "Katta rahmat! Yaxshi boring." },
+ "kocha": [
+  "Alisher Navoiy ko‘chasi",
+  "Mustaqillik ko‘chasi",
+  "A. Azizov ko‘chasi",
+  "Farg‘ona yo‘li",
+  "Abdurahmon Jomiy ko‘chasi",
+  "Abay ko‘chasi",
+  "Sharof Rashidov ko‘chasi",
+  "Ma’rifat ko‘chasi",
+  "Akbarali Azizov ko‘chasi",
+  "Bunyodkor ko‘chasi",
+  "Al-Farg‘oniy ko‘chasi",
+  "Abdulla Qodiriy ko‘chasi"
+ ],
+ "yolovchi": {
+  "salom1": "Assalomu alaykum! Qani, ketdik.",
+  "salom2": "Salom, yaxshimisiz? Boraylik.",
+  "salom3": "Assalomu alaykum! Tezroq boraylik, iltimos.",
+  "rahmat": "Katta rahmat! Yaxshi boring."
+ },
  "hayot": {
-  "tez1": ["Assalomu alaykum! Yaxshimisiz? Tuzukmisiz?", "f1", "worried"],
-  "tez2": ["Boshingiz aylanmayaptimi? Qayeringiz og'riyapti?", "f1", "worried"],
-  "tez3": ["Bugun haftaning qaysi kuni? Eslaysizmi?", "f1", "curious"],
-  "tez4": ["Xavotir olmang, hozir shifoxonaga olib boramiz.", "f1", "friendly"],
-  "tez5": ["Xudoga shukur, tuzalib ketdingiz. Ehtiyot bo'lib yuring!", "f1", "friendly"],
-  "ypx1": ["Mashinani o'ng tomonga to'xtating!", "m1", "hurried"],
-  "ypx2": ["Assalomu alaykum! Yo'l patrul xizmati. Hujjatlaringizni ko'rsating.", "m1", "calm"],
-  "ypx3": ["Qoidani buzdingiz. Bayonnoma yozdim. Jarimani hozir to'laysizmi?", "m1", "calm"],
-  "ypx4": ["Oq yo'l! Ehtiyot bo'lib haydang.", "m1", "friendly"],
-  "ypx5": ["Nima bo'ldi, aka? Hech kimga zarar yetmadimi?", "m1", "worried"],
-  "gaz1": ["Gaz tugayapti. Metan shoxobchasiga boring.", "f1", ""],
-  "gaz2": ["Gaz tugadi.", "f1", ""],
-  "gaz3": ["Assalomu alaykum! To'ldirib beraymi?", "m1", "friendly"],
-  "gaz4": ["Gaz quyildi. Oq yo'l!", "m1", "friendly"],
-  "y_tek": ["Oddiy tekshiruv. Hujjatlaringizni ko'rsating.", "m1", "calm"],
-  "y_sabab": ["Qoidani buzdingiz, shuning uchun to'xtatdim. Hujjatlaringizni bering.", "m1", "calm"],
-  "y_uyda": ["Hujjatsiz haydash mumkin emas. Buni ham bayonnomaga yozaman.", "m1", "calm"],
-  "y_ogoh": ["Bu qonun talabi. Oxirgi marta so'rayapman, hujjatlaringizni bering.", "m1", "calm"],
-  "y_maydon": ["Unda mashinani jarima maydoniga olib boramiz.", "m1", "calm"],
-  "y_aldama": ["Aldamang, hamyoningizda pul bor ekan. To'laysizmi?", "m1", "calm"],
-  "y_pulyoq": ["Mayli, tushundim. Pul topganda telefondan to'laysiz.", "m1", "calm"],
-  "y_toladi": ["Rahmat, to'lov qabul qilindi. Endi qoidaga rioya qiling.", "m1", "friendly"],
-  "y_yetmadi": ["Pulingiz yetmadi. Qolganini keyin telefondan to'laysiz.", "m1", "calm"],
-  "y_keyin": ["Yaxshi, keyin to'laysiz. Lekin cho'zmang, chegirma tugab qoladi.", "m1", "calm"],
-  "y_nega": ["Nega to'lamaysiz? Jarima baribir bo'yningizda qoladi.", "m1", "calm"],
-  "y_kech": ["Mayli, bu safar ogohlantiraman. Ikkinchi marta jarima yozaman.", "m1", "friendly"],
-  "y_qoida": ["Kechirasiz, qoida hamma uchun bir xil.", "m1", "calm"],
-  "y_qarz": ["Sizda to'lanmagan jarimalar bor. Hozir to'laysizmi?", "m1", "calm"],
-  "y_joyida": ["Hujjatlaringiz joyida, rahmat.", "m1", "friendly"],
-  "y_ayb": ["Tan olganingiz yaxshi. Lekin bayonnoma yozishim kerak.", "m1", "calm"],
-  "y_kam": ["Kamerani ko'rdik, oraliq masofani siz saqlamagansiz.", "m1", "calm"],
-  "t_kerak": ["Bir daqiqa, avariya kuchli edi. Tekshirib qo'yay, maylimi?", "f1", "worried"],
-  "t_sog": ["Hammasi joyida ekan. Shifoxonaga borish shart emas.", "f1", "friendly"],
-  "t_qol": ["Qo'lingizni qimirlatib ko'ring. Qimirlayaptimi?", "f1", "worried"],
-  "t_bog": ["Suyak butun ekan. Qo'lingizni bog'lab qo'ydim.", "f1", "friendly"],
-  "t_sin": ["Qo'lingiz singan bo'lishi mumkin. Shifoxonaga boramiz.", "f1", "worried"],
-  "t_adash": ["Yo'q, adashdingiz. Boshingiz qattiq urilgan, shifoxonaga boramiz.", "f1", "worried"],
-  "t_togri": ["To'g'ri, xotirangiz joyida. Dori berdim, biroz dam oling.", "f1", "friendly"],
-  "t_xavf": ["Bu xavfli. Rostdan ham bormaysizmi?", "f1", "worried"],
-  "t_tilxat": ["Mayli, majburlay olmayman. Yomon bo'lsangiz, qo'ng'iroq qiling.", "f1", "friendly"]
+  "tez1": [
+   "Assalomu alaykum! Yaxshimisiz? Tuzukmisiz?",
+   "f1",
+   "worried"
+  ],
+  "tez2": [
+   "Boshingiz aylanmayaptimi? Qayeringiz og'riyapti?",
+   "f1",
+   "worried"
+  ],
+  "tez3": [
+   "Bugun haftaning qaysi kuni? Eslaysizmi?",
+   "f1",
+   "curious"
+  ],
+  "tez4": [
+   "Xavotir olmang, hozir shifoxonaga olib boramiz.",
+   "f1",
+   "friendly"
+  ],
+  "tez5": [
+   "Xudoga shukur, tuzalib ketdingiz. Ehtiyot bo'lib yuring!",
+   "f1",
+   "friendly"
+  ],
+  "ypx1": [
+   "Mashinani o'ng tomonga to'xtating!",
+   "m1",
+   "hurried"
+  ],
+  "ypx2": [
+   "Assalomu alaykum! Yo'l patrul xizmati. Hujjatlaringizni ko'rsating.",
+   "m1",
+   "calm"
+  ],
+  "ypx3": [
+   "Qoidani buzdingiz. Bayonnoma yozdim. Jarimani hozir to'laysizmi?",
+   "m1",
+   "calm"
+  ],
+  "ypx4": [
+   "Oq yo'l! Ehtiyot bo'lib haydang.",
+   "m1",
+   "friendly"
+  ],
+  "ypx5": [
+   "Nima bo'ldi, aka? Hech kimga zarar yetmadimi?",
+   "m1",
+   "worried"
+  ],
+  "gaz1": [
+   "Gaz tugayapti. Metan shoxobchasiga boring.",
+   "f1",
+   ""
+  ],
+  "gaz2": [
+   "Gaz tugadi.",
+   "f1",
+   ""
+  ],
+  "gaz3": [
+   "Assalomu alaykum! To'ldirib beraymi?",
+   "m1",
+   "friendly"
+  ],
+  "gaz4": [
+   "Gaz quyildi. Oq yo'l!",
+   "m1",
+   "friendly"
+  ],
+  "y_tek": [
+   "Oddiy tekshiruv. Hujjatlaringizni ko'rsating.",
+   "m1",
+   "calm"
+  ],
+  "y_sabab": [
+   "Qoidani buzdingiz, shuning uchun to'xtatdim. Hujjatlaringizni bering.",
+   "m1",
+   "calm"
+  ],
+  "y_uyda": [
+   "Hujjatsiz haydash mumkin emas. Buni ham bayonnomaga yozaman.",
+   "m1",
+   "calm"
+  ],
+  "y_ogoh": [
+   "Bu qonun talabi. Oxirgi marta so'rayapman, hujjatlaringizni bering.",
+   "m1",
+   "calm"
+  ],
+  "y_maydon": [
+   "Unda mashinani jarima maydoniga olib boramiz.",
+   "m1",
+   "calm"
+  ],
+  "y_aldama": [
+   "Aldamang, hamyoningizda pul bor ekan. To'laysizmi?",
+   "m1",
+   "calm"
+  ],
+  "y_pulyoq": [
+   "Mayli, tushundim. Pul topganda telefondan to'laysiz.",
+   "m1",
+   "calm"
+  ],
+  "y_toladi": [
+   "Rahmat, to'lov qabul qilindi. Endi qoidaga rioya qiling.",
+   "m1",
+   "friendly"
+  ],
+  "y_yetmadi": [
+   "Pulingiz yetmadi. Qolganini keyin telefondan to'laysiz.",
+   "m1",
+   "calm"
+  ],
+  "y_keyin": [
+   "Yaxshi, keyin to'laysiz. Lekin cho'zmang, chegirma tugab qoladi.",
+   "m1",
+   "calm"
+  ],
+  "y_nega": [
+   "Nega to'lamaysiz? Jarima baribir bo'yningizda qoladi.",
+   "m1",
+   "calm"
+  ],
+  "y_kech": [
+   "Mayli, bu safar ogohlantiraman. Ikkinchi marta jarima yozaman.",
+   "m1",
+   "friendly"
+  ],
+  "y_qoida": [
+   "Kechirasiz, qoida hamma uchun bir xil.",
+   "m1",
+   "calm"
+  ],
+  "y_qarz": [
+   "Sizda to'lanmagan jarimalar bor. Hozir to'laysizmi?",
+   "m1",
+   "calm"
+  ],
+  "y_joyida": [
+   "Hujjatlaringiz joyida, rahmat.",
+   "m1",
+   "friendly"
+  ],
+  "y_ayb": [
+   "Tan olganingiz yaxshi. Lekin bayonnoma yozishim kerak.",
+   "m1",
+   "calm"
+  ],
+  "y_kam": [
+   "Kamerani ko'rdik, oraliq masofani siz saqlamagansiz.",
+   "m1",
+   "calm"
+  ],
+  "t_kerak": [
+   "Bir daqiqa, avariya kuchli edi. Tekshirib qo'yay, maylimi?",
+   "f1",
+   "worried"
+  ],
+  "t_sog": [
+   "Hammasi joyida ekan. Shifoxonaga borish shart emas.",
+   "f1",
+   "friendly"
+  ],
+  "t_qol": [
+   "Qo'lingizni qimirlatib ko'ring. Qimirlayaptimi?",
+   "f1",
+   "worried"
+  ],
+  "t_bog": [
+   "Suyak butun ekan. Qo'lingizni bog'lab qo'ydim.",
+   "f1",
+   "friendly"
+  ],
+  "t_sin": [
+   "Qo'lingiz singan bo'lishi mumkin. Shifoxonaga boramiz.",
+   "f1",
+   "worried"
+  ],
+  "t_adash": [
+   "Yo'q, adashdingiz. Boshingiz qattiq urilgan, shifoxonaga boramiz.",
+   "f1",
+   "worried"
+  ],
+  "t_togri": [
+   "To'g'ri, xotirangiz joyida. Dori berdim, biroz dam oling.",
+   "f1",
+   "friendly"
+  ],
+  "t_xavf": [
+   "Bu xavfli. Rostdan ham bormaysizmi?",
+   "f1",
+   "worried"
+  ],
+  "t_tilxat": [
+   "Mayli, majburlay olmayman. Yomon bo'lsangiz, qo'ng'iroq qiling.",
+   "f1",
+   "friendly"
+  ],
+  "pt_fargona": [
+   "Farg'onaga, Farg'onaga! Bir kishi qoldi!",
+   "m1",
+   "hurried"
+  ],
+  "pt_pakana": [
+   "Shu yerga, shu yerga! Pakanaga ketamiz!",
+   "m1",
+   "hurried"
+  ],
+  "pt_toshkent": [
+   "Toshkentga, Toshkentga! Kelinglar!",
+   "m1",
+   "hurried"
+  ],
+  "pt_bobur": [
+   "Mirzalar, Bobur, stansiya! Hozir ketamiz!",
+   "m1",
+   "hurried"
+  ],
+  "pt_joy": [
+   "Aka, mashinada joy bormi?",
+   "f1",
+   "curious"
+  ],
+  "pt_ket": [
+   "Mashina to'ldi, oq yo'l! Ketdik!",
+   "m1",
+   "friendly"
+  ],
+  "pt_rahmat": [
+   "Xudoga shukur, yetib keldik. Katta rahmat!",
+   "f1",
+   "friendly"
+  ],
+  "ty_bosh": [
+   "Mashina juda chiroyli bezatilibdi! Kortejning boshida siz ketasiz.",
+   "m1",
+   "friendly"
+  ],
+  "ty_orqa": [
+   "Siz boshdagi mashinaning orqasidan yuring, ortda qolmang.",
+   "m1",
+   "friendly"
+  ],
+  "ty_signal": [
+   "Signal chaling, hamma bilsin! Bugun to'y!",
+   "m1",
+   "friendly"
+  ],
+  "ty_baxt": [
+   "Keldik! Yoshlar baxtli bo'lsin! Mana, choychaqangiz.",
+   "m1",
+   "friendly"
+  ],
+  "hb_saflan": [
+   "Bo'linma, saflan!",
+   "m1",
+   "hurried"
+  ],
+  "hb_rostlan": [
+   "Rostlan!",
+   "m1",
+   "hurried"
+  ],
+  "hb_erkin": [
+   "Erkin tur!",
+   "m1",
+   "hurried"
+  ],
+  "hb_ong": [
+   "O'ngga burilish!",
+   "m1",
+   "hurried"
+  ],
+  "hb_chap": [
+   "Chapga burilish!",
+   "m1",
+   "hurried"
+  ],
+  "hb_orqa": [
+   "Orqaga burilish!",
+   "m1",
+   "hurried"
+  ],
+  "hb_qadam": [
+   "Qadam bos!",
+   "m1",
+   "hurried"
+  ],
+  "hb_toxta": [
+   "Bo'linma, to'xta!",
+   "m1",
+   "hurried"
+  ],
+  "hb_yig": [
+   "Qurolni qismlarga ajrating va qayta yig'ing. Vaqt ketdi!",
+   "m1",
+   "hurried"
+  ],
+  "hb_ot": [
+   "O't oching!",
+   "m1",
+   "hurried"
+  ],
+  "hb_ototxta": [
+   "Otishni to'xtating!",
+   "m1",
+   "hurried"
+  ],
+  "hb_barakalla": [
+   "Barakalla, askar! Zo'r natija!",
+   "m1",
+   "friendly"
+  ],
+  "hb_yana": [
+   "Bo'lmadi, askar. Yana bir marta!",
+   "m1",
+   "calm"
+  ],
+  "hb_xizmat": [
+   "O'zbekiston Respublikasiga xizmat qilaman!",
+   "m1",
+   "hurried"
+  ],
+  "ml_chaqiruv": [
+   "Markaz gapiradi. Yaqin atrofda qonunbuzar mashina bor, to'xtating.",
+   "f1",
+   "hurried"
+  ],
+  "ml_toxta": [
+   "Mashinani to'xtating! Ichki ishlar xodimi!",
+   "m1",
+   "hurried"
+  ],
+  "ml_ushla": [
+   "Qo'lga tushdi! Yaxshi ish, serjant.",
+   "f1",
+   "friendly"
+  ],
+  "td_chaqiruv": [
+   "Markaz gapiradi. Bemorning ahvoli og'ir, tezroq yetib boring.",
+   "f1",
+   "hurried"
+  ],
+  "td_yordam": [
+   "Doktor, tezroq, yordam bering!",
+   "f1",
+   "worried"
+  ],
+  "td_rahmat": [
+   "Rahmat sizga, doktor! Hayotimni saqlab qoldingiz.",
+   "m1",
+   "friendly"
+  ],
+  "av_eshik": [
+   "Ehtiyot bo'ling, eshiklar yopiladi.",
+   "f1",
+   "calm"
+  ],
+  "av_bekat": [
+   "Bekatga yetib keldik.",
+   "f1",
+   "calm"
+  ],
+  "uc_uch": [
+   "Kuvasay minorasi: uchishga ruxsat beriladi. Oq yo'l!",
+   "f1",
+   "calm"
+  ],
+  "uc_qon": [
+   "Kuvasay minorasi: qo'nishga ruxsat beriladi.",
+   "f1",
+   "calm"
+  ]
  }
 }
