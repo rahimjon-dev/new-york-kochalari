@@ -44,7 +44,7 @@ class Xodim {
     const dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz), D = Math.hypot(x - this.x, z - this.z); if (D < .25) { this.v = 0; return true; } this.v += clamp(Math.min(v, D * 2.5 + .6) - this.v, -9 * dt, 6 * dt); const q = Math.min(d, this.v * dt); if (d > .01) { this.x += dx / d * q; this.z += dz / d * q; this.h += angDiff(Math.atan2(dx, dz), this.h) * Math.min(1, dt * 9); } return false;
   }
   qara(x, z, dt) { this.v = 0; this.h += angDiff(Math.atan2(x - this.x, z - this.z), this.h) * Math.min(1, dt * 7); }
-  chiz(dt, y) { if (!this.on) return; if (Piyoda.on) { const C = Piyoda.clip[Piyoda.ayol(this.id) ? 1 : 0], v = this.v; this.ph += v > .15 ? v * dt / (v > 2.6 ? C.run.s : C.walk.s) : dt / C.idle.d; } Piyoda.set(this.k, TR(this.x, y(this.x, this.z), this.z, this.h), Piyoda.V[this.id] ? this.id : this.id === 17 ? 11 : 3, this.v < .15 ? 0 : this.v, this.ph, this.v < .15 ? this.pz : 0); }
+  chiz(dt, y) { if (!this.on) return; if (this.yot && Piyoda.on) { Piyoda.set(this.k, TR(this.x, y(this.x, this.z) + .14, this.z, this.h).multiply(new T.Matrix4().makeRotationX(-Math.PI / 2)), this.id, 0, 0, 'saf'); return; } if (Piyoda.on) { const C = Piyoda.clip[Piyoda.ayol(this.id) ? 1 : 0], v = this.v; this.ph += v > .15 ? v * dt / (v > 2.6 ? C.run.s : C.walk.s) : dt / C.idle.d; } Piyoda.set(this.k, TR(this.x, y(this.x, this.z), this.z, this.h), Piyoda.V[this.id] ? this.id : this.id === 17 ? 11 : 3, this.v < .15 ? 0 : this.v, this.ph, this.v < .15 ? this.pz : 0); }
 }
 
 const Xizmat = {

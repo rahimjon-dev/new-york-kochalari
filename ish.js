@@ -19,6 +19,22 @@ const Ish = {
   // odam mashinaga o'tiradi: o'ziga yaqin eshikdan; w orqa (-.7) yoki old (.1) o'rindiq. O'tirib bo'lsa true
   otir(o, w, dt, v = 2.2) { const H = this.H, a = H.eshik(1, w), b = H.eshik(-1, w), d = q => Math.hypot(q[0] - o.x, q[1] - o.z), e = d(a) < d(b) ? a : b; o.ot = (o.ot || 0) + dt; if (!o.bor(e[0], e[1], dt, v, this.tosiq()) && o.ot < 4 + 9 * (d(e) > 3)) return false; o.ot = 0; H.shovqin(); return true; },
   get tana() { const o = this.on; return !!(o && o.tana && Piyoda.V[o.tana]); }, get qul() { return !!(this.on && this.on.qul); },
+  // xizmat mashinasi: ish tugagach, o'yinchining o'z mashinasi qaytadi
+  xm: null, sir: false, sT: 0, sN: 0,
+  xmash(id) { const H = this.H, old = H.car().id; this.xm = old; H.setCar(id); H.P.vx = H.P.vz = H.P.sp = 0; return () => { this.xm = null; this.sir = false; H.setCar(old); H.camCut(); }; },
+  // formadagi o'yinchi: piyoda paytida qahramon o'rniga chiziladi
+  forma(m, dt) { const H = this.H, W = H.W; if (H.foot() && this.tana) { Object.assign(m, { x: W.x, z: W.z, h: W.h, v: Math.abs(W.sp), on: true }); m.chiz(dt, () => W.y); } else Piyoda.hide(m.k); },
+  // xizmatdagi sirena: ovoz, oldindagi mashinalar yo'l beradi, YPX to'xtatmaydi
+  sirena(dt, tz) {
+    const H = this.H, P = H.P; Xizmat.ypxT = Math.max(Xizmat.ypxT, 6); Xizmat.tekT = Math.max(Xizmat.tekT, 6); Rules.mute = true; if (!this.sir) return; if (!H.foot() && P.sp > 2) for (const c of Traffic.cars) { if (!c.e || c.mode || c.wreck > 0 || c.ovt) continue; const dx = c.x - P.x, dz = c.z - P.z, d = Math.hypot(dx, dz); if (d < 52 && dx * Math.sin(P.h) + dz * Math.cos(P.h) > -6) { const t = c.e.w / 2 - DIM[c.t][1] - .2; if (t > c.of - .2) { c.rem = Math.max(c.rem, 2); c.ot = Math.max(c.ot, t); } } }
+    this.sT -= dt; if (this.sT <= 0 && H.oyin()) { this.sT = .46; this.sN ^= 1; H.tone(this.sN ? (tz ? 940 : 760) : (tz ? 700 : 540), .44, H.foot() ? .025 : .055, 'triangle'); }
+  },
+  // harakatdagi nishon: belgi har kadr yuradi, yo'l esa vaqti-vaqti bilan qayta chiziladi
+  jonli(m, nom, dt) { const o = this.on; let n = o.nish; this.jT = (this.jT || 0) - dt; if (!n || !n.jonli || n.name !== nom || this.jT <= 0) { this.jT = 2.5; n = o.nish = this.H.spotAt(m.x, m.z); n.jonli = 1; n.name = nom; } n.x = m.x; n.z = m.z; },
+  sirT: () => [Ish.sir ? 'Sirenani o‘chirish' : 'Sirenani yoqish', () => { Ish.sir = !Ish.sir; }, 1],
+  // shahar ichidagi tasodifiy yo'l cheti: a dan r0..r1 masofada, ko'cha toifasi c dan kichik
+  nuqta(a, r0, r1, c = 4) { const H = this.H; for (let k = 0; k < 80; k++) { const q = Math.random() * 6.283, r = lerp(r0, r1, Math.random()), s = H.spotAt(a.x + Math.cos(q) * r, a.z + Math.sin(q) * r), d = Math.hypot(s.x - a.x, s.z - a.z); if (d < r0 * .8 || d > r1 * 1.1 || s.pr.e.c >= c || s.pr.e.len < 30) continue; const p = this.qator(s, 0); if (H.bosh(p[0], p[1], .8)) return s; } return null; },
+  unvon(L, n) { let u = L[0][1]; for (const q of L) if (n >= q[0]) u = q[1]; return u; },
   // joy tugmasi: yaqindagi joyga qarab (bank, ustaxona, pitak ...)
   amal() { const o = this.on && this.on.amal && this.on.amal(); if (o) return o; if (this.on && !this.on.yengil) return null; const H = this.H, A = H.A(); let b = null, bd = 1e9; for (const j of this.J) { const d = Math.hypot(j.x - A.x, j.z - A.z); if (d < j.r && d < bd && (!j.ok || j.ok())) { bd = d; b = j; } } return b && [b.nom, b.f]; },
   joy(x, z, r, nom, f, ok) { this.J.push({ x, z, r, nom, f, ok }); },

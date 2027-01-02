@@ -276,6 +276,10 @@ const GARAGE = [
   { id: 'police', name: 'YHXB Malibu', note: 'Sirenali', spec: 'malibu', no: ['P 091', 'PA'], base: 0xf3f4f5, fin: 'gloss', vmax: 60, acc: 14.5, grip: 9.2 },
   { id: 'sport', name: 'Sport kupe', note: 'Eng tez', spec: 'sport', no: ['S 001', 'SS'], base: 0xc8101a, fin: 'metal', vmax: 66, acc: 16.5, grip: 8.8 }
 ];
+// Xizmat mashinalari: garajda ko'rinmaydi, faqat ish paytida beriladi
+const MAXSUS = [
+  { id: 'tez', name: 'Tez yordam', spec: 'damas', max: 1, no: ['T 103', 'TY'], base: 0xf6f7f8, fin: 'gloss', vmax: 40, acc: 10.5, grip: 7.6 }
+];
 // Avtomobil lagi: rang qatlami + metall zarrachalar + qiya qarashda o'zgaruvchi tus + shaffof lak
 const FINISH = {
   gloss: { name: 'Yaltiroq', metal: 0, rough: .45, coat: 1, coatR: .03, flake: 0, flop: 0 },
@@ -382,9 +386,10 @@ function buildPlayerCar(c, mats) {
     const eg = new T.ExtrudeGeometry(sh, { depth: .78, bevelThickness: .03, bevelSize: .015, bevelSegments: 5, curveSegments: 14 }); eg.translate(0, 0, -.39); eg.rotateY(Math.PI / 2); const lamp = new T.Mesh(eg, new T.MeshBasicMaterial({ color: 0xffeaa0 })); lamp.position.set(0, s.H + .01, -.4); lamp.scale.set(.66, .86, .8); lamp.castShadow = true; body.add(lamp);
     for (const q of [1, -1]) { const f = new T.Mesh(new T.PlaneGeometry(.46, .13), new T.MeshBasicMaterial({ map: t })); f.position.set(0, s.H + .088, -.4 + q * .114); f.rotation.set(-q * .21, q > 0 ? 0 : Math.PI, 0, 'YXZ'); f.rotation.x = -.21; body.add(f); }
   }
-  if (c.id === 'police') {
-    const ty = md ? 1.42 : s.H;
-    decal(-.98, .98, .54, .78, 768, 94, (x, w, h) => { x.fillStyle = '#0a47a8'; x.fillRect(0, 76, w, 12); x.font = '900 74px Overpass,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('YHXB', w * .36, 42); });
+  if (c.id === 'tez') { const xoch = (x, a, b, r) => { x.fillStyle = '#d4141c'; x.fillRect(a - r, b - r / 3, r * 2, r * 2 / 3); x.fillRect(a - r / 3, b - r, r * 2 / 3, r * 2); }; decal(-1.5, .25, .66, 1.02, 768, 158, (x, w, h) => { x.fillStyle = '#d4141c'; x.fillRect(0, 118, w, 30); x.font = '900 82px Overpass,Arial'; x.textBaseline = 'middle'; x.fillText('103', 20, 58); x.fillStyle = '#123f9c'; x.font = '900 62px Overpass,Arial'; x.fillText('TEZ YORDAM', 200, 60); xoch(x, 690, 56, 46); }); }
+  if (c.id === 'police' || c.id === 'tez') {
+    const ty = c.id === 'tez' ? s.H - .01 : md ? 1.42 : s.H;
+    if (c.id === 'police') decal(-.98, .98, .54, .78, 768, 94, (x, w, h) => { x.fillStyle = '#0a47a8'; x.fillRect(0, 76, w, 12); x.font = '900 74px Overpass,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('YHXB', w * .36, 42); });
     const bar = new T.SphereGeometry(1, 28, 18), R = new T.Mesh(bar, new T.MeshBasicMaterial({ color: 0xff2020 })), B = new T.Mesh(bar, new T.MeshBasicMaterial({ color: 0x2050ff })); for (const [m, q] of [[R, 1], [B, -1]]) { m.scale.set(.27, .065, .12); m.position.set(q * .27, ty + .06, -.36); body.add(m); } const base = new T.Mesh(new T.BoxGeometry(1.06, .03, .2), trim); base.position.set(0, ty + .012, -.36); body.add(base); siren = [R, B];
   }
   const wheels = [];

@@ -1,6 +1,6 @@
 // Telefonda o'yin doim yonboshlab ochiladi: tik ushlansa, oyna 90 daraja buriladi
 {
-  const FAYL = ['three.min', 'util', 'cars', 'zarra', 'avariya', 'asfalt', 'wet', 'osmon', 'soya', 'qor', 'hajm', 'iz', 'rang', 'fx', 'hud', 'odam', 'poza', 'piyoda', 'man', 'life', 'ovoz', 'faoliyat', 'soat', 'quvasoy', 'hudud', 'yer', 'land', 'belgi', 'joylar', 'net', 'deraza', 'nusxa', 'bolak', 'bino', 'qism', 'city', 'traffic', 'olomon', 'mintaqa', 'xizmat', 'gaz', 'velo', 'boshqar', 'radio', 'ish', 'pitak', 'toy', 'tyun', 'bank', 'biznes', 'harbiy', 'game'], touch = matchMedia('(pointer:coarse)').matches;
+  const FAYL = ['three.min', 'util', 'cars', 'zarra', 'avariya', 'asfalt', 'wet', 'osmon', 'soya', 'qor', 'hajm', 'iz', 'rang', 'fx', 'hud', 'odam', 'poza', 'piyoda', 'man', 'life', 'ovoz', 'faoliyat', 'soat', 'quvasoy', 'hudud', 'yer', 'land', 'belgi', 'joylar', 'net', 'deraza', 'nusxa', 'bolak', 'bino', 'qism', 'city', 'traffic', 'olomon', 'mintaqa', 'xizmat', 'gaz', 'velo', 'boshqar', 'radio', 'ish', 'pitak', 'toy', 'tyun', 'bank', 'biznes', 'harbiy', 'militsiya', 'shifokor', 'game'], touch = matchMedia('(pointer:coarse)').matches;
   let ichki = false; try { ichki = parent !== window && !!parent.yonbosh; } catch { }
   if (touch && !ichki) {
     document.body.className = 'qobiq'; const D = document.documentElement;
