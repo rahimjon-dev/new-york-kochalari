@@ -18,6 +18,7 @@ const Ish = {
   get nish() { return this.on ? this.on.nish || null : null; },
   // odam mashinaga o'tiradi: o'ziga yaqin eshikdan; w orqa (-.7) yoki old (.1) o'rindiq. O'tirib bo'lsa true
   otir(o, w, dt, v = 2.2) { const H = this.H, a = H.eshik(1, w), b = H.eshik(-1, w), d = q => Math.hypot(q[0] - o.x, q[1] - o.z), e = d(a) < d(b) ? a : b; o.ot = (o.ot || 0) + dt; if (!o.bor(e[0], e[1], dt, v, this.tosiq()) && o.ot < 4 + 9 * (d(e) > 3)) return false; o.ot = 0; H.shovqin(); return true; },
+  get tana() { const o = this.on; return !!(o && o.tana && Piyoda.V[o.tana]); }, get qul() { return !!(this.on && this.on.qul); },
   // joy tugmasi: yaqindagi joyga qarab (bank, ustaxona, pitak ...)
   amal() { const o = this.on && this.on.amal && this.on.amal(); if (o) return o; if (this.on && !this.on.yengil) return null; const H = this.H, A = H.A(); let b = null, bd = 1e9; for (const j of this.J) { const d = Math.hypot(j.x - A.x, j.z - A.z); if (d < j.r && d < bd && (!j.ok || j.ok())) { bd = d; b = j; } } return b && [b.nom, b.f]; },
   joy(x, z, r, nom, f, ok) { this.J.push({ x, z, r, nom, f, ok }); },

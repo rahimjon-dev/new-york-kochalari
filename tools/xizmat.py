@@ -24,7 +24,7 @@ def askar(at,chp):
     k=768/620;B=lambda *b:tuple(int(v*k) for v in b)
     def yop(im,d,a): w,h=d[2]-d[0],d[3]-d[1];im.paste(im.crop((a[0],a[1],a[0]+w,a[1]+h)),d[:2])
     for d,a in chp: yop(at,B(*d),B(*a))
-    H=at.crop((768,0,1280,512));yop(H,(430,294,492,314),(330,322));at.paste(H,(768,0))
+    H=at.crop((768,0,1280,512));yop(H,(428,290,494,318),(224,424));at.paste(H,(768,0))
     q=np.asarray(at).astype('f4').copy();c=q[...,:3];mx,mn=c.max(-1),c.min(-1);st=(mx-mn)/(mx+1);m=((st<.2)&(mx>18)).astype('f4');
     for a,b,e,h in((15,292,192,357),(576,292,752,357),(186,540,330,768),(440,540,590,768)): z=gaussian_filter(((c[b:h,a:e,0]-c[b:h,a:e,2])>15).astype('f4'),3);z=np.clip(z*2.2-.3,0,1);m[b:h,a:e]*=1-z;q[b:h,a:e,:3]*=(1-.64*z)[...,None] # etik qoraroq
     c=q[...,:3]

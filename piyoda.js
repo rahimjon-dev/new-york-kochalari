@@ -1,9 +1,9 @@
 // Ko'chadagi odamlar: tayyor modellar, suyak harakati videokartada hisoblanadi (Microsoft Rocketbox, MIT)
 const Piyoda = {
-  N: 16, XIZ: [16, 17, 18], on: false, V: [], st: [], fr: 0, AYOL: 10, // 10 dan boshlab ayollar
+  N: 16, XIZ: [16, 17, 18], yk: {}, on: false, V: [], st: [], fr: 0, AYOL: 10, // 10 dan boshlab ayollar
   R: { idle: [0, 64], walk: [64, 40], run: [104, 24] }, B: 52,
   async load(scene) {
-    const [M, F] = await Promise.all([Odam.rig('m'), Odam.rig('f')]), W = this.B * 3, H = 256, D = new Float32Array(W * H * 4); [M, F].forEach((r, g) => this.bake(r, D, W, g * 128));
+    const [M, F] = await Promise.all([Odam.rig('m'), Odam.rig('f')]), W = this.B * 3, H = Poza.H, D = new Float32Array(W * H * 4); [M, F].forEach((r, g) => this.bake(r, D, W, g * 128)); Poza.bake(M, D, W);
     const at = new T.DataTexture(D, W, H, T.RGBAFormat, T.FloatType); at.needsUpdate = true; this.clip = [M, F].map(r => r.clip); this.U = { aT: { value: at } };
     const one = async i => {
       const [b, im] = await Promise.all([fetch(Odam.U + 'p' + i + '.bin').then(r => { if (!r.ok) throw Error('p' + i); return r.arrayBuffer(); }), Odam.img('p' + i + '.webp')]), l = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))), o = 4 + l, tx = Odam.tex(im); tx.generateMipmaps = true; tx.minFilter = T.LinearMipmapLinearFilter;
@@ -16,6 +16,7 @@ const Piyoda = {
     };
     // bittadan qo'shiladi, internet sekin bo'lsa ham o'yin to'xtab qolmaydi
     for (let i = 0; i < this.N; i += 4) (await Promise.all([0, 1, 2, 3].map(j => one(i + j)))).forEach((v, j) => this.V[i + j] = v); this.on = true;
+    this.yukla = i => this.V[i] ? Promise.resolve() : this.yk[i] || (this.yk[i] = one(i).then(v => this.V[i] = v)); // askarlar faqat kerak bo'lganda
     for (const i of this.XIZ) this.V[i] = await one(i); // shifokorlar va YPX inspektori
   },
   ayol(id) { return id >= this.AYOL && id < this.N || id === 17; },
@@ -29,19 +30,19 @@ const Piyoda = {
     m.onBeforeCompile = s => {
       s.uniforms.aT = this.U.aT; const K = 'mat4 sk=skM();'; let v = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec4 sI;attribute vec4 sW;attribute vec3 iA;uniform sampler2D aT;
-vec4 aR(float b,float r,float y){return texture2D(aT,vec2((b*3.+r+.5)/${this.B * 3}.,(y+.5)/256.));}
+vec4 aR(float b,float r,float y){return texture2D(aT,vec2((b*3.+r+.5)/${this.B * 3}.,(y+.5)/${Poza.H}.));}
 mat4 skM(){vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int i=0;i<3;i++){float w=sW[i],k=sI[i];if(w>0.){a+=w*mix(aR(k,0.,iA.x),aR(k,0.,iA.y),iA.z);b+=w*mix(aR(k,1.,iA.x),aR(k,1.,iA.y),iA.z);c+=w*mix(aR(k,2.,iA.x),aR(k,2.,iA.y),iA.z);}}float s=1./max(.001,sW.x+sW.y+sW.z);a*=s;b*=s;c*=s;return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}`);
       v = m.isMeshDepthMaterial ? v.replace('#include <begin_vertex>', K + 'vec3 transformed=(sk*vec4(position,1.)).xyz;') : v.replace('#include <beginnormal_vertex>', K + 'vec3 objectNormal=mat3(sk)*normal;').replace('#include <begin_vertex>', 'vec3 transformed=(sk*vec4(position,1.)).xyz;'); s.vertexShader = v;
     }; m.customProgramCacheKey = () => 'piyoda' + !!m.isMeshDepthMaterial; return m;
   },
   // k-odam holati; v tezlik, ph qadam fazasi 0..1 (idle da sekund)
-  set(k, mt, id, v, ph) { const s = this.st[k] || (this.st[k] = { m: new T.Matrix4() }); s.m.copy(mt); s.id = id; s.v = v; s.ph = ph; s.on = true; },
+  set(k, mt, id, v, ph, pz) { const s = this.st[k] || (this.st[k] = { m: new T.Matrix4() }); s.m.copy(mt); s.id = id; s.v = v; s.ph = ph; s.on = true; s.pz = pz && !this.ayol(id) ? Poza.BOSH + Poza.N[pz] : 0; },
   hide(k) { if (this.st[k]) this.st[k].on = false; },
   flush(cam, low) {
     if (!this.on) return; for (const v of this.V) if (v) for (const m of v) m.count = 0; const c = cam.position, near = low ? 11 : 17;
     for (const s of this.st) {
       if (!s || !s.on) continue; const e = s.m.elements, dx = e[12] - c.x, dz = e[14] - c.z, D = Math.hypot(dx, dz); if (D > (low ? 95 : 140) || (D > 14 && !Cull.see(e[12], e[14], 2))) continue; const V = this.V[s.id]; if (!V) continue; let m = V[D < near ? 0 : 1]; if (m.count >= m.instanceMatrix.count) m = V[1]; if (m.count >= m.instanceMatrix.count) continue;
-      const g = this.ayol(s.id) ? 128 : 0, k = s.v < .15 ? 'idle' : s.v < 2.6 ? 'walk' : 'run', [o, n] = this.R[k], t = ((s.ph % 1) + 1) % 1 * n, a = Math.floor(t) % n, i = m.count++; m.instanceMatrix.array.set(e, i * 16); m.geometry.attributes.iA.setXYZ(i, g + o + a, g + o + (a + 1) % n, t - Math.floor(t));
+      const g = this.ayol(s.id) ? 128 : 0, k = s.v < .15 ? 'idle' : s.v < 2.6 ? 'walk' : 'run', [o, n] = this.R[k], t = ((s.ph % 1) + 1) % 1 * n, a = Math.floor(t) % n, i = m.count++; m.instanceMatrix.array.set(e, i * 16); if (s.pz) { m.geometry.attributes.iA.setXYZ(i, s.pz, s.pz, 0); continue; } m.geometry.attributes.iA.setXYZ(i, g + o + a, g + o + (a + 1) % n, t - Math.floor(t));
     }
     for (const v of this.V) if (v) for (const m of v) { m.visible = m.count > 0; if (m.visible) { qis(m.count, m.instanceMatrix, m.geometry.attributes.iA); } }
   }
