@@ -16,7 +16,7 @@ const Olomon = {
   voqea(x, z, imp) { if (!this.E || imp > this.E.k || this.E.t < 6) this.E = { x, z, k: imp, t: 15, n: 0 }; },
   sach(x, z, v) { for (const p of Traffic.peds) { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d < 6.5 && p.qo <= 0) { p.qo = .9; p.qx = dx / (d || 1); p.qz = dz / (d || 1); } } },
   yul(ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / .9); for (let i = 1; i < n; i++) if (!this.bosh(ax + (bx - ax) * i / n, az + (bz - az) * i / n)) return false; return true; },
-  bosha(p) { if (p.J) { if (p.pt >= 0) p.J.o[p.pt] = 0; p.J.ol--; p.J = null; } p.pt = -1; p.e = null; },
+  bosha(p) { if (p.J) { if (p.pt >= 0) p.J.o[p.pt] = 0; p.J.ol--; p.J = null; } p.pt = -1; p.e = null; p.ks = 0; p.zb = null; },
   // k - joydagi bo'sh nuqta
   nuqta(p, far) { const j = p.J; for (let i = 0; i < 6; i++) { const k = Math.floor(Math.random() * j.pts.length), q = j.pts[k]; if (j.o[k] || (!far && !this.yul(p.bx, p.bz, q[0], q[1]))) continue; if (p.pt >= 0) j.o[p.pt] = 0; j.o[k] = 1; p.pt = k; return q; } return null; },
   step(dt, time, P, sp, R) {
@@ -56,7 +56,7 @@ const Olomon = {
       if (p.jump > 0) p.jump -= dt; const ox = p.x, oz = p.z; p.x = p.bx + p.px; p.z = p.bz + p.pz; if (yol1) yol.push(p);
       // tezlik va yo'nalish haqiqiy siljishdan olinadi
       const mx = p.x - ox, mz = p.z - oz, mv = dt > 0 ? Math.hypot(mx, mz) / dt : 0; if (mv < 9) p.cv += (mv - p.cv) * Math.min(1, dt * 9); v0 = p.cv; const H0 = v0 > .45 && mv < 9 && mv > .2 ? Math.atan2(mx, mz) : fh === null ? p.hh : fh; if (p.hh === undefined || mv >= 9) p.hh = H0 || 0; else if (H0 !== undefined) p.hh += angDiff(H0, p.hh) * Math.min(1, dt * 6); p.h = p.hh;
-      let y = p.J || p.V ? p.y : p.ks && Math.abs(p.lat) < p.e.w / 2 + .1 || yol1 ? 0 : p.mj ? .15 : 0; if (p.J || p.V || v0 > 2.4) { if (p.yt === undefined || (p.yt -= dt) < 0) { p.yt = .4 + Math.random() * .2; p.yg = Math.max(-.035, Jism.yer(p.x, p.z)); } y = p.yg; } if (y === undefined) y = 0; p.y = p.y === undefined ? y : p.y + (y - p.y) * Math.min(1, dt * 9);
+      let y = p.J || p.V ? p.y : p.ks && p.e && Math.abs(p.lat) < p.e.w / 2 + .1 || yol1 ? 0 : p.mj ? .15 : 0; if (p.J || p.V || v0 > 2.4) { if (p.yt === undefined || (p.yt -= dt) < 0) { p.yt = .4 + Math.random() * .2; p.yg = Math.max(-.035, Jism.yer(p.x, p.z)); } y = p.yg; } if (y === undefined) y = 0; p.y = p.y === undefined ? y : p.y + (y - p.y) * Math.min(1, dt * 9);
       const on = Piyoda.on, j = on ? 0 : p.jump > 0 ? Math.sin((.5 - p.jump) / .5 * Math.PI) * .6 : 0, sw = v0 > .2 ? Math.sin(time * v0 * 5 + p.ph) : 0; if (on) { const C = Piyoda.clip[p.id >= Piyoda.AYOL ? 1 : 0], v = p.jump > 0 ? 3 : v0 < .18 ? 0 : v0; p.cy += v ? v * dt / ((v > 2.6 ? C.run.s : C.walk.s) * p.sc) : dt / C.idle.d; T0.pv = v; T0.pc = p.cy; }
       if (Math.hypot(p.x - Cull.v[0], p.z - Cull.v[1]) < 3.4) T0.setPed(k, 0, -50, 0, 0, 0, .001); else T0.setPed(k, p.x, p.y + j, p.z, p.hh, sw * .55, p.sc); // kamera oldini to'smasin
     }

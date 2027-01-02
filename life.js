@@ -2,7 +2,7 @@
 const Rules = {
   on: true, mute: false, plate: null, sek: 0, cd: {}, left: null, lk: '', wr: 0, op: 0, wk: 0, lim: 0, T: 0,
   // o'yin ichidagi summalar: haqiqiy jarimalar nisbatida, lekin ancha kichik
-  SUM: { s1: 5000, s2: 25000, s3: 45000, red: 5000, opp: 15000, one: 15000, walk: 5000, nomer: 8000, tez: 20000, avar: 10000, qoch: 30000 },
+  SUM: { s1: 5000, s2: 25000, s3: 45000, red: 5000, opp: 15000, one: 15000, walk: 5000, nomer: 8000, tez: 20000, avar: 10000, qoch: 30000, hujjat: 10000, maydon: 20000 },
   check(dt, P, half, time, give) {
     const q = Net.proj(P.x, P.z, 40); if (!q || q.d > q.e.w / 2 + 3.2) { this.lim = 0; this.left = null; this.wr = this.op = this.wk = 0; return; }
     const e = q.e, a = Net.pos(e, 1, q.s, 0), al = Math.cos(angDiff(a[2], P.h)), d = al >= 0 ? 1 : -1, v = P.sp * 3.6, off = ((P.x - a[0]) * -Math.cos(a[2]) + (P.z - a[1]) * Math.sin(a[2])) * d; this.lim = e.lim; const lk = e.i + ':' + d, s = d > 0 ? q.s : e.len - q.s, t1 = d > 0 ? e.t1 : e.t0, t0 = d > 0 ? e.t0 : e.t1, n = Net.N[d > 0 ? e.b : e.a], left = e.len - (n.sig ? e.st[d > 0 ? 1 : 0] - .2 : t1) - s - half, tz = Belgi.oldda(e, d, s + half, time), tg = tz ? tz[0] + .4 : 99; this.warn = 0;
@@ -46,7 +46,7 @@ const Phone = G => {
     get open() { return open; }, due, sum: () => due().reduce((a, f) => a + price(f), 0), hammasi() { let ok = true; for (const f of due()) if (!pay(f)) { ok = false; break; } return ok; }, draw: () => open && draw(),
     show(a = '') { app = a; open = true; el.hidden = false; $('sms').hidden = true; draw(); }, hide() { open = false; el.hidden = true; }, back() { if (app) { app = ''; draw(); } else this.hide(); },
     // jarima faqat yoziladi: pulni o'yinchi o'zi to'laydi, avtomatik yechilmaydi
-    yoz(key, txt) { let at = Date.now(); while (list.some(f => f.at === at)) at++; const f = { txt, sum: Rules.SUM[key], at, paid: 0 }; list.push(f); save(); if (open) draw(); return f; }, tola: f => pay(f),
+    yoz(key, txt) { let at = Date.now(); while (list.some(f => f.at === at)) at++; const f = { txt, sum: Rules.SUM[key], at, paid: 0 }; list.push(f); save(); if (open) draw(); return f; }, tola: f => pay(f), narx: price, bekor(f) { list = list.filter(q => q !== f); save(); if (open) draw(); },
     fine(key, txt) { const f = this.yoz(key, txt); $('smst').textContent = txt; $('smsv').textContent = `Jarima ${som(f.sum)}. Hozir to‘lasangiz ${som(f.sum / 2)}`; $('sms').hidden = open; clearTimeout(this.t); this.t = setTimeout(() => $('sms').hidden = true, 6500); if (open) draw(); }
   };
   el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const [a, v] = b.dataset.a.split(':'); b.blur(); if (a === 'app') { if (v === 'map') { O.hide(); return G.map(); } if (v === 'faol') { O.hide(); return G.panel(); } app = v; } else if (a === 'work') { G.work(true); O.hide(); return; } else if (a === 'stop') G.work(false); else if (a === 'pay') pay(list.find(f => f.at === +v)); else if (a === 'payall') { for (const f of due()) if (!pay(f)) break; } else if (a === 'garage') { O.hide(); return G.garage(); } else if (a === 'call') { O.hide(); return G.call(); } else if (a === 'velo') { O.hide(); return G.velo(); } else if (a === 'azs') { O.hide(); return G.way(Gaz.bek[v].p); } else if (a === 'tamir') { O.hide(); return G.tamir(); } else if (a === 'snap') return G.snap(u => { G.photo = u; O.show('cam'); }); else if (a === 'rules') { Rules.on = v === '1'; G.store.set('qoida', v); } else G.set(a, v); draw(); });
