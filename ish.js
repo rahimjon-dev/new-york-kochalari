@@ -18,7 +18,7 @@ const Ish = {
   get nish() { return this.on ? this.on.nish || null : null; },
   // odam mashinaga o'tiradi: o'ziga yaqin eshikdan; w orqa (-.7) yoki old (.1) o'rindiq. O'tirib bo'lsa true
   otir(o, w, dt, v = 2.2) { const H = this.H, a = H.eshik(1, w), b = H.eshik(-1, w), d = q => Math.hypot(q[0] - o.x, q[1] - o.z), e = d(a) < d(b) ? a : b; o.ot = (o.ot || 0) + dt; if (!o.bor(e[0], e[1], dt, v, this.tosiq()) && o.ot < 4 + 9 * (d(e) > 3)) return false; o.ot = 0; H.shovqin(); return true; },
-  get tana() { const o = this.on; return !!(o && o.tana && Piyoda.V[o.tana]); }, get qul() { return !!(this.on && this.on.qul); },
+  get tana() { const o = this.on; return !!(o && (o.yash || o.tana && Piyoda.V[o.tana])); }, get qul() { return !!(this.on && this.on.qul); },
   // xizmat mashinasi: ish tugagach, o'yinchining o'z mashinasi qaytadi
   xm: null, sir: false, sT: 0, sN: 0,
   xmash(id) { const H = this.H, old = H.car().id; this.xm = old; H.setCar(id); H.P.vx = H.P.vz = H.P.sp = 0; return () => { this.xm = null; this.sir = false; H.setCar(old); H.camCut(); }; },

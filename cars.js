@@ -367,6 +367,7 @@ const Model = {
     cat(t, P); for (const [z, x] of [[h.wf, h.xf], [h.wr, h.xr]]) for (const q of [-1, 1]) wheelBag(t, h.r, .2, q * x, z, 1); if (G.glow) cat(b, G.glow); if (taxi === 1) b.cbox(0, s.H, -.4, .5, .17, .2, col(0xffb52a)); else if (taxi === 3) this.tez(s, t, b); else if (taxi) { t.cbox(0, s.H + .01, -.38, 1.06, .05, .22, col(0x22252a)); b.cbox(.32, s.H + .06, -.38, .4, .1, .18, col(0x1040ff)); b.cbox(-.32, s.H + .06, -.38, .4, .1, .18, col(0xff1410)); } if (!b.p.length) b.cbox(0, .5, 0, .01, .01, .01, W); return { paint: G.paint, trim: t.build(), glass: G.glass, glow: b.build() }; }
 };
 function buildPlayerCar(c, mats) {
+  if (c.kuz) return Avtobus.yasa(c, mats);
   const s = SPEC[c.spec], g = new T.Group(), body = new T.Group(), p = HI[c.spec] || (HI[c.spec] = { ...carParts(s, { hi: 1 }), wheel: wheelGeo(s.r, s.wh), cal: caliper(s.r) }), md = p.m && Model.M[c.spec];
   const std = o => new T.MeshStandardMaterial(Object.assign({ vertexColors: true, envMapIntensity: 1 }, o));
   const paint = carPaint(); paint.setPaint(c.paint, c.finish);
