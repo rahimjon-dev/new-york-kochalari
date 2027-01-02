@@ -1,6 +1,6 @@
 # Kuvasay Life
 
-Brauzerda ishlaydigan 3D shahar o‘yini: Farg‘ona viloyati, Quvasoy shahrining haqiqiy ko‘chalari, adirlari va joylari. Mashinadan tushib piyoda yurish, 18 ta ochiq mashina, taksi ishi, poyga, yo‘l qoidalari va jarimalar, tez yordam, YPX, metan, velosiped, o‘zbekcha gapiradigan GPS, ta’mirlash, davlat raqami, kunlik topshiriqlar, telefon va katta xarita bor.
+Brauzerda ishlaydigan 3D shahar o‘yini: Farg‘ona viloyati, Quvasoy shahrining haqiqiy ko‘chalari, adirlari va joylari. Mashinadan tushib piyoda yurish, 18 ta ochiq mashina, taksi ishi, poyga, yo‘l qoidalari va jarimalar, tez yordam, YPX, metan, velosiped, o‘zbekcha gapiradigan GPS, ta’mirlash, davlat raqami, harbiy xizmat, militsiya va tez yordam ishi, pitak, to‘y korteji, tyuning, bank, o‘z biznesi, avtobus, samolyot, kunlik topshiriqlar, telefon va katta xarita bor.
 
 O‘ynash: https://kuvasay-life.vercel.app
 
@@ -37,6 +37,16 @@ J tugmasi panelni ochadi: taksi, poyga, piyoda yurish, har kuni uchta topshiriq,
 - `velo.js`: velosiped. Turgan joyida E bilan minadi yoki telefondagi Garaj bo‘limidan chaqiradi.
 - Telefonda piyoda yurish uchun chap tomonda joystik (`#joy`).
 - Kirish suratlari `rasm/*.webp`: o‘yinning o‘zidan olingan Quvasoy joylari, `rasm/atlas.svg` — atlas naqshi.
+
+## Ishlar va o‘sish
+
+Telefondagi «Ishlar», «Transport», «Tyuning», «Bank», «Biznesim» va «Radio» ilovalaridan boshlanadi. Umumiy asos `ish.js` da (`Ish.R` ishlar ro‘yxati, `Ish.on` hozirgi ish), yangi ish shu ro‘yxatga qo‘shiladi.
+
+- `pitak.js`: shaharlararo yo‘lovchi. `toy.js`: to‘y korteji. `tyun.js`: tyuning. `radio.js`: radio, o‘yinchining o‘z musiqa fayllari ham (fayl faqat qurilmada qoladi).
+- `bank.js`: faqat omonat, kredit yo‘q. `biznes.js`: yo‘l chetida 7 xil biznes ochish.
+- `harbiy.js`: harbiy qism, saf buyruqlari, qurol yig‘ish, nishonga otish, qasamyod, unvonlar. Qasamyod matni o‘yin uchun yozilgan, rasmiy matn emas. Turish holatlari `poza.js` da.
+- `militsiya.js`: qonunbuzarni to‘xtatish, o‘g‘rini ushlash, janjalni tinchitish. `shifokor.js`: tez yordam chaqiruvlari. Undagi maslahatlar o‘yin uchun soddalashtirilgan.
+- `avtobus.js`: sotib olinadigan avtobus va 6 bekatli yo‘nalish. `samolyot.js`: aerodrom va samolyot. Harbiy qism va aerodrom joyi o‘yin uchun o‘ylab topilgan, haqiqatda u yerda ochiq maydon.
 
 ## Harakat va ko‘rinish tizimlari
 
