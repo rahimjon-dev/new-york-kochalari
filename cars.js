@@ -254,6 +254,8 @@ function truckParts() {
 }
 
 // O'yinchi tanlaydigan mashinalar
+// taksi tariflari: kichik mashina Start, o'rtacha Komfort, katta va zo'rlari Biznes. Yuqori toifadagi mashina pastki tarifda ham ishlay oladi
+const TARIF = { start: { nom: 'Start', k: 1 }, komfort: { nom: 'Komfort', k: 1.5 }, biznes: { nom: 'Biznes', k: 2.4 } }, TOIFA = { cobalt: 1, gentra: 1, taxi: 1, nexia3: 1, onix: 1, malibu: 2, tracker: 2, captiva: 2, byd: 2, police: 2, sport: 2 }, tarifL = id => Object.keys(TARIF).slice(0, (TOIFA[id] || 0) + 1);
 const GARAGE = [
   { id: 'taxi', name: 'Gentra Taksi', note: 'Shahar taksisi', spec: 'gentra', no: ['T 104', 'TX'], base: 0xffb400, fin: 'gloss', vmax: 46, acc: 10, grip: 7.6 },
   { id: 'malibu', name: 'Malibu', note: 'Turbo, qulay', spec: 'malibu', no: ['N 777', 'NA'], base: 0x0b0b0d, fin: 'metal', vmax: 59, acc: 13.5, grip: 8.6 },

@@ -321,3 +321,23 @@ body.menu:not(.qobiq):has(#nik[hidden]) #rasm p{top:max(3vh,16px);bottom:auto}
 @media(prefers-reduced-motion:reduce){#rasm i.on{animation:none}}
 body:has(#nik:not([hidden])) :is(#menu,#tools){visibility:hidden}
 html.buril :is(#cars,#sw,#fin,#pbody,#yb,#fbody,.oyn,.oyn>*,#mint,#phone,#panel){touch-action:none}
+/* mashina tugmalari: burilish, avariya, fara, signal, radio */
+#bosh{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;z-index:1}
+#bosh button{position:relative;width:50px;min-height:50px;padding:0;display:grid;place-items:center;background:var(--navy2);border-radius:10px;touch-action:none}#bosh button:hover{background:var(--navy)}
+#bosh svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#bosh kbd{position:absolute;left:50%;top:-9px;transform:translateX(-50%);padding:3px 6px 1px;font-size:11px}
+#bosh :is([data-b=chap],[data-b=ong]) svg{color:#3ecf7a}#bosh [data-b=avr] svg{color:#ff6a58}#bosh.chaq :is([data-b=chap],[data-b=ong]).on{background:#12a150}#bosh.chaq :is([data-b=chap],[data-b=ong]).on svg{color:#fff;fill:#fff}#bosh.chaq [data-b=avr].on{background:#d8281c}#bosh.chaq [data-b=avr].on svg{color:#fff}
+#bosh button:is(.yon,.dn){background:var(--yellow);color:var(--ink)}#bosh [data-b=far].yon{background:#2f6fde;color:#fff}
+.foot #bosh,.suhbat #bosh,.faol.hastouch #bosh,:is(.menu,.yarat,.mint) #bosh{display:none}
+#bAmal{bottom:92px}
+/* telefon ilovalari */
+#apps{grid-template-columns:repeat(4,1fr);gap:13px 2px}#apps button{font-size:12px;gap:5px;line-height:1.15;align-content:start}#apps i{width:52px;height:52px;border-radius:13px}#apps svg{width:28px}
+#pbody .uch{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#pbody.in .uch button{padding-inline:4px;font-size:14px}#pbody.in [aria-pressed=true]{background:#fff;color:#14110d}#pbody button:disabled{opacity:.45;cursor:default}
+.ovq{display:flex;align-items:center;gap:12px;font-weight:800;font-size:15px}.ovq input{flex:1;accent-color:var(--yellow);height:34px}
+.fayl{position:relative;cursor:pointer;text-align:center}#pbody .fayl{background:var(--yellow);color:var(--ink)}.fayl input{position:absolute;inset:0;opacity:0;cursor:pointer}.fayl:focus-within{outline:3px solid #fff;outline-offset:2px}
+#pbody .qosh{display:flex;gap:5px}#pbody .qosh button:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pbody .qosh button:last-child{flex:none;width:44px;padding:0;font-size:22px}
+.hastouch #bCarT{bottom:80px}.hastouch #bAmal{bottom:142px}
+@media(orientation:landscape){.hastouch #bosh{left:186px;right:266px;transform:none;bottom:14px;justify-content:center;flex-wrap:wrap;gap:4px}.hastouch #bosh button{width:44px;min-height:44px}}
+@media(max-width:735px) and (orientation:landscape){.hastouch #bosh{padding-inline:calc((100vw - 452px - 148px)/2)}}
+@media(max-width:700px) and (orientation:portrait){#bosh{bottom:100px}}
+.fayl{display:grid;place-content:center;min-height:46px;border-radius:10px;font-weight:800;font-size:15px;padding-top:3px}
+@media(max-height:480px){#phone #pclock{margin:0;padding:0 0 6px}#phone #pclock b{font-size:30px}#apps{grid-template-columns:repeat(5,1fr);gap:8px 0}#apps i{width:44px;height:44px}#apps svg{width:24px}#apps button{font-size:11px;gap:3px;min-height:0}#pbody{padding-inline:12px}}

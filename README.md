@@ -1,12 +1,12 @@
-# Quvasoy ko‘chalari
+# Kuvasay Life
 
 Brauzerda ishlaydigan 3D shahar o‘yini: Farg‘ona viloyati, Quvasoy shahrining haqiqiy ko‘chalari, adirlari va joylari. Mashinadan tushib piyoda yurish, 18 ta ochiq mashina, taksi ishi, poyga, yo‘l qoidalari va jarimalar, tez yordam, YPX, metan, velosiped, o‘zbekcha gapiradigan GPS, ta’mirlash, davlat raqami, kunlik topshiriqlar, telefon va katta xarita bor.
 
-O‘ynash: https://new-york-kochalari.vercel.app
+O‘ynash: https://kuvasay-life.vercel.app
 
 O‘rnatish yoki yig‘ish kerak emas, bu oddiy statik sayt (Three.js r128). Vercelda **Framework Preset: Other** bilan ishlaydi.
 
-Boshqaruv: WASD yoki strelkalar, F tushish va o‘tirish, Shift yugurish, Space drift va sakrash, Y telefon, J faoliyat, I ta’mirlash, M xarita, K garaj, C kamera, G sekin kadr, E gaz quyish va velosiped, 1–4 suhbatda javob, X orqaga qarash, H signal, R yo‘lga qaytish, T kun vaqti, V ob-havo, N ovoz, L kadr tezligi, Esc menyu.
+Boshqaruv: WASD yoki strelkalar, F tushish va o‘tirish, Shift yugurish, Space drift va sakrash, Y telefon, J faoliyat, I ta’mirlash, M xarita, K garaj, C kamera, G sekin kadr, E gaz quyish va velosiped, 1–4 suhbatda javob, X orqaga qarash, H signal, 1 va 2 burilish chirog‘i, 3 avariya chirog‘i, 4 faralar, 5 radio, R yo‘lga qaytish, T kun vaqti, V ob-havo, N ovoz, L kadr tezligi, Esc menyu.
 
 O‘yin boshida nik so‘raladi, keyin qahramon yaratiladi: erkak yoki ayol, 18 ta yuz, yosh, teri, yuz shakli (14 ta sozlama), soch, soqol, bosh kiyim va kiyimlar. Nik va qahramon shu brauzerda saqlanadi, keyin telefondagi Sozlama bo‘limida yoki menyudagi Qahramon tugmasi bilan o‘zgaradi.
 
