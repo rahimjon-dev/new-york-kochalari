@@ -4,6 +4,8 @@ Brauzerda ishlaydigan 3D shahar o‘yini: Farg‘ona viloyati, Quvasoy shahrinin
 
 O‘ynash: https://kuvasay-life.vercel.app
 
+Kod: https://github.com/rahimjon-dev/kuvasay-life
+
 O‘rnatish yoki yig‘ish kerak emas, bu oddiy statik sayt (Three.js r128). Vercelda **Framework Preset: Other** bilan ishlaydi.
 
 Boshqaruv: WASD yoki strelkalar, F tushish va o‘tirish, Shift yugurish, Space drift va sakrash, Y telefon, J faoliyat, I ta’mirlash, M xarita, K garaj, C kamera, G sekin kadr, E gaz quyish va velosiped, 1–4 suhbatda javob, X orqaga qarash, H signal, 1 va 2 burilish chirog‘i, 3 avariya chirog‘i, 4 faralar, 5 radio, R yo‘lga qaytish, T kun vaqti, V ob-havo, N ovoz, L kadr tezligi, Esc menyu.
