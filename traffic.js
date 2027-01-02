@@ -106,9 +106,9 @@ Traffic.draw = function () {
   for (const t in this.im) this.im[t].n = 0; let b = 0; for (const l of [this.cars, this.rivals, this.xiz]) for (const c of l) Iz.yur(c, this.im[c.t].wh);
   const put = (c, h, y) => { const I = this.im[c.t]; if (I.n >= 70 || !Cull.see(c.x, c.z, 230)) return false; _m.compose(_v.set(c.x, y, c.z), _q.setFromEuler(_e.set(c.pc || 0, h, c.rl || 0)), _s); const z = c.ez, E = I.ez.array, o = I.n * 4; if (z) { E[o] = z[0]; E[o + 1] = z[1]; E[o + 2] = z[2]; } else E[o] = E[o + 1] = 0; E[o + 3] = c.iz ? c.iz.a : 0; I.p.setMatrixAt(I.n, _m); I.t.setMatrixAt(I.n, _m); I.g.setMatrixAt(I.n, _m); I.l.setMatrixAt(I.n, _m); I.p.setColorAt(I.n, c.c); I.n++; return true; };
   for (const c of this.cars) { if (put(c, c.h + c.oh, 0) && b < 60) this.beam.setMatrixAt(b++, _m); } for (const c of this.rivals) if (put(c, c.h + c.oh, 0) && b < 60) this.beam.setMatrixAt(b++, _m); for (const c of this.xiz) if (put(c, c.h, 0) && b < 60) this.beam.setMatrixAt(b++, _m); for (const c of this.near) put(c, c.h, c.y || 0);
-  let n = 0; for (const l of [this.rivals, this.xiz, this.cars, this.near]) for (const c of l) if (n < 200) { const d = DIM[c.t]; _m.compose(_v.set(c.x, .045 + (c.y || 0), c.z), _q.setFromEuler(_e.set(0, c.h + (c.oh || 0), 0)), _s2.set(d[1] * 3.9, 1, d[0] * 3)); this.blob.setMatrixAt(n++, _m); } this.blob.count = n; this.blob.instanceMatrix.needsUpdate = true;
-  this.beam.count = b; this.beam.instanceMatrix.needsUpdate = true;
-  for (const t in this.im) { const I = this.im[t]; for (const k of ['p', 't', 'g', 'l']) { I[k].count = I.n; I[k].instanceMatrix.needsUpdate = true; } I.p.instanceColor.needsUpdate = true; I.ez.needsUpdate = true; }
+  let n = 0; for (const l of [this.rivals, this.xiz, this.cars, this.near]) for (const c of l) if (n < 200) { const d = DIM[c.t]; _m.compose(_v.set(c.x, .045 + (c.y || 0), c.z), _q.setFromEuler(_e.set(0, c.h + (c.oh || 0), 0)), _s2.set(d[1] * 3.9, 1, d[0] * 3)); this.blob.setMatrixAt(n++, _m); } this.blob.count = n; qis(n, this.blob.instanceMatrix);
+  this.beam.count = b; qis(b, this.beam.instanceMatrix);
+  for (const t in this.im) { const I = this.im[t]; for (const k of ['p', 't', 'g', 'l']) { I[k].count = I.n; qis(I.n, I[k].instanceMatrix); } qis(I.n, I.p.instanceColor, I.ez); }
 };
 const _m2 = new T.Matrix4(), _s2 = new T.Vector3();
 Traffic.setPed = function (k, x, y, z, h, sw, s) {

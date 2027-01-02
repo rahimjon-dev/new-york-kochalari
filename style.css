@@ -320,3 +320,4 @@ body.menu:not(.qobiq):has(#nik[hidden]) #rasm p{top:max(3vh,16px);bottom:auto}
 @media(max-height:480px){#nikf{padding-block:10px;width:min(430px,56vw);gap:5px}#nikf h2{font-size:30px;margin-bottom:4px}#salom{font-size:15px}#niki,#nikb{min-height:46px;height:46px}#rasm p{font-size:14px;padding:6px 11px 3px}}
 @media(prefers-reduced-motion:reduce){#rasm i.on{animation:none}}
 body:has(#nik:not([hidden])) :is(#menu,#tools){visibility:hidden}
+html.buril :is(#cars,#sw,#fin,#pbody,#yb,#fbody,.oyn,.oyn>*,#mint,#phone,#panel){touch-action:none}

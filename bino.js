@@ -60,6 +60,6 @@ const Kit = {
     if (!this.L.length || this.at && Math.hypot(P.x - this.at.x, P.z - this.at.z) < 9 && this.at.f === far) return; this.at = { x: P.x, z: P.z, f: far }; const R = Math.min(85, far * .75), G = this.G, n = [0, 0, 0, 0], m = this._m || (this._m = new T.Matrix4()); let q = 0; const A = [];
     for (let a = Math.floor((P.x - R) / G); a <= Math.floor((P.x + R) / G); a++) for (let b = Math.floor((P.z - R) / G); b <= Math.floor((P.z + R) / G); b++) for (const w of this.C.get(a + ',' + b) || []) { const dx = P.x - w[1], dz = P.z - w[3], d = Math.hypot(dx, dz); if (d < R && dx * -w[5] + dz * w[4] > -.5) A.push([d, w]); }
     A.sort((a, b) => a[0] - b[0]); for (const [, w] of A) { const [t, x, y, z, ux, uz, wd, h, k] = w, I = this.L[t]; if (n[t] >= 900) continue; m.set(ux * wd, 0, -uz, x, 0, h, 0, y, uz * wd, 0, ux, z, 0, 0, 0, 1); I.setMatrixAt(n[t], m); I.setColorAt(n[t]++, k); if (q < 1600) this.gl.setMatrixAt(q++, m); }
-    this.L.forEach((I, t) => { I.count = n[t]; I.visible = n[t] > 0; I.instanceMatrix.needsUpdate = true; if (I.instanceColor) I.instanceColor.needsUpdate = true; }); this.gl.count = q; this.gl.visible = q > 0; this.gl.instanceMatrix.needsUpdate = true;
+    this.L.forEach((I, t) => { I.count = n[t]; I.visible = n[t] > 0; qis(n[t], I.instanceMatrix, I.instanceColor); }); this.gl.count = q; this.gl.visible = q > 0; qis(q, this.gl.instanceMatrix);
   }
 };

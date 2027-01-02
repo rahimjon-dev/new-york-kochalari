@@ -43,6 +43,6 @@ mat4 skM(){vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int i=0;i<3;i++){float w=sW
       if (!s || !s.on) continue; const e = s.m.elements, dx = e[12] - c.x, dz = e[14] - c.z, D = Math.hypot(dx, dz); if (D > (low ? 95 : 140) || (D > 14 && !Cull.see(e[12], e[14], 2))) continue; const V = this.V[s.id]; if (!V) continue; let m = V[D < near ? 0 : 1]; if (m.count >= m.instanceMatrix.count) m = V[1]; if (m.count >= m.instanceMatrix.count) continue;
       const g = this.ayol(s.id) ? 128 : 0, k = s.v < .15 ? 'idle' : s.v < 2.6 ? 'walk' : 'run', [o, n] = this.R[k], t = ((s.ph % 1) + 1) % 1 * n, a = Math.floor(t) % n, i = m.count++; m.instanceMatrix.array.set(e, i * 16); m.geometry.attributes.iA.setXYZ(i, g + o + a, g + o + (a + 1) % n, t - Math.floor(t));
     }
-    for (const v of this.V) if (v) for (const m of v) { m.visible = m.count > 0; if (m.visible) { m.instanceMatrix.needsUpdate = true; m.geometry.attributes.iA.needsUpdate = true; } }
+    for (const v of this.V) if (v) for (const m of v) { m.visible = m.count > 0; if (m.visible) { qis(m.count, m.instanceMatrix, m.geometry.attributes.iA); } }
   }
 };

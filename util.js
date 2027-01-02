@@ -61,10 +61,11 @@ class Bag {
 }
 const TR = (x, y, z, ry = 0, s = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0, ry, 0)), new T.Vector3(s, s, s));
 
+const TEL = matchMedia('(pointer:coarse)').matches;
 function canvasTex(w, h, draw, o = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
   const t = new T.CanvasTexture(c); if (!o.linear) t.encoding = T.sRGBEncoding;
-  if (o.repeat) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = o.aniso || 4; return t;
+  if (o.repeat) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = TEL ? Math.min(o.aniso || 4, 4) : o.aniso || 4; return t;
 }
 const rgb = (r, g, b, a = 1) => `rgba(${r | 0},${g | 0},${b | 0},${a})`;
 
@@ -85,9 +86,12 @@ const Hash = {
 };
 
 // Ko'p nusxali meshlardan faqat ko'rinadiganlarini chizish: to'liq ro'yxat mA/cA da, GPU ga yaqin va oldindagilar boradi
+// videokartaga faqat ko'rinadigan nusxalarni yuborish: butun ro'yxat (bir necha MB) yuborilsa, telefonda o'yin qotib-qotib yuradi
+const qis = (n, ...L) => { if (n > 0) for (const a of L) if (a) { a.updateRange.offset = 0; a.updateRange.count = Math.min(n * a.itemSize, a.array.length); a.needsUpdate = true; } };
 const Cull = {
   L: [], v: [0, 0, 0, 1],
   add(im, R, R0 = 0) { im.R0 = R0; im.mA = Float32Array.from(im.instanceMatrix.array); im.cA = im.instanceColor ? Float32Array.from(im.instanceColor.array) : null; im.N = im.count; im.R = R; im.setMatrixAt = (i, m) => m.toArray(im.mA, i * 16); this.L.push(im); },
   see(x, z, R) { const v = this.v, dx = x - v[0], dz = z - v[1], d = Math.hypot(dx, dz); return d < 38 || (d < R && dx * v[2] + dz * v[3] > d * .42); },
-  run(cam, k) { const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; this.v = [e[12], e[14], -e[8] / l, -e[10] / l]; for (const im of this.L) { const A = im.mA, B = im.instanceMatrix.array, C = im.cA, D = C && im.instanceColor.array, R = im.R * (im.R0 || im.R > 70 ? k : 1), R0 = im.R0; let n = 0; for (let i = 0; i < im.N; i++) { const o = i * 16; if (!this.see(A[o + 12], A[o + 14], R) || (R0 && Math.abs(A[o + 12] - this.v[0]) < R0 && Math.abs(A[o + 14] - this.v[1]) < R0 && Math.hypot(A[o + 12] - this.v[0], A[o + 14] - this.v[1]) < R0)) continue; for (let j = 0, q = n * 16; j < 16; j++) B[q + j] = A[o + j]; if (C) { D[n * 3] = C[i * 3]; D[n * 3 + 1] = C[i * 3 + 1]; D[n * 3 + 2] = C[i * 3 + 2]; } n++; } im.count = n; im.instanceMatrix.needsUpdate = true; if (C) im.instanceColor.needsUpdate = true; } }
+  // p berilsa, ro'yxatning faqat to'rtdan biri yangilanadi: ish kadrlarga bo'linadi
+  run(cam, k, p = -1) { const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; this.v = [e[12], e[14], -e[8] / l, -e[10] / l]; for (let j0 = p < 0 ? 0 : p; j0 < this.L.length; j0 += p < 0 ? 1 : 4) { const im = this.L[j0], A = im.mA, B = im.instanceMatrix.array, C = im.cA, D = C && im.instanceColor.array, R = im.R * (im.R0 || im.R > 70 ? k : 1), R0 = im.R0; let n = 0; for (let i = 0; i < im.N; i++) { const o = i * 16; if (!this.see(A[o + 12], A[o + 14], R) || (R0 && Math.abs(A[o + 12] - this.v[0]) < R0 && Math.abs(A[o + 14] - this.v[1]) < R0 && Math.hypot(A[o + 12] - this.v[0], A[o + 14] - this.v[1]) < R0)) continue; for (let j = 0, q = n * 16; j < 16; j++) B[q + j] = A[o + j]; if (C) { D[n * 3] = C[i * 3]; D[n * 3 + 1] = C[i * 3 + 1]; D[n * 3 + 2] = C[i * 3 + 2]; } n++; } im.count = n; qis(n, im.instanceMatrix, C && im.instanceColor); } }
 };

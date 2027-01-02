@@ -126,3 +126,9 @@ Do‘kon peshtaxtalari, bannerlari va mollari `tools/dokon_3d.py`, `tools/dokon.
 Avvalgi New York shahri git tarixida, `699f5d0` commitida turibdi.
 
 Ko‘chadagi piyodalar (`piyoda.js`, `odam/p0`–`p15`) ham shu Rocketbox odamlaridan yengillashtirib tayyorlangan.
+
+## Telefon
+
+- Telefon videokartasi teksturani past aniqlikda o‘qigani uchun soyalar yo‘l-yo‘l bo‘lib qolardi: endi hamma shader `highp` bilan o‘qiydi.
+- Telefonning o‘z sifat darajalari bor (`game.js`, `QL`): o‘yin sekinlashsa avval bezaklar kamayadi, tasvir tiniq qoladi.
+- Telefon tik turganda o‘yin 90° buriladi, ro‘yxatlarni surish `qobiq.js` da qilinadi.
