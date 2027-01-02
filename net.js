@@ -12,7 +12,7 @@ const Net = {
     for (const e of this.E) for (let k = 1; k < e.pts.length; k++) { const a = e.pts[k - 1], b = e.pts[k], S = this.S, n = Math.max(1, Math.ceil((e.cum[k] - e.cum[k - 1]) / 15)); let last = null; for (let q = 0; q <= n; q++) { const key = Math.floor(lerp(a[0], b[0], q / n) / S) * 4096 + Math.floor(lerp(a[1], b[1], q / n) / S); if (key === last) continue; last = key; const l = this.H.get(key); l ? l.push([e, k]) : this.H.set(key, [[e, k]]); } }
     // chorrahalar: o'lcham va svetoforlar
     this.N.forEach((n, i) => { n.i = i; if (n.e.length > 1) n.r = Math.max(...n.e.map(e => e.w / 2)) + 1.6; const M = n.e.filter(e => e.c < 3); n.maj = M.length; });
-    for (const n of this.N) if (n.i < N0 && (n.maj > 2 || n.e.length > 2 && QV.svet.some(q => Math.hypot(q[0] - n.x, q[1] - n.z) < 14)) && !this.N.some(m => m.sig && Math.hypot(m.x - n.x, m.z - n.z) < 90)) { n.sig = true; const ref = this.dir(n.e.slice().sort((a, b) => a.c - b.c)[0], n); for (const e of n.e) { const d = this.dir(e, n), s = Math.abs(ref[0] * d[1] - ref[1] * d[0]) > .7 ? 1 : 0; if (e.a === n.i) e.g[0] = s; if (e.b === n.i) e.g[1] = s; } }
+    for (const q of Belgi.SVET) { const n = this.N.reduce((b, m) => m.e.length > 2 && Math.hypot(q[0] - m.x, q[1] - m.z) < Math.hypot(q[0] - b.x, q[1] - b.z) ? m : b); n.sig = true; const ref = this.dir(n.e.slice().sort((a, b) => a.c - b.c)[0], n); for (const e of n.e) { const d = this.dir(e, n), s = Math.abs(ref[0] * d[1] - ref[1] * d[0]) > .7 ? 1 : 0; if (e.a === n.i) e.g[0] = s; if (e.b === n.i) e.g[1] = s; } }
     for (const e of this.E) { const m = e.len * .42; e.t0 = Math.min(m, this.N[e.a].r); e.t1 = Math.min(m, this.N[e.b].r); }
   },
   // ruxsat etilgan tezlik (km/soat): katta ko'cha 60, ichki ko'cha 40, hovli 20, maktab va bog'cha yonida 30
@@ -42,4 +42,4 @@ const Net = {
     add([[t.x, t.z]]); pt.turns = turns; pt.back = dirn !== al && plen() > 16; return pt; }
 };
 Net.lw = c => [13, 9, 8, 6, 4][c];
-Net.init(); Net.limits();
+Net.init(); Net.limits(); Belgi.init();

@@ -92,6 +92,11 @@ Fayl yuklanmasa, oddiy binolar chiziladi.
 - Nomli joylar ro‘yxati `tools/joylar.json` da, ularning turlari (yoqilg‘i shoxobchasi, masjid, dorixona, choyxona, bank va h.k.) `tools/bino_joy.py` da yasaladi.
 - Nomlar ochiq manbalardan yig‘ilgan. Bir qismi manzili bo‘yicha aniq qo‘yilgan, qolganlari yaqin mo‘ljal bo‘yicha eng yaqin mos binoga qo‘yilgan: ular `quvasoy.js` va `hudud.js` da oxirgi `1` belgisi bilan yozilgan va o‘yin xaritasida “joyi taxminiy” deb chiqadi. Binolar ko‘rinishi turiga qarab yasalgan, surat nusxasi emas.
 
+### Haqiqiy joyiga qo‘yilgan belgilar va binolar (`belgi.js`, `joylar.js`)
+- `belgi.js`: piyodalar o‘tish joylari, svetoforlar, kamera arkalari va ikki yo‘nalish orasidagi daraxt qatorlari. Joyi Esri World Imagery sun’iy yo‘ldosh suratiga qarab qo‘lda belgilangan, ba’zilarida bir necha metr xato bo‘lishi mumkin.
+- Uy va binolar tomining rangi (`yer.js`, `QT.roof`) shu suratdagi o‘rtacha rangdan olingan. Surat loyihaga qo‘yilmagan.
+- `joylar.js`: Madaniyat markazining qizil tomi va hovlisi, Ko‘prikboshi yoqilg‘i shoxobchasi, katta bozor zali, ayvonlari va konteynerlari, hamda mahalliy e’lon suratlariga qarab yasalgan uch do‘kon (dorixona, xo‘jalik mollari, go‘sht markazi). Do‘konlarning mo‘ljali aniq, lekin qaysi uyda ekani taxminiy.
+
 ### To‘rt hudud (`mintaqa.js`)
 
 Personajdan keyin o‘yinchi boshlanish hududini tanlaydi: Katta bozor; Kichkina bozor, Kirpichniy, Skver; Pakana; Mirzalar, Bobur, Stansiya. Taksi buyurtmalari shu hudud ichidan beriladi, butun shahar esa ochiq qoladi.
@@ -113,7 +118,7 @@ Gentra, Cobalt, Nexia 2, Nexia 3, Onix, Granta, Spark, Matiz, Tracker, Captiva v
 
 Asosdan haqiqiy mashinaga o‘tkazish `tools/kuzov.py` da: `tools/olcham.json` dagi o‘lchamlarga cho‘zadi, old va orqa tomonini (fara, panjara, bamper, chiroq) va g‘ildiraklarni yangidan yasaydi. Yengil nusxa uchun `meshoptimizer` kerak.
 
-Gentra, Cobalt, Nexia 2, Nexia 3, Spark, Onix, Granta va BYD Song Plus ning old va orqa tomonidagi shakllar (fara, panjara, belgi, yozuv) `tools/yuz_r.py` da: ochiq suratlar o‘lchov uchun ishlatilgan, suratlarning o‘zi loyihada yo‘q.
+Gentra, Cobalt, Nexia 2, Nexia 3, Spark, Onix, Granta, BYD Song Plus, Tracker, Captiva va Matiz ning old va orqa tomonidagi shakllar (fara, panjara, belgi, yozuv) `tools/yuz_r.py` da: ochiq suratlar o‘lchov uchun ishlatilgan (Captiva orqasi bundan mustasno, u taxminiy), suratlarning o‘zi loyihada yo‘q.
 
 Do‘kon peshtaxtalari, bannerlari va mollari `tools/dokon_3d.py`, `tools/dokon.py` va `tools/bino_dokon.py` da yasalgan. Ular o‘ylab topilgan umumiy ko‘rinish, aniq do‘konning nusxasi emas.
 

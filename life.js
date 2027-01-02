@@ -5,11 +5,12 @@ const Rules = {
   SUM: { s1: 5000, s2: 25000, s3: 45000, red: 5000, opp: 15000, one: 15000, walk: 5000, nomer: 8000, tez: 20000, avar: 10000, qoch: 30000 },
   check(dt, P, half, time, give) {
     const q = Net.proj(P.x, P.z, 40); if (!q || q.d > q.e.w / 2 + 3.2) { this.lim = 0; this.left = null; this.wr = this.op = this.wk = 0; return; }
-    const e = q.e, a = Net.pos(e, 1, q.s, 0), al = Math.cos(angDiff(a[2], P.h)), d = al >= 0 ? 1 : -1, v = P.sp * 3.6, off = ((P.x - a[0]) * -Math.cos(a[2]) + (P.z - a[1]) * Math.sin(a[2])) * d; this.lim = e.lim; const lk = e.i + ':' + d, s = d > 0 ? q.s : e.len - q.s, t1 = d > 0 ? e.t1 : e.t0, t0 = d > 0 ? e.t0 : e.t1, left = e.len - t1 - s - half, n = Net.N[d > 0 ? e.b : e.a]; this.warn = 0;
+    const e = q.e, a = Net.pos(e, 1, q.s, 0), al = Math.cos(angDiff(a[2], P.h)), d = al >= 0 ? 1 : -1, v = P.sp * 3.6, off = ((P.x - a[0]) * -Math.cos(a[2]) + (P.z - a[1]) * Math.sin(a[2])) * d; this.lim = e.lim; const lk = e.i + ':' + d, s = d > 0 ? q.s : e.len - q.s, t1 = d > 0 ? e.t1 : e.t0, t0 = d > 0 ? e.t0 : e.t1, n = Net.N[d > 0 ? e.b : e.a], left = e.len - (n.sig ? e.st[d > 0 ? 1 : 0] - .2 : t1) - s - half, tz = Belgi.oldda(e, d, s + half, time), tg = tz ? tz[0] + .4 : 99; this.warn = 0;
     for (const k in this.cd) this.cd[k] -= dt; const fine = (k, key, txt, o) => { if (!this.on || this.mute || this.cd[k] > 0) return; this.cd[k] = k === 'nomer' ? 240 : 10; give(key, txt, o); }, fw = P.vf > 1.5 && Math.abs(al) > .8;
     if (fw) {
       // qizil chiroq: old bamper to'xtash chizig'ini kesib o'tgan payt
       if (n.sig && this.lk === lk && this.left > 0 && left <= 0 && left > -5 && off > -.5 && City.lightState(n.i, 0, e.g[d > 0 ? 1 : 0], time) === 2) fine('red', 'red', 'Qizil chiroqda o‘tdingiz');
+      if (tz) { if (this.lk === lk && this.tg > 0 && tg <= 0 && off > -.5 && tz[1] === 2) fine('red', 'red', 'Piyodalar svetoforida qizilda o‘tdingiz'); if (tg > 0 && tg < 45) this.warn = tz[1] + 1; }
       if (n.sig && left > 0 && left < 45) this.warn = City.lightState(n.i, 0, e.g[d > 0 ? 1 : 0], time) + 1;
       this.rad = 0; for (const r of City.radars) if (r.e === e && r.d === d) { if (r.s > s && r.s - s < 160 && v > r.lim + 2) this.rad = r.s - s; if (this.lk === lk && this.rs <= r.s && s > r.s && this.plate && !this.plate()) fine('nomer', 'nomer', 'Kamera: mashinada davlat raqami yo‘q', 1); }
       for (const r of City.radars) if (r.e === e && r.d === d && this.lk === lk && this.rs <= r.s && s > r.s && v > r.lim + 5) { const x = Math.round(v - r.lim); fine('spd', x > 40 ? 's3' : x > 20 ? 's2' : 's1', `Tezlik ${Math.round(v)}, ruxsat ${r.lim} km/soat`, 1); }
@@ -18,7 +19,7 @@ const Rules = {
       const mid = s > t0 + 8 && left > 8, sp = P.sp > 5; this.op = mid && sp && !e.ow && e.c < 3 && off < -.9 && q.d < e.w / 2 ? this.op + dt : 0; if (this.op > (e.c === 0 ? 1.6 : 4)) { this.op = 0; fine('opp', 'opp', 'Qarama-qarshi yo‘lakda yurdingiz'); }
       this.wr = mid && sp && e.ow && d < 0 ? this.wr + dt : 0; if (this.wr > 2) { this.wr = 0; fine('one', 'one', 'Bir tomonlama yo‘lga teskari kirdingiz'); }
       this.wk = mid && sp && e.c < 3 && q.d > e.w / 2 + .5 && q.d < e.w / 2 + 3 ? this.wk + dt : 0; if (this.wk > 1.3) { this.wk = 0; fine('walk', 'walk', 'Piyodalar yo‘lkasida yurdingiz'); }
-    } this.lk = lk; this.left = left; this.rs = s;
+    } this.lk = lk; this.left = left; this.tg = tg; this.rs = s;
   }
 };
 

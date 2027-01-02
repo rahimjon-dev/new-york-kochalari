@@ -4,7 +4,7 @@ const Bino = {
   load() { return this.w || (this.w = fetch('bino/bino.bin?6').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => this.parse(b)).catch(e => console.warn('bino', e))); },
   parse(buf) {
     const n = new Uint32Array(buf, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), m = new Map(), at = 4 + n; this.pal = h.pal.map(col);
-    for (const b of h.b) { let o = at + b.o; b.P = b.n.map(q => { const r = { n: q, p: buf.slice(o, o + q * 24), n8: new Int8Array(buf, o + q * 24, q * 12), k: new Uint8Array(buf, o + q * 36, q * 5) }; r.p = new Int16Array(r.p); o += q * 41; return r; }); m.set(b.i, b); }
+    for (const b of h.b) { if (b.i === 972) continue; let o = at + b.o; b.P = b.n.map(q => { const r = { n: q, p: buf.slice(o, o + q * 24), n8: new Int8Array(buf, o + q * 24, q * 12), k: new Uint8Array(buf, o + q * 36, q * 5) }; r.p = new Int16Array(r.p); o += q * 41; return r; }); m.set(b.i, b); }
     this.m = m;
   },
   // shahar atrofidagi maktab va do'konlar alohida faylda: faqat yaqinlashganda yuklanadi
@@ -17,7 +17,7 @@ const Bino = {
     for (const b of this.m.values()) for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) add(cell(b.z[0] + a * 50, b.z[1] + c * 50), b.z);
     for (const b of this.m.values()) for (const q of b.q || []) for (let a = -3; a < 4; a++) for (let c = -3; c < 4; c++) add(cell(q[0] + a * 50, q[1] + c * 50), q); // stadion, bog' darvozasi kabi joylar
     const hit = (x, z, w) => (H.get(cell(x, z)) || []).some(q => { const dx = x - q[0], dz = z - q[1], o = dx * q[2] + dz * q[3]; return o > -.6 && o < q[w + 1] && Math.abs(dx * q[3] - dz * q[2]) < q[w]; }), t = QV.tree, r = [];
-    for (let i = 0; i < t.length; i += 4) if (!hit(t[i] / 10, t[i + 1] / 10, 4)) r.push(t[i], t[i + 1], t[i + 2], t[i + 3]); QV.tree = r;
+    for (let i = 0; i < t.length; i += 4) if (!hit(t[i] / 10, t[i + 1] / 10, 4) && !Joy.band(t[i] / 10, t[i + 1] / 10)) r.push(t[i], t[i + 1], t[i + 2], t[i + 3]); QV.tree = r;
     // do'kon oldini to'sgan taxminiy hovli devorlari 1 metrdan tekshirilib, kesib olinadi
     const cut = L => { const R = []; for (const d of L) { let x = d[0], z = d[1], run = [[x, z]]; const end = () => { if (run.length > 1) R.push(run.flatMap((p, i) => i ? [p[0] - run[i - 1][0], p[1] - run[i - 1][1]] : p)); };
       for (let i = 2; i < d.length; i += 2) { const n = Math.max(1, Math.round(Math.hypot(d[i], d[i + 1]) / 10)), at = k => [Math.round(x + d[i] * k / n), Math.round(z + d[i + 1] * k / n)]; for (let k = 0; k < n; k++) { const m = at(k + .5); if (hit(m[0] / 10, m[1] / 10, 6)) { if (k && run.length) run.push(at(k)); end(); run = []; } else if (!run.length) run = [at(k)]; } if (run.length) run.push(at(n)); x += d[i]; z += d[i + 1]; } end(); } return R; };
@@ -26,8 +26,9 @@ const Bino = {
   // B - shahar bo'lagi (Bag lar), fac - deraza rasmi bor fasad
   put(i, B, M = this.m) {
     const b = M && M.get(i); if (!b) return false; const [cx, cz] = b.c, L = b.buf ? this.qism(b) : b.P, pal = b.pal || this.pal;
+    const rc = M === this.m ? Joy.rang(i) : null, T1 = M === this.m;
     L.forEach((q, part) => { const g = [B.plain, B.det, B.glow][part];
-      for (let f = 0; f < q.n; f++) { const c = pal[q.k[f * 5 + 4]], o = f * 12, tri = q.p[o + 6] === q.p[o + 9] && q.p[o + 7] === q.p[o + 10] && q.p[o + 8] === q.p[o + 11];
+      for (let f = 0; f < q.n; f++) { let c = pal[q.k[f * 5 + 4]]; const o = f * 12; if (T1 && !part && q.n8[o + 1] > 30 || i === 2852 && T1) { const y = [1, 4, 7, 10].map(v => q.p[o + v] / 200), r = Joy.yuz(i, c, q.n8[o + 1] / 127, Math.min(...y), Math.max(...y), rc); if (r === false) continue; if (r) c = r; } const tri = q.p[o + 6] === q.p[o + 9] && q.p[o + 7] === q.p[o + 10] && q.p[o + 8] === q.p[o + 11];
         for (const v of tri ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]) { const a = o + v * 3, s = q.k[f * 5 + v] / 255; g.p.push(q.p[a] / 200 + cx, q.p[a + 1] / 200, q.p[a + 2] / 200 + cz); g.n.push(q.n8[a] / 127, q.n8[a + 1] / 127, q.n8[a + 2] / 127); g.u.push(0, 0); g.c.push(c.r * s, c.g * s, c.b * s); } } L[part] = null; });
     const W = col(0xffffff), S = [[3, 15, 13, 34, 30], [3, 15, 13, 34, 30], [2, 17, 15, 30, 30], [3, 15, 13, 34, 30]];
     b.w.forEach(([x, y, z, ux, uz, w, h, st], j) => { const [t, a, c, d, e] = S[st], C = (i * 7 + j * 5) % 8, R = (i * 3 + j * 3 + (j >> 3)) % 8, U = [(C * 64 + a) / 512, 1 - (R * 64 + c + e) / 512, (C * 64 + a + d) / 512, 1 - (R * 64 + c) / 512];

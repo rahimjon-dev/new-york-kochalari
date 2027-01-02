@@ -445,7 +445,7 @@ TOP = {  # yangi old/orqa qism yuqori chegarasi (d, y) va yon chegarasi
  'byd': ([[0, .94], [.4, .945], [.6, .985], [1.35, 1.05]], 1.34, [[0, 1.1], [1.2, 1.105]], 1.23),
 }
 YER = {'captiva': (dict(bot=.24), dict(bot=.285)), 'byd': (dict(bot=.23), dict(bot=.24))}  # bamper pastki cheti
-GIL = {'gentra': 'yetti', 'cobalt': 'disk', 'nexia': 'ten', 'nexia3': 'ten', 'granta': 'yetti', 'onix': 'ten', 'spark': 'disk', 'matiz': 'disk', 'tracker': 'besh', 'captiva': 'olti', 'byd': 'besh'}
+GIL = {'gentra': 'yetti', 'cobalt': 'disk', 'nexia': 'ten', 'nexia3': 'ten', 'granta': 'yetti', 'onix': 'ten', 'spark': 'disk', 'matiz': 'disk', 'tracker': 'ten', 'captiva': 'ten', 'byd': 'besh'}
 def yasa(ID, out, wf, wr, rad, xf, xr, asos, W0=None):
     S = OL[ID]; q = mos(out, S, wf, wr, rad, xf, xr, asos, W0)
     import korpus; K = korpus.RR[ID]; new = korpus.yasa(ID, S, {k: [l for l in v if l[1]] for k, v in out.items() if k != 'wheel'}); out.update(new); x = K.get('iz') or K['W'] / 2 - .115; return K['wf'], K['wr'], K['r'], x, x

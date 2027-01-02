@@ -67,7 +67,7 @@ else if(vK.x>2.5&&vK.x<3.5){diffuseColor.rgb=mix(diffuseColor.rgb,uGl,.16+.3*vK.
   // uy turini o'lchamiga qarab tanlash: t - 0 uy, 1 omborcha, 2 ikki qavatli, 3 sex, 4 idora
   HC: [0xf0e9da, 0xe9d9ba, 0xdfe7ea, 0xf4efe6, 0xe8c9a0, 0xd3dfe2, 0xf1e2c6, 0xe2ddd2, 0xd9c6a8, 0xeadfd0].map(col), BR: [0xc98f6a, 0xb9775a, 0xcf9d78, 0xc4825f, 0xd8b08c].map(col), RF: [0x8f918f, 0x9a9b97, 0xa3a19a, 0xa89f90, 0xb3a794, 0x9d9f9c, 0x8c857a, 0x7f4438, 0x84503f, 0x6f3f30, 0x6e4a38, 0x3c5c4a, 0x3a5674, 0x4a5a68].map(col), IN: [0xe2e4e4, 0xcfd6d8, 0xd9d2c2, 0xb9c6cc, 0xd6cdb9].map(col),
   uy(t, x, z, hl, hw, a, sd, rc) { // sd: 0..1 tasodif
-    const f = k => { const v = Math.sin(sd * 917.3 + k * 78.233 + x * .37 + z * .71) * 43758.5453; return v - Math.floor(v); }, L = hl * 2, W = Math.min(hl, hw), q = .88 + f(1) * .16, br = c => new T.Color(c.r * q, c.g * q, c.b * q), HC = this.HC, P = (l, k) => l[Math.floor(f(k) * l.length)], roof = rc || br(this.RF[Math.floor(f(2) ** 1.35 * this.RF.length)]); let nm, h, w;
+    const f = k => { const v = Math.sin(sd * 917.3 + k * 78.233 + x * .37 + z * .71) * 43758.5453; return v - Math.floor(v); }, L = hl * 2, W = Math.min(hl, hw), q = .88 + f(1) * .16, br = c => new T.Color(c.r * q, c.g * q, c.b * q), HC = this.HC, P = (l, k) => l[Math.floor(f(k) * l.length)], roof = rc || br(Land.oddiy(f(2))); let nm, h, w;
     if (t === 1) { nm = f(3) < .72 || hl < 1.7 ? 'o0' : 'o1'; h = 2.1 + f(4) * .5; w = br(f(5) < .4 ? P(this.BR, 6) : P(HC, 6)); }
     else if (t === 3) { nm = L < 20 ? 'a3' : L < 42 ? 'a6' : 'a10'; h = clamp(3.6 + hw * .22, 4, 9.5); w = br(P(this.IN, 6)); }
     else if (t === 4) { const two = f(3) < .4 && W > 5; nm = (two ? 'J' : 'j') + (L < 24 ? 5 : 9); h = two ? 6.8 : 3.6; w = br(P(HC, 6)); }

@@ -62,7 +62,8 @@ Traffic.update = function (dt, time, P, ob) {
     const k = Math.exp(-dt * (c.stun > 0 || kv > .5 ? 0 : 1.1)); c.ox *= k; c.oz *= k; c.oh *= k; if (c.stun > 0) { c.stun -= dt; c.v = 0; c.stl += dt; c.sg = 2; continue; }
     const big = c.t === 'bus' || c.t === 'truck', [hl, hw] = DIM[c.t], left = c.len - c.s, two = c.e.lan.length > 1; let want = c.mode ? (c.st > .75 ? 11 : 5.5) : Math.min(VCL[c.e.c], c.e.lim / 3.6) * (big ? .8 : 1), red = false, sg = 0; const f = [Math.sin(c.h), Math.cos(c.h)];
     if (!c.mode) {
-      const g = left - 1.6 - hl, n = c.n; if (n.sig && g > -1.5 && g < 28 && c.len > 14 && City.lightState(n.i, 0, c.ax, time) > 0) { want = Math.min(want, Math.max(0, g) * .75); red = g < 3; }
+      const n = c.n, g = left - (n.sig ? Math.max(1.6, c.e.st[c.d > 0 ? 1 : 0] - (c.d > 0 ? c.e.t1 : c.e.t0) + .8) : 1.6) - hl; if (n.sig && g > -1.5 && g < 28 && c.len > 14 && City.lightState(n.i, 0, c.ax, time) > 0) { want = Math.min(want, Math.max(0, g) * .75); red = g < 3; }
+      { const z = Belgi.oldda(c.e, c.d, c.t0 + c.s, time); if (z && z[1] > 0 && z[0] - hl > -1.5 && z[0] - hl < 30) { want = Math.min(want, Math.max(0, z[0] - hl) * .75); red = red || z[0] - hl < 3; } }
       if (c.st < .75 && left < 16) want = Math.min(want, 5.5); if (left < 10 && c.ne.c > 2) want = Math.min(want, 6); if (left < 34) sg = c.tn;
       // svetoforsiz chorrahada navbat
       if (!n.sig && n.e.length > 2 && left < 14 && left > -1) { const o = n.lk; if (o && o !== c && o.mode && o.at === n && !(o.st > .75 && c.st > .75 && Math.abs(Math.sin(o.h - c.h)) < .4)) want = Math.min(want, Math.max(0, g) * .8); }
